@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ricky vs Terry</title>
+<meta name="claude:search" content="Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky or Terry and fight the CPU over best-of-three rounds in a sunset backyard, with six attack buttons, special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap">
+<style>
+:root{--ink:#150b1c;--cream:#fff3e4;--sun:#ffd23f;--hot:#f0542e;--sky:#3f8fd8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:var(--ink);color:var(--cream);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:100%;display:grid;place-items:center;overflow:hidden}
+#screen{display:block;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9}
+.panel{position:absolute;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;gap:14px;padding:16px}
+#menu{background:linear-gradient(#2a2358f2,#7a3a78ec 45%,#e76d5ae6)}
+h1{font:400 clamp(34px,8vw,84px)/.92 Bungee,Impact,sans-serif;margin:0;text-align:center;color:var(--sun);text-shadow:0 .06em 0 var(--hot),0 .12em 0 var(--ink)}
+h2{font:400 clamp(28px,6vw,52px)/1 Bungee,Impact,sans-serif;margin:0;color:var(--sun)}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(620px,100%)}
+.card{position:relative;padding:0;background:var(--hot);border:5px solid var(--ink);overflow:hidden;text-align:left;filter:saturate(.45) brightness(.72)}
+.card[data-id=terry]{background:var(--sky)}
+.card[aria-pressed=true]{filter:none;border-color:var(--sun)}
+.card canvas{display:block;width:100%;height:clamp(130px,33vh,250px);object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
+.card b{position:absolute;left:0;right:0;bottom:0;padding:6px 12px;background:var(--ink);font:400 22px/1.2 Bungee,Impact,sans-serif}
+.card i{position:absolute;right:0;top:0;padding:2px 12px;background:var(--ink);font-style:normal;font-weight:700}
+.card[aria-pressed=true] i{background:var(--sun);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.row button,.btn{min-height:44px;padding:8px 18px;background:var(--ink);font-weight:700}
+.row button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.main{min-height:56px;padding:8px 40px;background:var(--sun)!important;color:var(--ink);font:400 26px/1 Bungee,Impact,sans-serif!important}
+#keys{max-width:640px;text-align:center;margin:0}
+kbd{font:700 14px Barlow,sans-serif;background:var(--ink);padding:2px 7px}
+.touch .kb,body:not(.touch) .tc{display:none}
+#pause,#over{background:#150b1ce8}
+#over{background:#150b1cb0}
+#over p{margin:0;font-size:19px}
+#moves{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px 20px;margin:0;width:min(660px,100%)}
+#moves dt{font-weight:700}#moves dd{margin:0;color:var(--sun);font-weight:700}
+#pausebtn{position:absolute;top:0;left:50%;transform:translateX(-50%);display:none;padding:4px 14px;min-height:32px;background:var(--ink);font-weight:700;opacity:.8}
+.playing #pausebtn{display:block;top:calc(50% + min(28.1vw,50vh)*.27 - min(28.1vw,50vh) + 0px)}
+#touch{display:none}
+.touch.playing #touch{display:block}
+#pad,#btns{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad{left:14px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#fff3e42e;border:3px solid #fff3e488}
+#nub{position:absolute;left:46px;top:46px;width:52px;height:52px;border-radius:50%;background:#fff3e4bb;pointer-events:none}
+#btns{right:10px;bottom:18px;display:grid;grid-template-columns:repeat(3,58px);gap:9px}
+#btns button{height:58px;border-radius:50%;background:#e8703acc;border:3px solid #150b1c;font-weight:700;padding:0}
+#btns .k{background:#3f8fd8cc}
+#btns .on{background:var(--sun);color:var(--ink)}
+#btns .rg{grid-column:1/-1;border-radius:29px;height:46px;background:#d92a1e;font:400 20px Bungee,Impact,sans-serif;visibility:hidden}
+.canrage #btns .rg{visibility:visible}
+@media (orientation:portrait){
+ .touch.playing #stage{place-items:start center;padding-top:44px}
+ .touch.playing #pausebtn{top:0;min-height:40px}
+ #pad{width:168px;height:168px;left:12px;bottom:60px}#nub{left:55px;top:55px}
+ #btns{bottom:70px;right:10px;grid-template-columns:repeat(3,min(58px,16vw));gap:8px}
+}
+@media (max-height:520px){.panel{gap:8px;padding:8px}h1{font-size:34px}.card canvas{height:32vh;object-position:50% 36%}#keys{font-size:14px}.main{min-height:46px}#moves{font-size:14px;gap:2px 16px}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="screen" width="1280" height="720" aria-label="Ricky vs Terry fight screen"></canvas>
+<button id="pausebtn">Pause</button>
+<div id="touch"><div id="pad" aria-label="Direction pad"><div id="nub"></div></div>
+<div id="btns"><button data-k="RAGE" class="rg">Rage!</button><button data-k="LP">LP</button><button data-k="MP">MP</button><button data-k="HP">HP</button><button data-k="LK" class="k">LK</button><button data-k="MK" class="k">MK</button><button data-k="HK" class="k">HK</button></div></div>
+<section id="menu" class="panel">
+<h1>Ricky vs Terry</h1>
+<div id="cards">
+<button class="card" data-id="ricky"><canvas id="bust-ricky" width="230" height="230"></canvas><b>Ricky</b><i></i></button>
+<button class="card" data-id="terry"><canvas id="bust-terry" width="230" height="230"></canvas><b>Terry</b><i></i></button>
+</div>
+<div class="row" id="levels"><button data-l="-1">Training</button><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
+<button id="go" class="main">Fight</button>
+<p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. Punch <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd>, kick <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> (light to heavy). Hold back to block. Move list: <kbd>Esc</kbd></span><span class="tc">Thumb pad to move, hold back to block. Six buttons: punches on top, kicks below. Pause for the move list.</span></p>
+<div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div>
+</section>
+<section id="pause" class="panel" hidden><h2>Move list</h2><dl id="moves"></dl><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><p style="margin:0">Directions assume you face right. Flip them when you face left.</p></section>
+<section id="over" class="panel" hidden><h2></h2><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div></section>
+</div>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
