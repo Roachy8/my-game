@@ -1,4 +1,4 @@
-// Ricky vs Terry - rules, moves, CPU, effects, screens. Runs at a fixed 60 steps a second.
+// Foxhole Fighters - rules, moves, CPU, effects, screens. Runs at a fixed 60 steps a second.
 {
 const $ = q => document.querySelector(q), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FZ = 66; // frames the world stops for a super
