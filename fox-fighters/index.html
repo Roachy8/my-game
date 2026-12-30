@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fox Fighters</title>
-<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song or Clem and fight the CPU over best-of-three rounds in a sunset backyard, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
+<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song or Clem and fight the CPU over best-of-three rounds in Allan's shed or Clem's backyard, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -19,7 +19,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #stage{position:relative;height:100%;display:grid;place-items:center;overflow:hidden}
 #screen{display:block;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9}
-.panel{position:absolute;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.panel{position:absolute;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;gap:clamp(8px,1.5vh,14px);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #menu{background:radial-gradient(120% 75% at 50% 108%,#8a2415 0,#4a1220 42%,#0000 78%),linear-gradient(#0d0713,#1d0a1b 45%,#3a0f1e)}#menu>*{position:relative;z-index:1}#menu>#fire{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none;grid-area:auto}
 #menu>#start{position:fixed;inset:0;z-index:5;width:100%;height:100%;min-height:0;padding:26vh 20px 0;background:none;border:0;box-shadow:none;color:#fff3e4;font:400 clamp(20px,4vw,38px)/1.2 Bungee,Impact,sans-serif;text-shadow:0 4px 0 #150b1c,0 0 22px #ff8a1f;cursor:pointer;grid-area:auto}#start span{animation:glow 1.5s ease-in-out infinite}@keyframes glow{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){#start span{animation:none}}#menu.gate>:not(h1):not(#fire):not(#start){visibility:hidden}#menu.gate h1{transform:translateY(16vh)}
 #menu .card[aria-pressed=true]{box-shadow:0 0 0 3px #150b1c,0 0 34px 6px #ff8a1f99}#menu #keys,#menu .row span{text-shadow:0 1px 0 #0d0713,0 0 8px #0d0713,0 0 3px #0d0713}#menu .row button,#menu #go{box-shadow:0 0 0 3px #150b1c}
@@ -30,7 +30,7 @@ h2{font:400 clamp(28px,6vw,52px)/1 Bungee,Impact,sans-serif;margin:0;color:var(-
 .card[data-id=terry]{background:var(--sky)}.card[data-id=james]{background:#6f8a3a}.card[data-id=song]{background:#2a9d78}.card[data-id=clem]{background:#7d55c0}.card.cpu{filter:none}.card i:empty{display:none}
 .card{transition:transform .14s,filter .14s}.card:focus-visible{filter:none;transform:translateY(-6px)}@media(hover:hover){.card:hover{filter:none;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.card{transition:none;transform:none!important}}
 .card[aria-pressed=true]{filter:none;border-color:var(--sun)}
-.card canvas{display:block;width:100%;height:clamp(130px,33vh,250px);object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
+.card canvas{display:block;width:100%;height:clamp(130px,27vh,250px);object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
 .card b{position:absolute;left:0;right:0;bottom:0;padding:6px 12px;background:var(--ink);font:400 22px/1.2 Bungee,Impact,sans-serif}
 .card i{position:absolute;right:0;top:0;padding:2px 12px;background:var(--ink);font-style:normal;font-weight:700}
 .card[aria-pressed=true] i{background:var(--sun);color:var(--ink)}
@@ -83,6 +83,9 @@ body.playing{touch-action:none;user-select:none;-webkit-user-select:none}
 }
 @media(max-width:480px){.card b{font-size:12px;padding:5px 4px}.card canvas{height:112px}#cards{gap:5px}.card{border-width:3px}.card i{padding:1px 6px;font-size:13px}#foes span{width:100%;text-align:center}}
 @media (max-height:520px) and (orientation:landscape){.card b{font-size:13px;padding:4px 5px}#foes span{display:none}.row button{padding:4px 10px;min-height:38px}}
+#stages button{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border:3px solid #150b1c}#stages button[aria-pressed=true]{border-color:var(--sun)}#stages canvas{display:block;width:96px;height:42px}
+@media (max-height:520px) and (orientation:landscape){#menu{grid-template-rows:repeat(7,auto)}#cards{grid-area:2/1/8/2}#stages span{display:none}#stages canvas{width:64px;height:28px}#stages button{padding:2px 8px 2px 2px;gap:6px}}@media (max-height:520px) and (orientation:landscape) and (max-width:760px){.row{gap:4px}.row button{padding:4px 7px;font-size:14px;min-height:36px}#stages canvas{width:44px;height:19px}#stages button{font-size:13px;padding:2px 6px 2px 2px}#keys{display:none}}
+@media(max-width:480px){#stages span{width:100%;text-align:center}#stages canvas{width:60px;height:26px}#stages button{padding:3px 8px 3px 3px;gap:6px;font-size:14px}}
 h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 </style>
 </head>
@@ -103,6 +106,7 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <button class="card" data-id="clem"><canvas id="bust-clem" width="230" height="230"></canvas><b>Clem</b><i></i></button>
 </div>
 <div class="row" id="foes"><span>Fight against</span><button data-f="ricky">Ricky</button><button data-f="terry">Terry</button><button data-f="james">James</button><button data-f="song">Song</button><button data-f="clem">Clem</button><button data-f="any">Random</button></div>
+<div class="row" id="stages"><span>Stage</span><button data-g="shed"><canvas width="160" height="70" aria-hidden="true"></canvas>Allan's Shed</button><button data-g="yard"><canvas width="160" height="70" aria-hidden="true"></canvas>Clem's Backyard</button></div>
 <div class="row" id="levels"><button data-l="-1">Training</button><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
 <button id="go" class="main">Fight</button>
 <p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p>
@@ -111,8 +115,9 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div></section>
 </div>
-<script src="audio.js?v=24"></script>
-<script src="art.js?v=24"></script>
-<script src="game.js?v=24"></script>
+<script src="audio.js?v=25"></script>
+<script src="art.js?v=25"></script>
+<script src="stages.js?v=25"></script>
+<script src="game.js?v=25"></script>
 </body>
 </html>

@@ -1248,9 +1248,9 @@ for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, e => 
 document.addEventListener('contextmenu', e => { if (e.target.closest('#touch')) e.preventDefault(); });
 
 // ---------- screens ----------
-let pick = 'ricky', rival = 'terry', level = 1;
-try { const s = JSON.parse(localStorage.getItem('rvt') || '{}'); if (CHARS[s.pick]) pick = s.pick; if (CHARS[s.rival] || s.rival === 'any') rival = s.rival; if (rival === pick) rival = 'any'; if ([-1, 0, 1, 2].includes(s.level)) level = s.level; if (s.music === false) Snd.opt.music = false; if (s.sfx === false) Snd.opt.sfx = false; } catch (e) {}
-const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, rival, level, music: Snd.opt.music, sfx: Snd.opt.sfx })); } catch (e) {} };
+let pick = 'ricky', rival = 'terry', level = 1, arena = 'shed';
+try { const s = JSON.parse(localStorage.getItem('rvt') || '{}'); if (CHARS[s.pick]) pick = s.pick; if (CHARS[s.rival] || s.rival === 'any') rival = s.rival; if (rival === pick) rival = 'any'; if ([-1, 0, 1, 2].includes(s.level)) level = s.level; if (Stage.ALL[s.arena]) arena = s.arena; if (s.music === false) Snd.opt.music = false; if (s.sfx === false) Snd.opt.sfx = false; } catch (e) {}
+const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, rival, level, arena, music: Snd.opt.music, sfx: Snd.opt.sfx })); } catch (e) {} };
 const faces = {};
 for (const id in CHARS) faces[id] = [0, 1, 2, 3].map(d => { const [c] = mk(52, 52), g = c.getContext('2d', { willReadFrequently: true }); g.save(); g.translate(id === 'terry' ? 26 : 23, 32); g.scale(.92, .92); HEAD[id](g, d > 2 ? 1 : 0, d); g.restore(); pixelate(c, g, LOOK[id]); return c; });
 // portraits: still on the card until you point at one, then each runs his own little routine. [frame, pose changes]
@@ -1306,6 +1306,7 @@ document.querySelectorAll('.card').forEach(b => {
 function menu() {
   document.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === pick; b.setAttribute('aria-pressed', on); bust(b.dataset.id, on ? 4 : 0); const cpu = b.dataset.id === rival; b.querySelector('i').textContent = on ? 'You' : cpu ? 'CPU' : ''; b.classList.toggle('cpu', cpu); });
   document.querySelectorAll('#foes button').forEach(b => { b.hidden = b.dataset.f === pick; b.setAttribute('aria-pressed', b.dataset.f === rival); });
+  Stage.id = arena; Snd.stage(arena); document.querySelectorAll('#stages button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === arena));
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === level));
   document.querySelectorAll('[data-snd]').forEach(b => { const on = Snd.opt[b.dataset.snd]; b.setAttribute('aria-pressed', on); b.textContent = (b.dataset.snd === 'music' ? 'Music ' : 'Sound ') + (on ? 'on' : 'off'); });
 }
@@ -1318,6 +1319,7 @@ function begin() { goBig(); letGo(); Snd.init(); Snd.play('begin'); save(); newM
 function home() { paused = false; flare = .9; sized = ''; newMatch('ricky', 1, true); show('menu'); menu(); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
 // browsers keep a page silent until the first tap, click or key, so the select theme starts on that
 // so the first thing you see is a title screen: that one tap brings the music in and the fighters with it
+document.querySelectorAll('#stages button').forEach(b => { Stage.thumb(b.querySelector('canvas'), b.dataset.g); b.addEventListener('click', () => { arena = b.dataset.g; Snd.say(Stage.ALL[arena].name + '!', 1); save(); menu(); }); });
 const gate = $('#menu').classList;
 function enter() { if (!gate.contains('gate')) return; gate.remove('gate'); $('#start').hidden = true; flare = 1; Snd.init(); Snd.music('menu'); Snd.say('Fox, Fighters!', 1); }
 $('#start').addEventListener('click', enter); addEventListener('keydown', e => { if (gate.contains('gate') && !['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'F5', 'F11', 'F12'].includes(e.key)) { e.preventDefault(); enter(); } });
