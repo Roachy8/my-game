@@ -114,7 +114,7 @@ class Fighter {
   }
   reset() {
     this.x = this.side ? 590 : 370; this.y = 0; this.vx = this.vy = 0; this.face = this.side ? -1 : 1; this.hp = this.red = this.C.hp; this.rageUsed = false; this.combo = 0; this.comboDmg = 0; this.juggle = 0;
-    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.btn = {}; this.tap = null; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.stunM = 0; this.dz = 0; this.arc = []; this.set('idle');
+    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.tap = null; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.stunM = 0; this.dz = 0; this.arc = []; this.set('idle');
     this.ai = { t: 30, dir: 5, hold: 0, block: 0, seen: null, q: [] };
   }
   set(st, o) { this.st = st; this.t = 0; this.from = this.pose; if (Math.abs(this.from.r) > 3.2) { this.from = lerpPose(this.from, this.from, 0); this.from.r -= Math.sign(this.from.r) * Math.PI * 2; } this.mv = null; this.hitN = 0; this.nextHit = 0; Object.assign(this, o || {}); }
@@ -138,11 +138,6 @@ class Fighter {
 }
 
 // ---------- reading the stick: quarter circles and friends ----------
-function motion(f, seq, win) { // seq newest-last, tolerant of skipped or extra directions
-  let i = seq.length - 1, last = tick;
-  for (let k = f.hist.length - 1; k >= 0 && i >= 0; k--) { const [d, t, end] = f.hist[k]; if (last - end > 13 || tick - end > win) return false; if (seq[i].includes(d)) { i--; last = t; } }
-  return i < 0;
-}
 const recent = (f, set, n = 5) => f.hist.some(([d, t, end]) => set.includes(d) && tick - end <= n);
 function feed(f, dir) { // dir is relative to facing: 6 forward, 4 back
   const h = f.hist, l = h[h.length - 1];
@@ -154,7 +149,7 @@ function feed(f, dir) { // dir is relative to facing: 6 forward, 4 back
   }
   f.dir = dir;
 }
-// phone "simple" buttons: one tap picks the right move for the moment, and repeated taps flow into a combo
+// the six buttons (P, K, S special, X super or rage, T throw, B block): one tap picks the right move for the moment, and repeated taps flow into a combo
 function tapMove(f) {
   const k = f.tap.k, m = f.mv, air = !f.ground;
   if (k === 'X') return f.rage && !f.rageUsed ? 'rage' : f.meter >= METER ? 'super' : null;
@@ -164,28 +159,13 @@ function tapMove(f) {
   if (f.st === 'atk') { if (!f.touched || m.sp) return null; return m.lv === 0 ? 'M' + k : m.lv === 1 ? 'H' + k : m.up ? 'rise' : k === 'P' ? 'fire' : 'spin'; }
   return (f.crouch ? 'H' : Math.abs(f.foe.x - f.x) > 100 ? 'M' : 'L') + k;
 }
-function command(f) { // turns buffered buttons + stick history into a move name
-  const b = f.btn, on = k => b[k] !== undefined && tick - b[k] <= 8, P_ = ['HP', 'MP', 'LP'].find(on), K_ = ['HK', 'MK', 'LK'].find(on);
-  if (f.tap) { if (tick - f.tap.t > 13) f.tap = null; else return tapMove(f); }
-  const can = f.rage && !f.rageUsed;
-  if (can && f.ground && (on('RAGE') || (on('HP') && on('HK')))) return 'rage';
-  if (!P_ && !K_) return null;
-  if (P_ && f.ground) {
-    if (f.meter >= METER && recent(f, [6]) && motion(f, [[2], [6, 3], [2], [6]], 48)) return 'super';
-    if (recent(f, [3, 2], 3) && f.dir !== 5 && f.dir !== 6 && motion(f, [[6], [2], [3]], 26)) return 'rise';
-    if (recent(f, [6]) && motion(f, [[2], [6]], 22)) return 'fire';
-    if (f.S.vape && recent(f, [4]) && motion(f, [[2], [4]], 22)) return 'vape';
-    if (f.S.alt && recent(f, [4]) && motion(f, [[2], [4]], 22)) return 'alt';
-    if (f.S.bottle && f.dir === 2 && motion(f, [[2], [5], [2]], 26)) return 'bottle';
-  }
-  if (K_ && f.ground && recent(f, [4]) && motion(f, [[2], [4]], 22)) return 'spin';
-  if (f.ground && on('LP') && on('LK')) return 'throw';
-  return P_ || K_;
+function command(f) { // a tap stays live for a few frames, so slightly early presses still count
+  if (f.tap && tick - f.tap.t > 13) f.tap = null; return f.tap ? tapMove(f) : null;
 }
 function tryAct(f) {
   let c = f.want || command(f); if (!c) return;
   const sp = f.S[c], air = !f.ground;
-  const go = (mv, nm) => { f.btn = {}; f.want = null; f.tap = null; f.start(mv, nm); };
+  const go = (mv, nm) => { f.want = null; f.tap = null; f.start(mv, nm); };
   if (sp) {
     if (air) return;
     const m = f.mv, cancel = f.st === 'atk' && m && f.touched && f.t <= m.s + m.a + 8 && (!m.sp || (sp.sp > m.sp && !m.rise));
@@ -815,7 +795,7 @@ function update() {
   if (G.ban && --G.ban.l <= 0) G.ban = null; pops.forEach(p => p.l--); pops = pops.filter(p => p.l > 0);
   const me = F[G.me]; readInput(me);
   stepParts();
-  if (G.hitstop > 0) { G.hitstop--; for (const k in me.btn) me.btn[k]++; if (me.tap) me.tap.t++; return; }
+  if (G.hitstop > 0) { G.hitstop--; if (me.tap) me.tap.t++; return; }
   if (G.phase === 'ko' && G.pt < 70 && tick % 3) return; // slow-motion knockout
   flow(); if (G.phase === 'over') { F.forEach(f => f.t++); return; }
   stepAl(); if (G.mach && !G.cine && ++G.mach.t > 0) { if ((G.mach.gone = (G.mach.gone || 0) + 1) > 30) G.mach = null; }
@@ -827,22 +807,22 @@ function stepParts() { for (const p of parts) { p.l--; if (p.vx !== undefined) {
 
 // ---------- input: keyboard, gamepad, touch ----------
 const held = {}, stick = { x: 0, y: 0 }; let touch = matchMedia('(pointer:coarse)').matches;
-const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyU: 'LP', KeyI: 'MP', KeyO: 'HP', KeyJ: 'LK', KeyK: 'MK', KeyL: 'HK', Space: 'RAGE' };
-const press = k => { if (G && !G.demo && !paused && F[G.me].st === 'dizzy') F[G.me].t += 7; if (G && !G.demo && !paused) F[G.me].btn[k] = tick; };
+const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyJ: 'P', KeyK: 'K', KeyL: 'S', KeyU: 'T', KeyI: 'B', KeyO: 'X', Space: 'X' };
+const press = k => { if (G && !G.demo && !paused && F[G.me].st === 'dizzy') F[G.me].t += 7; if (G && !G.demo && !paused) F[G.me].tap = { k, t: tick }; };
 addEventListener('keydown', e => {
   const m = MAP[e.code], playing = G && !G.demo && G.phase !== 'over';
   if ((e.code === 'Escape' || e.code === 'KeyP') && playing) { pause(!paused); e.preventDefault(); return; }
   if (!m || !playing || paused) return; e.preventDefault(); if (e.repeat) return;
-  if (m.length === 1) held[m] = 1; else press(m);
+  if (/[lrudB]/.test(m)) held[m] = 1; else press(m);
 });
-addEventListener('keyup', e => { const m = MAP[e.code]; if (m && m.length === 1) held[m] = 0; });
+addEventListener('keyup', e => { const m = MAP[e.code]; if (m) held[m] = 0; });
 const padWas = {};
 function readInput(f) {
   let x = (held.r ? 1 : 0) - (held.l ? 1 : 0) + stick.x, y = (held.d ? 1 : 0) - (held.u ? 1 : 0) + stick.y;
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
   if (gp) { const b = i => gp.buttons[i] && gp.buttons[i].pressed; x += (b(15) ? 1 : 0) - (b(14) ? 1 : 0) + (Math.abs(gp.axes[0]) > .45 ? Math.sign(gp.axes[0]) : 0); y += (b(13) ? 1 : 0) - (b(12) ? 1 : 0) + (Math.abs(gp.axes[1]) > .45 ? Math.sign(gp.axes[1]) : 0);
-    ['LK', 'MK', 'LP', 'MP', 'RAGE', 'HP', 'RAGE', 'HK'].forEach((k, i) => { if (b(i) && !padWas[i]) press(k); padWas[i] = b(i); }); }
-  f.guard = guardOn; if (guardOn) x = y = 0;
+    ['K', 'S', 'P', 'X', 'T', 'B', 'T', 'X'].forEach((k, i) => { if (k !== 'B' && b(i) && !padWas[i]) press(k); padWas[i] = b(i); }); held.pad = b(5); } else held.pad = 0;
+  f.guard = !!(guardOn || held.B || held.pad); if (f.guard) x = y = 0;
   x = Math.sign(x) * f.face; y = Math.sign(y); feed(f, 5 + x - y * 3);
 }
 // touch: the stick appears under the left thumb wherever it lands, and trails the thumb if it slides away
@@ -863,7 +843,7 @@ for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEv
 const pads = $('#btns'), fingers = new Map(); let guardOn = false;
 const nearest = e => { let best = null, bd = 1e9; for (const b of pads.querySelectorAll('button')) { if (!b.offsetParent) continue; const r = b.getBoundingClientRect(), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), d = Math.hypot(dx, dy) + Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) * .01; if (d < bd) { bd = d; best = b; } } return bd < 34 ? best : null; };
 const syncBtns = () => { const on = new Set(fingers.values()); guardOn = false; for (const b of pads.querySelectorAll('button')) { b.classList.toggle('on', on.has(b)); if (on.has(b) && b.dataset.t === 'B') guardOn = true; } };
-const hitBtn = b => { if (!b || !G || G.demo || paused) return; const f = F[G.me]; if (b.dataset.k) press(b.dataset.k); else if (b.dataset.t !== 'B') f.tap = { k: b.dataset.t, t: tick }; };
+const hitBtn = b => { if (!b || !G || G.demo || paused) return; if (b.dataset.t !== 'B') press(b.dataset.t); };
 pads.addEventListener('pointerdown', e => { e.preventDefault(); try { pads.setPointerCapture(e.pointerId); } catch (x) {} const b = nearest(e); fingers.set(e.pointerId, b); hitBtn(b); syncBtns(); });
 pads.addEventListener('pointermove', e => { if (!fingers.has(e.pointerId)) return; const b = nearest(e); if (b && b !== fingers.get(e.pointerId)) { fingers.set(e.pointerId, b); hitBtn(b); syncBtns(); } });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pads.addEventListener(n, e => { fingers.delete(e.pointerId); syncBtns(); });
@@ -873,14 +853,13 @@ for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, e => 
 document.addEventListener('contextmenu', e => { if (e.target.closest('#touch')) e.preventDefault(); });
 
 // ---------- screens ----------
-let pick = 'ricky', rival = 'terry', level = 1, simple = true;
-try { const s = JSON.parse(localStorage.getItem('rvt') || '{}'); if (CHARS[s.pick]) pick = s.pick; if (CHARS[s.rival] || s.rival === 'any') rival = s.rival; if (rival === pick) rival = 'any'; if ([-1, 0, 1, 2].includes(s.level)) level = s.level; if (s.simple === false) simple = false; if (s.music === false) Snd.opt.music = false; if (s.sfx === false) Snd.opt.sfx = false; } catch (e) {}
-const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, rival, level, simple, music: Snd.opt.music, sfx: Snd.opt.sfx })); } catch (e) {} };
+let pick = 'ricky', rival = 'terry', level = 1;
+try { const s = JSON.parse(localStorage.getItem('rvt') || '{}'); if (CHARS[s.pick]) pick = s.pick; if (CHARS[s.rival] || s.rival === 'any') rival = s.rival; if (rival === pick) rival = 'any'; if ([-1, 0, 1, 2].includes(s.level)) level = s.level; if (s.music === false) Snd.opt.music = false; if (s.sfx === false) Snd.opt.sfx = false; } catch (e) {}
+const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, rival, level, music: Snd.opt.music, sfx: Snd.opt.sfx })); } catch (e) {} };
 const faces = {};
 for (const id in CHARS) faces[id] = [0, 1, 2, 3].map(d => { const [c] = mk(52, 52), g = c.getContext('2d', { willReadFrequently: true }); g.save(); g.translate(id === 'terry' ? 26 : 23, 32); g.scale(.92, .92); HEAD[id](g, d > 2 ? 1 : 0, d); g.restore(); pixelate(c, g, LOOK[id]); return c; });
 function bust(id, face) { const c = $('#bust-' + id), g = c.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, c.width, c.height); g.save(); g.translate(id === 'terry' ? 112 : 104, 330); g.scale(1.75, 1.75); drawFigure(g, LOOK[id], P(id === 'ricky' ? { h: 60, l: .02, hf: [40, 14], hn: [16, 26], f: face } : id === 'james' ? { h: 60, l: .02, hf: [10, 37], hn: [24, 31], f: face ? 5 : 0 } : { h: 60, l: .02, hf: [30, 34], hn: [10, 40], f: face }), {}); g.restore(); pixelate(c, g, LOOK[id]); }
 function menu() {
-  document.body.classList.toggle('simple', simple); document.querySelectorAll('[data-ctl]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ctl === 'simple') === simple));
   document.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === pick; b.setAttribute('aria-pressed', on); bust(b.dataset.id, on ? 4 : 0); const cpu = b.dataset.id === rival; b.querySelector('i').textContent = on ? 'You' : cpu ? 'CPU' : ''; b.classList.toggle('cpu', cpu); });
   document.querySelectorAll('#foes button').forEach(b => { b.hidden = b.dataset.f === pick; b.setAttribute('aria-pressed', b.dataset.f === rival); });
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === level));
@@ -897,14 +876,12 @@ function pause(on) { if (on === paused || !G || G.demo || G.phase === 'over') re
 function result() { const w = G.last, won = w.side === G.me; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); show('over'); }
 function moves(id) {
   const n = CHARS[id].names;
-  if (touch && simple) return [['Punch or Kick', 'Keep tapping to run a combo'], [n.fire, 'Special'], [n.spin, 'Hold → + Special'], [n.vape ? n.vape + ' (costs a little health)' : n.alt, 'Hold ← + Special'], [n.bottle || n.rise, 'Hold ↓ + Special'], ['Launcher, then ' + n.rise, 'Hold ↓ + Punch, Punch'], ['Sweep', 'Hold ↓ + Kick'], [n.super, 'Super, when it lights up'], [n.rage + ' (low health)', 'Rage, when it glows red'], ['Block', 'Hold Block, or hold back'], ['Jump and dash', 'Push ↑, or flick → →']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  const r = [[n.fire, '↓ ↘ → + punch'], [n.rise, '→ ↓ ↘ + punch'], [n.spin, '↓ ↙ ← + kick'], [n.vape ? n.vape + ' (costs a little health)' : n.alt, '↓ ↙ ← + punch'], ...(n.bottle ? [[n.bottle, '↓ ↓ + punch']] : []), [n.super + ' (super, full gauge)', '↓ ↘ → ↓ ↘ → + punch'], [n.rage + ' (rage, health flashing)', touch ? 'Rage button' : 'Space, or O + L together'], ['Throw', touch ? 'LP + LK' : 'U + J, up close'], ['Parry', 'Tap → just before a hit'], ['Dash', '→ → or ← ←'], ['High jump', '↓ then ↑'], ['Quick get-up', 'Hold ↓ as you land'], ['Easy combo', 'LP, MP, HP, then ↓ ↘ → + punch'], ['Launcher combo', '↓ + HP, then → ↓ ↘ + punch']];
-  return r.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const k = touch ? { P: 'Punch', K: 'Kick', S: 'Special', X: 'Super', T: 'Throw', B: 'Block' } : { P: 'J', K: 'K', S: 'L', X: 'O or Space', T: 'U', B: 'I' };
+  return [['Punch combo', `Keep tapping ${k.P}`], ['Kick combo', `Keep tapping ${k.K}`], [n.fire, k.S], [n.spin, `Hold → + ${k.S}`], [n.vape ? n.vape + ' (costs a little health)' : n.alt, `Hold ← + ${k.S}`], ...(n.bottle ? [[n.bottle, `Hold ↓ + ${k.S}`]] : [[n.rise, `Hold ↓ + ${k.S}`]]), ['Launcher, then ' + n.rise, `Hold ↓ + ${k.P}, then ${k.P}`], ['Sweep', `Hold ↓ + ${k.K}`], [n.super + ' (full gauge)', k.X], [n.rage + ' (low health)', k.X], ['Throw', k.T], ['Block', `Hold ${k.B}, or hold ←`], ['Parry', 'Tap → just before a hit'], ['Dash', '→ → or ← ←'], ['High jump', '↓ then ↑']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
 document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; Snd.init(); Snd.play('move'); save(); menu(); }));
 document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { Snd.init(); Snd.set(b.dataset.snd, !Snd.opt[b.dataset.snd]); save(); menu(); }));
-document.querySelectorAll('[data-ctl]').forEach(b => b.addEventListener('click', () => { simple = b.dataset.ctl === 'simple'; Snd.init(); Snd.play('move'); save(); menu(); if (paused) $('#moves').innerHTML = moves(F[G.me].id); }));
 if (!document.documentElement.requestFullscreen) $('#full').hidden = true;
 document.querySelectorAll('#foes button').forEach(b => b.addEventListener('click', () => { rival = b.dataset.f; Snd.init(); Snd.play('move'); save(); menu(); }));
 $('#go').addEventListener('click', begin); $('#again').addEventListener('click', begin); $('#resume').addEventListener('click', () => pause(false)); $('#pausebtn').addEventListener('click', () => pause(true));
