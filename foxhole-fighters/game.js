@@ -18,7 +18,7 @@ const PO = {
   clp: c({ l: .4, hf: [72, 12], f: 1 }, CR), cmp0: c({ hn: [-14, 26] }, CR), cmp: c({ x: 10, l: .5, hn: [72, 6], hf: [10, 26], f: 1 }, CR),
   wv0: c({ x: 4, h: 42, l: .74, hd: -.4, hf: [30, 28], hn: [12, 34], ff: [36, 0], fn: [-36, 0] }, CR), wv1: c({ x: 8, h: 50, l: .5, hd: -.22, hf: [34, 22], hn: [-14, 34], ff: [16, -5], fn: [-22, 0] }, CR),
   vt0: c({ x: 4, h: 46, l: .5, hd: -.2, hf: [30, 24], hn: [-26, 44], ff: [30, 0], fn: [-32, 0] }, CR), vt: c({ x: 16, h: 80, l: .06, hd: -.24, hf: [-22, 30], hn: [44, -46], ff: [30, 0], fn: [-24, 0], f: 1 }, ST),
-  lz0: c({ h: 72, l: -.16, hd: -.2, hf: [22, 44], hn: [-24, 42], ff: [26, 0], fn: [-28, 0], f: 0 }, ST), lz: c({ x: 4, h: 70, l: .22, hd: .1, hf: [18, 48], hn: [-32, 38], ff: [32, 0], fn: [-30, 0], f: 1 }, ST),
+  lz0: c({ h: 72, l: -.16, hd: -.2, hf: [22, 44], hn: [-24, 42], ff: [26, 0], fn: [-28, 0], f: 0 }, ST), lz: c({ x: 4, h: 70, l: .14, hd: -.05, hf: [18, 48], hn: [-32, 38], ff: [32, 0], fn: [-30, 0], f: 1 }, ST),
   dv0: c({ h: 58, l: .3, hf: [26, 34], hn: [-22, 36], ff: [24, 0], fn: [-24, 0], f: 1 }, CR), dv: c({ x: 2, h: 82, l: .3, hd: .16, hf: [44, 30], hn: [-40, 24], ff: [22, -16], fn: [-22, -8], f: 1 }, ST),
   eh0: c({ x: -10, h: 68, l: -.22, hd: .06, hf: [30, 20], hn: [-40, 12], ff: [24, 0], fn: [-34, 0] }, ST), eh: c({ x: 20, h: 68, l: .36, hd: -.1, hf: [-8, 32], hn: [62, -4], ff: [44, 0], fn: [-32, 0], f: 1 }, ST),
   gt0: c({ x: -2, h: 58, l: .3, hf: [-30, 40], hn: [26, 22], ff: [26, 0], fn: [-30, 0] }, ST), gt: c({ x: 20, h: 56, l: .52, hd: -.3, hf: [70, 16], hn: [-14, 32], ff: [46, 0], fn: [-40, 0], f: 1 }, ST),
@@ -132,7 +132,7 @@ const TERRY = {
   rise: { sp: 1, s: 4, a: 13, r: 30, d: 128, hs: 20, bs: 16, box: [-6, 82, 56, 184], k: ['dp0', 'dp'], hits: 1, inv: 9, lv: 2, kd: 1, vx: 2.6, vy: 8, rise: 1, chip: 1, volt: 1 },
   volt: { sp: 1, s: 7, a: 5, r: 15, d: 86, hs: 26, bs: 20, box: [0, 96, 40, 178], k: ['vt0', 'vt'], lv: 2, kd: 1, vx: 2.1, vy: 9.6, chip: 1, volt: 1 },
   hook: { sp: 1, s: 7, a: 5, r: 20, d: 84, hs: 0, bs: 14, box: [6, 112, 0, 34], k: ['chk0', 'chk'], lv: 2, kd: 1, low: 1, cr: 1, vx: 2.6, vy: 5.6, chip: 1, volt: 1 },
-  laser: { sp: 1, s: 17, a: 26, r: 18, d: 42, hs: 24, bs: 13, box: [20, 360, 0, 150], k: ['lz0', 'lz'], hits: 3, gap: 7, lv: 1, chip: 1, kdLast: 1, vx: 5, vy: 6.4, push: 1, laser: 1 },
+  laser: { sp: 1, s: 17, a: 26, r: 18, d: 42, hs: 24, bs: 13, box: [20, 900, 118, 150], k: ['lz0', 'lz'], hits: 3, gap: 7, lv: 1, chip: 1, kdLast: 1, vx: 5, vy: 6.4, push: 1, laser: 1 },
   devil: { sp: 1, s: 22, a: 30, r: 40, d: 42, hs: 24, bs: 14, box: [0, 290, 0, 120], k: ['dv0', 'dv'], hits: 3, gap: 8, lv: 1, chip: 1, kdLast: 1, vx: 4, vy: 6.4, push: .8, devil: 1, air: 1, inv: 6 },
   ehook: { sp: 1, s: 17, a: 4, r: 15, d: 78, hs: 46, bs: 16, box: [4, 108, 84, 142], k: ['eh0', 'eh'], lv: 2, push: 1.4, chip: 1, volt: 1, back: 1, stun: 1 },
   gut: { sp: 1, s: 12, a: 4, r: 16, d: 80, hs: 44, bs: 15, box: [6, 100, 50, 112], k: ['gt0', 'gt'], lv: 2, push: .8, chip: 1, volt: 1, gut: 1, stun: 1 },
@@ -320,10 +320,11 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
 }
 // ---------- Terry's electricity ----------
 const VOLT = ['#ffffff', '#8fe0ff', '#58c8ff'];
+const stare = f => { const o = f.foe, h = hurt(o), d = (o.x - f.x) * f.face, far = Math.max(24, (f.t - f.mv.s) * 52); return d > 0 && h[3] > 118 && h[2] < 150 && !['down', 'getup', 'ko'].includes(o.st) ? Math.min(far, d - 8) : far; };
 const DEVC = ['#ffffff', '#d9a4ff', '#a457e8'], beams = f => f.st === 'atk' && f.mv && (f.mv.laser || f.mv.devil);
 function morph(f, on) { f.L = LOOK[on ? 'devil' : 'terry']; f.dv = on ? 1 : 0; Snd.play(on ? 'devil' : 'puff'); f.surge = on ? 0 : 34; if (!on) { Snd.play('zap'); Snd.play('buzz'); } for (let i = 0; i < 12; i++) parts.push({ k: 'vp', x: f.x + rnd(-26, 26), y: FLOOR - f.y - rnd(20, 150), vx: rnd(-2.4, 2.4), vy: -rnd(.2, 1.8), g: 0, l: 22, m: 22, r: rnd(7, 14), dr: .94 }); shards(f.x, FLOOR - f.y - 100, 1, '#a457e8', 7); shards(f.x, FLOOR - f.y - 100, -1, '#a457e8', 7); ring(f.x, FLOOR - f.y - 90, '#a457e8'); }
 const laserX = f => { if (f.mv.devil) return 44 + 184 * clamp((f.t - f.mv.s) / (f.mv.a - 5), 0, 1); const u = clamp((f.t - f.mv.s) / (f.mv.a - 6), 0, 1); return 74 + 270 * u * u * (3 - 2 * u); }; // how far along the ground the beams have swept
-const electric = f => f.id === 'terry' && f.st === 'atk' && f.mv && (f.mv.volt || (!f.mv.sp && /P$/.test(f.nm || '')));
+const electric = f => f.id === 'terry' && f.st === 'atk' && f.mv && f.mv.volt;
 function shock(d, x, y, dir, n) { // n: 0 jab to 3 perfect uppercut
   d.zap = 12 + n * 9; Snd.play(n > 1 ? 'volt' : 'zap'); G.shake = Math.max(G.shake, 3 + n * 3); if (n > 2) G.white = Math.max(G.white, 2); if (n > 2) { G.hitstop += 4; ring(x, y, '#ffffff'); }
   for (let i = 0; i < 4 + n * 3; i++) parts.push({ k: 'bolt', x, y, a: rnd(0, 6.28), l: 11 + n * 3, m: 11 + n * 3, r: rnd(34, 60 + n * 26), c: VOLT[i % 3], s: rnd(0, 99) }); shards(x, y, dir, '#8fe0ff', 5 + n * 4);
@@ -574,7 +575,7 @@ function step(f) {
       if (m.gut && f.t >= m.s - 5 && f.t < m.s) f.vx = f.face * 3.6; if (m.twin && [m.s - 2, m.s + 10].includes(f.t)) { f.vx = f.face * 5; Snd.play('whiffH'); }
       if (m.axe) { if (f.t === m.s - 3) Snd.play('whiffH'); if (f.t >= m.s - 6 && f.t < m.s) f.vx = f.face * 4; if (f.t === m.s + 1) { const X = f.x + f.face * 74; dust(X, 9); G.shake = Math.max(G.shake, 6); Snd.play('land'); for (let i = 0; i < 7; i++) parts.push({ k: 'box', x: X, y: FLOOR - 3, vx: rnd(-4, 4), vy: -rnd(2, 6), g: .4, l: 30, m: 30, rt: rnd(0, 6), rv: rnd(-.3, .3), c: ['#cbb3a8', '#a98f88', '#8d9099'], w: rnd(4, 8) }); } }
       if (m.volt && !m.rise && f.t === m.s) { Snd.play('volt'); if (!m.low && !m.back && !m.gut) { f.vx = f.face * 5; G.shake = Math.max(G.shake, 3); for (let i = 0; i < (m.best ? 7 : 4); i++) parts.push({ k: 'bolt', x: f.x + f.face * 46, y: FLOOR - 8, a: -1.57 + rnd(-.45, .45), l: 13, m: 13, r: rnd(90, m.best ? 230 : 160), c: VOLT[i % 3], s: rnd(0, 99) }); } }
-      if (m.laser || m.devil) { if (f.t === 3) Snd.play('charge'); if (f.t === m.s) Snd.play('v' + f.C.v); if (f.t >= m.s && f.t < m.s + m.a) { const X = f.x + f.face * laserX(f); if ((f.t - m.s) % 11 === 0) Snd.play('laser'); G.shake = Math.max(G.shake, 2.6); parts.push({ k: 'scorch', x: X, y: FLOOR + 1, vx: 0, vy: 0, g: 0, l: 46, m: 46, r: 13 }); parts.push({ k: 'dot', x: X, y: FLOOR - 4, vx: rnd(-3, 3), vy: -rnd(2, 7), g: .3, l: 22, m: 22, r: rnd(1.5, 3.4), c: DEVC[f.t % 3] }); if (f.t % 4 === 0) parts.push({ k: 'du', x: X, y: FLOOR, vx: rnd(-1, 1), vy: -rnd(1, 2.2), g: 0, l: 22, m: 22, r: rnd(4, 8) }); } }
+      if (m.laser || m.devil) { if (f.t === 3) Snd.play('charge'); if (f.t === m.s) Snd.play('v' + f.C.v); if (f.t >= m.s && f.t < m.s + m.a) { if (m.laser) { if ((f.t - m.s) % 11 === 0) Snd.play('laser'); G.shake = Math.max(G.shake, 2); parts.push({ k: 'dot', x: f.x + f.face * stare(f), y: FLOOR - 138, vx: -f.face * rnd(0, 5), vy: rnd(-4, 3), g: .2, l: 18, m: 18, r: rnd(1.5, 3.2), c: DEVC[f.t % 3] }); } else { const X = f.x + f.face * laserX(f); if ((f.t - m.s) % 11 === 0) Snd.play('laser'); G.shake = Math.max(G.shake, 2.6); parts.push({ k: 'scorch', x: X, y: FLOOR + 1, vx: 0, vy: 0, g: 0, l: 46, m: 46, r: 13 }); parts.push({ k: 'dot', x: X, y: FLOOR - 4, vx: rnd(-3, 3), vy: -rnd(2, 7), g: .3, l: 22, m: 22, r: rnd(1.5, 3.4), c: DEVC[f.t % 3] }); if (f.t % 4 === 0) parts.push({ k: 'du', x: X, y: FLOOR, vx: rnd(-1, 1), vy: -rnd(1, 2.2), g: 0, l: 22, m: 22, r: rnd(4, 8) }); } } }
       if (m.ride) { if (f.t === 4) { Snd.play('bell'); dust(f.x, 5); } if (f.t >= m.s && f.t < m.s + m.a) { if (f.t % 9 === 0) Snd.play('freewheel'); if (f.t % 3 === 0) dust(f.x - f.face * 40, 1); } }
       if (m.lob && f.t === m.s) { const B = m.lob === 'bottle'; f.itemGone = 1; shots.push({ own: f, lob: m.lob, x: f.x + f.face * (m.lob === 'bin' ? 84 : 52), y: m.lob === 'bin' ? 44 : 140 + f.y * .8, vx: f.face * (B ? 7.2 : m.lob === 'bin' ? 7.4 : m.lob === 'box' ? 5.2 : 4.6), vy: B ? 4 : m.lob === 'bin' ? 3.6 : 5.4, t: 0, hits: 1, cd: 0, m: { shot: 1, lob: 1, d: B ? 94 : 96, hs: 26, bs: 18, lv: 2, chip: 1, sp: 1, ...(B ? { push: 6 } : { kd: 1, vx: 3.4, vy: 8.6 }) } }); Snd.play('whiffH'); }
       if (m.volley && f.t >= m.vs && f.t < m.vs + 25 && (f.t - m.vs) % 6 === 0) {
@@ -582,7 +583,7 @@ function step(f) {
       if (m.proj && f.t === m.s) { const S = m.proj === 2; ring(f.x + f.face * 58, FLOOR - 106, f.C.col); shards(f.x + f.face * 50, FLOOR - 106, f.face, f.C.col, S ? 16 : 7); f.vx = -f.face * (S ? 5 : 2); if (S) { G.shake = 9; G.white = 5; G.kick = .2; } shots.push({ own: f, x: f.x + f.face * 62, y: 106, vx: f.face * (S ? 6.4 : f.id === 'ricky' ? 4.6 : 5.3), t: 0, S, hits: S ? 5 : 1, cd: 0, m: { shot: 1, d: S ? 78 : 76, hs: 22, bs: 15, lv: S ? 2 : 1, chip: 1, sp: S ? 2 : 1, push: S ? 2 : 5.4 } }); Snd.play(f.id === 'ricky' ? 'fire' : 'whiffH'); }
       if (m.box && f.t >= m.s && f.t < m.s + m.a && f.hitN < (m.hits || 1) && f.t >= f.nextHit) {
         const bx = [m.box[0], m.box[1], m.box[2] + f.y, m.box[3] + f.y];
-        if (overlap(f.x, f.face, m.devil ? [laserX(f) - 70, laserX(f) + 20, 0, 118] : m.laser ? [20, laserX(f) + 16, 0, 150] : bx, o)) { const hx = clamp(o.x - f.face * 12, Math.min(f.x, f.x + f.face * m.box[1]), Math.max(f.x, f.x + f.face * m.box[1])), hy = FLOOR - clamp((bx[2] + bx[3]) / 2, o.y + 20, o.y + 145); if (strike(f, o, m, hx, hy, f.hitN + 1 >= (m.hits || 1))) { f.touched = 1; f.hitN++; f.nextHit = f.t + (m.gap || 99); } }
+        if (overlap(f.x, f.face, m.devil ? [laserX(f) - 70, laserX(f) + 20, 0, 118] : m.laser ? [20, Math.max(24, (f.t - m.s) * 52), 118, 150] : bx, o)) { const hx = clamp(o.x - f.face * 12, Math.min(f.x, f.x + f.face * m.box[1]), Math.max(f.x, f.x + f.face * m.box[1])), hy = FLOOR - clamp((bx[2] + bx[3]) / 2, o.y + 20, o.y + 145); if (strike(f, o, m, hx, hy, f.hitN + 1 >= (m.hits || 1))) { f.touched = 1; f.hitN++; f.nextHit = f.t + (m.gap || 99); } }
       }
       if (f.st !== 'atk') break;
       if (m.grab && f.t === m.s && o.ground && Math.abs(o.x - f.x) < (m.range || 72) && ['idle', 'block', 'dash', 'atk'].includes(o.st) && !(o.mv && o.mv.sp) && !o.inv) { f.set('throwing'); o.set('thrown'); f.combo = 0; o.face = -f.face; Snd.play('v' + f.C.v); break; }
@@ -648,7 +649,7 @@ function think(f) {
   f.chg = A.chg > 0 && dx > 150 && !shots.some(s => s.own === o) && G.phase === 'fight' ? (A.chg--, 1) : (A.chg = 0); if (f.chg) { f.dir = 5; f.want = null; return; }
   if (G.level < 0 || G.phase !== 'fight') { A.block = 0; f.pw = -99; f.dir = 5; return; }
   f.want = null; f.pw = -99; if (A.block > 0) A.block--;
-  if (o.st === 'atk' && o.mv !== A.seen && dx < 150) { A.seen = o.mv; if (Math.random() < D.blk) { A.block = o.mv.s + o.mv.a + 8; A.low = o.mv.low ? Math.random() < .85 : o.mv.oh ? Math.random() < .15 : Math.random() < .4; } }
+  if (o.st === 'atk' && o.mv !== A.seen && (dx < 150 || o.mv.laser)) { A.seen = o.mv; if (o.mv.laser) { if (Math.random() < D.blk + .1) { A.dir = 2; A.hold = 46; } } else if (Math.random() < D.blk) { A.block = o.mv.s + o.mv.a + 8; A.low = o.mv.low ? Math.random() < .85 : o.mv.oh ? Math.random() < .15 : Math.random() < .4; } }
   if (o.st !== 'atk') A.seen = null;
   const sh = shots.find(s => s.own === o && Math.sign(s.vx) === Math.sign(f.x - s.x) && Math.abs(s.x - f.x) < 120);
   if (sh && A.shot !== sh) { A.shot = sh; if (Math.random() < D.blk + .15) { if (Math.random() < .3 && Math.abs(sh.x - f.x) > 80 && !sh.S) { A.dir = 9; A.hold = 5; } else { A.block = 34; A.low = false; } } }
@@ -884,8 +885,8 @@ function terryProps(g) {
     }
     if (f.wave) for (const p of [J.wN, J.wF]) { const x = X(p), y = Y(p), a = sd * 1.9; g.globalAlpha = .4; el(g, '#58c8ff', x, y, 12, 12); g.globalAlpha = 1; zig(g, x, y, x + Math.cos(a) * 18, y + Math.sin(a) * 18, 2, '#ffffff', sd, 4); }
     if (beams(f) && f.t < m.s + m.a + 5) {
-      const E = [J.e1, J.e2].map(p => [X(p), Y(p)]), u = clamp(f.t / m.s, 0, 1), fire = f.t >= m.s && f.t < m.s + m.a, w = fire ? clamp((f.t - m.s + 1) / 3, 0, 1) * clamp((m.s + m.a - f.t) / 4, 0, 1) : 0, gx = f.x - G.cam + f.face * laserX(f), gy = FLOOR - 2;
-      if (fire) for (const [i, [x, y]] of E.entries()) { const tx = gx + (i ? 7 : -7) * f.face; for (const [c, k, al] of [['#6a2fa8', 13, .35], ['#a457e8', 8, .8], ['#ffffff', 3.4, 1]]) { g.globalAlpha = al; ln(g, c, (k + Math.sin(tick * 1.9 + i) * 1.2) * w, x, y, tx, gy); } g.globalAlpha = 1; }
+      const E = [J.e1, J.e2].map(p => [X(p), Y(p)]), u = clamp(f.t / m.s, 0, 1), fire = f.t >= m.s && f.t < m.s + m.a, w = fire ? clamp((f.t - m.s + 1) / 3, 0, 1) * clamp((m.s + m.a - f.t) / 4, 0, 1) : 0, gx = f.x - G.cam + f.face * (m.laser ? stare(f) : laserX(f)), gy = m.laser ? (E[0][1] + E[1][1]) / 2 : FLOOR - 2;
+      if (fire) for (const [i, [x, y]] of E.entries()) { const tx = gx + (m.laser ? 0 : (i ? 7 : -7) * f.face), ty = m.laser ? y : gy; for (const [c, k, al] of [['#6a2fa8', 13, .35], ['#a457e8', 8, .8], ['#ffffff', 3.4, 1]]) { g.globalAlpha = al; ln(g, c, (k + Math.sin(tick * 1.9 + i) * 1.2) * w, x, y, tx, ty); } g.globalAlpha = 1; }
       if (fire) { g.globalAlpha = .55; el(g, '#a457e8', gx, gy, 30 * w, 13 * w); g.globalAlpha = 1; el(g, '#ffffff', gx, gy, 16 * w, 6 * w); for (let i = 0; i < 4; i++) zig(g, gx, gy, gx + Math.cos(sd + i * 1.6) * 34, gy - Math.abs(Math.sin(sd * 1.3 + i)) * 34, 2, i % 2 ? '#ffffff' : '#d9a4ff', sd + i * 9, 5); }
       for (const [x, y] of E) { const q = fire ? 1.25 : u; g.globalAlpha = .45; el(g, '#a457e8', x, y, 11 * q, 8 * q); g.globalAlpha = 1; el(g, '#f0d8ff', x, y, 5.4 * q, 3.8 * q); el(g, '#ffffff', x, y, 3.2 * q, 2.4 * q); if (!fire && u > .5) { ln(g, '#ffffff', 1.6, x - 16 * u, y, x + 16 * u, y); ln(g, '#ffffff', 1.2, x, y - 9 * u, x, y + 9 * u); } }
     }
@@ -1126,14 +1127,37 @@ function bust(id, face, t = -1) {
   }
   g.clearRect(0, 0, c.width, c.height); g.save(); g.translate(id === 'terry' ? 112 : 104, 330); g.scale(1.75, 1.75); drawFigure(g, LOOK[id], q, cl); g.restore(); pixelate(c, g, LOOK[id]);
 }
+// the fire behind the select screen: flat, cel-shaded tongues, tall at the edges and low in the middle so nothing you need to read is covered
+const fireC = $('#fire'), fireG = fireC.getContext('2d'); let fw = 0, fh = 0, fimg, fpx, ft = 0, flare = .9, embers = [];
+const rgb = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; }, HOT = ['#6e1420', '#b3261f', '#e8481f', '#ff8a1f', '#ffc53a', '#fff0b0'].map(rgb), FAR = ['#33091a', '#4d0f1f', '#6a1720'].map(rgb), GRID = Float32Array.from({ length: 4096 }, () => Math.random());
+const vn = (x, y) => { const X = Math.floor(x), Y = Math.floor(y); let u = x - X, v = y - Y; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = X & 63, b = (X + 1) & 63, c = (Y & 63) << 6, d = ((Y + 1) & 63) << 6, p = GRID[c + a], q = GRID[d + a]; return (p + (GRID[c + b] - p) * u) * (1 - v) + (q + (GRID[d + b] - q) * u) * v; };
+function stepFire() {
+  const W = innerWidth, H = innerHeight, px = clamp(Math.round(Math.max(W, H * 1.2) / 270), 3, 8), w = Math.ceil(W / px), h = Math.ceil(H / px);
+  if (w !== fw || h !== fh) { fw = fireC.width = w; fh = fireC.height = h; fimg = fireG.createImageData(w, h); fpx = new Uint32Array(fimg.data.buffer); embers = []; }
+  const t = ft += 1 / 30, beat = still.matches ? 0 : Snd.beat, lift = 1 + flare * .45 + beat * .07; flare *= .95; fpx.fill(0);
+  for (let x = 0; x < w; x++) {
+    const e = Math.abs(x / w * 2 - 1), edge = e ** 2.6, base = (.15 + .5 * edge) * h * lift, far = (.27 + .5 * e ** 1.7) * h * (1 + flare * .3);
+    for (let j = 0; j < far * 1.35 && j < h; j++) { // j counts up from the floor
+      const i = (h - 1 - j) * w + x, sway = Math.sin(j * .06 - t * 2.2 + x * .02) * 2.4 * (j / h + .2), q = j / base;
+      if (q < 1.45) { const n = vn((x + sway) * .072, j * .034 - t * 2.1) * .68 + vn((x + sway * 1.6) * .17 + 9, j * .075 - t * 3.7) * .32, v = n * 1.15 + .62 - q; if (v > .3) { fpx[i] = HOT[v > 1.16 ? 5 : v > .94 ? 4 : v > .73 ? 3 : v > .56 ? 2 : v > .42 ? 1 : 0]; continue; } }
+      const m = vn(x * .04 + 31, j * .02 - t * .85), v = m * 1.1 + .6 - j / far; if (v > .3) fpx[i] = FAR[v > .85 ? 2 : v > .55 ? 1 : 0];
+    }
+  }
+  fireG.putImageData(fimg, 0, 0); if (still.matches) return;
+  const max = clamp(w * h / 620 | 0, 26, 64); if (embers.length < max && Math.random() < .5 + flare) { const s = Math.random(), x = Math.random() < .7 ? (s < .5 ? s * .56 : 1 - (1 - s) * .56) : s; embers.push({ x: x * w, y: h * (1 - rnd(.02, .16 + .4 * Math.abs(x * 2 - 1) ** 2.6)), vy: rnd(.45, 1.35) * h / 150, p: rnd(0, 6.28), a: rnd(.15, .6), l: 0, m: rnd(70, 150), b: Math.random() < .22 }); }
+  embers = embers.filter(q => ++q.l < q.m && q.y > -3);
+  for (const q of embers) { q.y -= q.vy * (1 + flare * .8); q.x += Math.sin(q.l * .06 + q.p) * q.a; const u = 1 - q.l / q.m, X = q.x | 0, Y = q.y | 0; if (q.b) { fireG.globalAlpha = .28 * u; fireG.fillStyle = '#ff8a1f'; fireG.fillRect(X - 1, Y - 1, 4, 4); } fireG.globalAlpha = Math.min(1, u * 2.2); fireG.fillStyle = u > .62 ? '#ffe9a0' : u > .32 ? '#ff9a2a' : '#d63a1c'; fireG.fillRect(X, Y, q.b ? 2 : 1, q.b ? 2 : 1); if (u > .4) { fireG.globalAlpha = .4 * u; fireG.fillRect(X, Y + (q.b ? 2 : 1), 1, 2); } }
+  fireG.globalAlpha = 1;
+}
+let sized = '';
 const lively = {}; // frames each portrait has been moving for
 function stepBusts() {
-  if ($('#menu').hidden || still.matches || ++bt % 2) return;
+  if ($('#menu').hidden || ++bt % 2) return; if (!still.matches || sized !== innerWidth + 'x' + innerHeight) { sized = innerWidth + 'x' + innerHeight; stepFire(); } if (still.matches) return;
   for (const id in BUST) { const on = hot ? id === hot : id === pick; if (on) { lively[id] = (lively[id] ?? -2) + 2; bust(id, 4, lively[id]); } else if (lively[id] !== undefined) { delete lively[id]; bust(id, id === pick ? 4 : 0); } }
 }
 document.querySelectorAll('.card').forEach(b => {
   b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hot = b.dataset.id; }); b.addEventListener('pointerleave', () => { hot = null; });
-  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hot = b.dataset.id; }); b.addEventListener('blur', () => { hot = null; }); b.addEventListener('click', () => { if (touch) hot = null; delete lively[b.dataset.id]; });
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hot = b.dataset.id; }); b.addEventListener('blur', () => { hot = null; }); b.addEventListener('click', () => { if (touch) hot = null; delete lively[b.dataset.id]; flare = Math.max(flare, .55); });
 });
 function menu() {
   document.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === pick; b.setAttribute('aria-pressed', on); bust(b.dataset.id, on ? 4 : 0); const cpu = b.dataset.id === rival; b.querySelector('i').textContent = on ? 'You' : cpu ? 'CPU' : ''; b.classList.toggle('cpu', cpu); });
@@ -1147,7 +1171,7 @@ const goBig = () => { // Android: fill the screen and turn it sideways. iPhones 
   try { Promise.resolve(document.fullscreenElement || d.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
 };
 function begin() { goBig(); letGo(); Snd.init(); Snd.play('begin'); save(); newMatch(pick, level, false, rival); paused = false; show(null); Snd.music(true, true); if (document.activeElement) document.activeElement.blur(); }
-function home() { paused = false; newMatch('ricky', 1, true); show('menu'); menu(); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
+function home() { paused = false; flare = .9; sized = ''; newMatch('ricky', 1, true); show('menu'); menu(); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
 // browsers keep a page silent until the first tap, click or key, so the select theme starts on that
 for (const n of ['pointerdown', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden) { Snd.init(); Snd.music('menu'); } });
 document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden));
