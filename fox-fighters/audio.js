@@ -65,6 +65,15 @@ const Snd = (() => {
     o.start(t); o.stop(t + len + .02);
     hiss(t, len * .3, vol * .25, 'bandpass', 1800, 900, 1, sfx);
   }
+  // the knockout cry: a yell that tumbles down in pitch, thrown into a long echo
+  let echo;
+  function cry(t, base) {
+    if (!echo) { echo = ac.createGain(); const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), wet = ac.createGain(); dl.delayTime.value = .29; fb.gain.value = .62; lp.type = 'lowpass'; lp.frequency.value = 2300; hp.type = 'highpass'; hp.frequency.value = 260; wet.gain.value = .85; echo.connect(sfx); echo.connect(dl); dl.connect(lp); lp.connect(hp); hp.connect(fb); fb.connect(dl); hp.connect(wet); wet.connect(sfx); }
+    const len = 1.25, s = t + .1, g = ac.createGain(), V = [[AH, 0], [AH, .3], [OH, .75], [UH, 1]]; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(1.15, s + .035); g.gain.setValueAtTime(1.15, s + len * .45); g.gain.exponentialRampToValueAtTime(.01, s + len); g.connect(echo);
+    const F = V[0][0].map((_, i) => { const b = ac.createBiquadFilter(), q = ac.createGain(); b.type = 'bandpass'; b.Q.value = 6; for (const [v, u] of V) b.frequency[u ? 'linearRampToValueAtTime' : 'setValueAtTime'](v[i], s + u * len); q.gain.value = [1.6, 1.1, .6][i]; b.connect(q); q.connect(g); return b; });
+    for (const d of [-11, 9]) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.detune.value = d; o.frequency.setValueAtTime(base * 1.15, s); o.frequency.linearRampToValueAtTime(base * 1.95, s + .13); o.frequency.setValueAtTime(base * 1.95, s + .3); o.frequency.exponentialRampToValueAtTime(base * .62, s + len); l.frequency.value = 8.5; lg.gain.setValueAtTime(0, s); lg.gain.linearRampToValueAtTime(base * .07, s + len * .7); l.connect(lg); lg.connect(o.frequency); for (const b of F) o.connect(b); o.start(s); l.start(s); o.stop(s + len + .02); l.stop(s + len + .02); }
+    hiss(s, .35, .4, 'bandpass', 1900, 1000, 1, echo);
+  }
   const AH = [800, 1250, 2600], OH = [480, 850, 2500], EE = [320, 2200, 2900], UH = [600, 1100, 2400];
 
   const fx = {
@@ -87,7 +96,7 @@ const Snd = (() => {
     spin: t => { for (let i = 0; i < 4; i++) hiss(t + i * .13, .12, .5, 'bandpass', 1300, 400, 1.5, sfx); },
     charge: t => { osc('sawtooth', 70, 1100, t, .6, .22, sfx); osc('square', 140, 2200, t, .6, .1, sfx); hiss(t, .6, .3, 'highpass', 800, 7000, 1, sfx); },
     fall: t => { osc('sine', 100, 36, t, .25, .9, sfx); hiss(t, .15, .5, 'lowpass', 900, 150, .7, sfx); },
-    ko: t => { osc('square', 330, 36, t, 1.1, .35, sfx); hiss(t, 1, .9, 'lowpass', 6000, 120, .8, sfx); osc('sine', 90, 28, t, 1, 1, sfx); },
+    ko: t => { osc('square', 330, 36, t, .7, .26, sfx); hiss(t, .5, .75, 'lowpass', 6000, 120, .8, sfx); osc('sine', 90, 28, t, 1, 1, sfx); },
     gong: t => { [196, 293, 411, 523].forEach((f, i) => osc('triangle', f, f * .99, t, 1.3 - i * .2, .22, sfx)); },
     clang: t => { [520, 790, 1310].forEach((f, i) => osc('square', f, f * .97, t, .5 - i * .1, .13, sfx)); hiss(t, .1, .7, 'highpass', 2500, 5000, 1, sfx); osc('sine', 110, 40, t, .25, .8, sfx); },
     steam: t => { hiss(t, .9, .45, 'highpass', 3500, 6500, .8, sfx); osc('sine', 90, 96, t, .8, .25, sfx); },
@@ -109,16 +118,18 @@ const Snd = (() => {
     beam: t => { osc('sawtooth', 220, 880, t, .7, .16, sfx); osc('square', 330, 1320, t, .7, .08, sfx); hiss(t, .7, .35, 'highpass', 2500, 6000, .8, sfx); }, power: t => { osc('sawtooth', 70, 150, t, .42, .22, sfx); osc('sine', 140, 420, t, .42, .16, sfx); hiss(t, .4, .22, 'bandpass', 500, 1700, 1, sfx); }, full: t => { osc('square', 880, 880, t, .07, .16, sfx); osc('square', 1320, 1320, t + .07, .2, .16, sfx); },
     devil: t => { osc('sawtooth', 62, 118, t, .5, .3, sfx); osc('sawtooth', 66, 44, t, .7, .28, sfx); osc('square', 124, 80, t + .05, .5, .1, sfx); hiss(t, .6, .5, 'bandpass', 300, 900, 1.2, sfx); }, flap: t => { hiss(t, .16, .55, 'lowpass', 900, 160, .8, sfx); }, axe: t => { osc('sine', 150, 30, t, .4, .9, sfx); hiss(t, .22, .8, 'lowpass', 2200, 200, .7, sfx); }, buzz: t => { osc('sawtooth', 100, 96, t, .7, .15, sfx); osc('square', 200, 194, t, .7, .07, sfx); for (let i = 0; i < 9; i++) hiss(t + i * .075, .03, .4, 'bandpass', 3400 + (i * 733) % 1800, 2500, 3, sfx); },
     chook: t => { for (const [d, f] of [[0, 620], [.08, 700], [.16, 1050]]) { osc('sawtooth', f, f * .7, t + d, d > .1 ? .2 : .06, .2, sfx); hiss(t + d, .05, .2, 'bandpass', 1800, 1300, 3, sfx); } }, mower: t => { for (let i = 0; i < 4; i++) { osc('sawtooth', 92, 70, t + i * .034, .04, .3, sfx); hiss(t + i * .034, .03, .22, 'bandpass', 700, 480, 1, sfx); } }, pull: t => { hiss(t, .12, .5, 'bandpass', 900, 2200, 2, sfx); osc('sawtooth', 50, 95, t + .1, .3, .3, sfx); }, canopen: t => { hiss(t, .03, 1, 'highpass', 2600, 2000, 1, sfx); osc('square', 1700, 700, t, .03, .2, sfx); hiss(t + .04, .38, .4, 'highpass', 5000, 3000, .7, sfx); }, gulp: t => { osc('sine', 190, 330, t, .07, .5, sfx); osc('sine', 240, 130, t + .07, .06, .4, sfx); },
+    slam: t => { osc('sine', 170, 28, t, .5, 1, sfx); hiss(t, .3, .9, 'lowpass', 3600, 180, .7, sfx); for (const f of [110, 165, 220]) osc('sawtooth', f, f * .97, t, .3, .12, sfx); }, mic: t => { osc('sine', 2300, 2360, t, .5, .1, sfx); osc('sine', 1150, 1180, t + .05, .4, .07, sfx); hiss(t, .06, .5, 'bandpass', 700, 500, 2, sfx); }, micdrop: t => { for (const [d, v] of [[0, 1], [.16, .55], [.27, .3]]) { osc('sine', 130, 48, t + d, .16, v, sfx); hiss(t + d, .06, v * .7, 'bandpass', 900, 300, 1.4, sfx); } osc('sine', 1900, 1750, t + .1, .7, .09, sfx); },
+    ann: t => { osc('sine', 120, 30, t, .6, .55, sfx); hiss(t, .25, .25, 'lowpass', 1600, 160, .7, sfx); },
     zap: t => { for (let i = 0; i < 6; i++) { hiss(t + i * .022, .03, .75, 'bandpass', 2600 + (i * 911) % 2600, 1800, 2.5, sfx); osc('square', 1500 - i * 170 + (i % 2) * 420, 160, t + i * .022, .035, .13, sfx); } osc('sawtooth', 118, 58, t, .2, .24, sfx); }, volt: t => { osc('sawtooth', 90, 1500, t, .09, .24, sfx); hiss(t + .05, .32, .9, 'highpass', 1900, 5200, .7, sfx); osc('square', 1900, 70, t + .07, .3, .2, sfx); osc('sine', 160, 36, t + .06, .4, .8, sfx); }, slick: t => { hiss(t, .15, .5, 'bandpass', 700, 2600, 1.2, sfx); }, laser: t => { osc('sawtooth', 1250, 330, t, .42, .17, sfx); osc('square', 1262, 338, t, .42, .1, sfx); hiss(t, .45, .4, 'bandpass', 3800, 1200, 1.5, sfx); },
-    vC: t => shout(t, 135, AH, UH, .2, .95), VC: t => { shout(t, 130, OH, AH, .24, 1); shout(t + .25, 165, AH, EE, .5, 1.1); }, oC: t => shout(t, 145, UH, OH, .2, .85), dC: t => shout(t, 150, AH, UH, 1.2, 1.05),
+    vC: t => shout(t, 135, AH, UH, .2, .95), VC: t => { shout(t, 130, OH, AH, .24, 1); shout(t + .25, 165, AH, EE, .5, 1.1); }, oC: t => shout(t, 145, UH, OH, .2, .85), dC: t => cry(t, 148),
     pock: t => { hiss(t, .03, .9, 'bandpass', 1500, 1100, 3, sfx); osc('triangle', 980, 620, t, .07, .55, sfx); }, whirr: t => { osc('sawtooth', 190, 330, t, .5, .13, sfx); osc('square', 197, 341, t, .5, .07, sfx); hiss(t, .5, .25, 'bandpass', 900, 1800, 2, sfx); }, snip: t => { for (const d of [0, .06]) { hiss(t + d, .025, .7, 'bandpass', 3000, 2200, 4, sfx); osc('square', 700, 420, t + d, .03, .16, sfx); } },
-    vS: t => shout(t, 150, EE, AH, .2, .9), VS: t => { shout(t, 145, AH, EE, .22, 1); shout(t + .24, 170, AH, OH, .5, 1.05); }, oS: t => shout(t, 160, OH, UH, .19, .8), dS: t => shout(t, 165, AH, OH, 1.2, 1),
-    vJ: t => shout(t, 118, AH, UH, .2, 1), VJ: t => { shout(t, 110, UH, AH, .22, 1); shout(t + .24, 128, AH, AH, .5, 1.1); }, oJ: t => shout(t, 125, UH, OH, .2, .8), dJ: t => shout(t, 130, AH, OH, 1.2, 1.1),
+    vS: t => shout(t, 150, EE, AH, .2, .9), VS: t => { shout(t, 145, AH, EE, .22, 1); shout(t + .24, 170, AH, OH, .5, 1.05); }, oS: t => shout(t, 160, OH, UH, .19, .8), dS: t => cry(t, 162),
+    vJ: t => shout(t, 118, AH, UH, .2, 1), VJ: t => { shout(t, 110, UH, AH, .22, 1); shout(t + .24, 128, AH, AH, .5, 1.1); }, oJ: t => shout(t, 125, UH, OH, .2, .8), dJ: t => cry(t, 126),
     vR: t => shout(t, 125, UH, AH, .26, .9), vT: t => shout(t, 175, EE, AH, .22, .8),
     VR: t => { shout(t, 115, OH, AH, .3, 1); shout(t + .3, 140, AH, OH, .5, 1.1); },
     VT: t => { shout(t, 165, UH, EE, .22, .9); shout(t + .24, 205, AH, AH, .45, 1); },
     oR: t => shout(t, 135, OH, UH, .2, .8), oT: t => shout(t, 190, UH, OH, .18, .7),
-    dR: t => shout(t, 140, AH, OH, 1.2, 1.1), dT: t => shout(t, 200, AH, OH, 1.2, 1),
+    dR: t => cry(t, 136), dT: t => cry(t, 196),
   };
   function play(n) { if (ac && opt.sfx && fx[n]) try { fx[n](ac.currentTime + .001); } catch (e) {} }
 
@@ -212,14 +223,23 @@ const Snd = (() => {
       step++; next += dur;
     }
   }
-  function say(txt) {
+  // ---- the announcer: the best Australian voice this device has, deep and unhurried. Fighters' own lines are quicker
+  let voices = null;
+  function voice() {
+    const L = speechSynthesis.getVoices(); if (!L.length) return null; if (voices && voices.n === L.length) return voices.v;
+    const score = v => { const n = v.name.toLowerCase(), g = (v.lang || '').toLowerCase().replace('_', '-'); let k = g === 'en-au' ? 100 : g === 'en-nz' ? 45 : g === 'en-gb' ? 40 : g.startsWith('en') ? 10 : -999;
+      if (/natural|premium|enhanced|neural|siri/.test(n)) k += 25; if (/\b(lee|james|william|russell|gordon|liam|ken|neil|tim|darren|duncan|daniel|arthur|ryan|thomas|male)\b/.test(n)) k += 20; if (/compact|espeak/.test(n)) k -= 15; return k; };
+    voices = { n: L.length, v: [...L].sort((p, q) => score(q) - score(p))[0] }; return voices.v;
+  }
+  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { voices = null; }); } catch (e) {}
+  function say(txt, big) {
     if (!opt.sfx) return;
-    try { const u = new SpeechSynthesisUtterance(txt); u.pitch = .4; u.rate = 1.1; u.lang = 'en-AU'; u.volume = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    try { const u = new SpeechSynthesisUtterance(txt), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.volume = 1; u.pitch = big ? .72 : .95; u.rate = big ? .8 : 1.05; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); if (big) play('ann'); } catch (e) {}
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
     music(on, restart) { const m = on === 'menu' ? 'menu' : 'fight'; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = on === 'menu'; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? .88 : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; },
-    set(k, v) { opt[k] = v; if (ac) { mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
+    set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };
 })();
