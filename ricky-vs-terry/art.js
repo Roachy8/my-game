@@ -5,12 +5,12 @@ const LOOK = {
   ricky: {
     name: 'RICKY', skin: SKIN_R, top: ['#4a4c5a', '#282a34', '#14151c'], leg: ['#3d3f4b', '#20222a', '#101117'],
     T: 57, up: 30, fo: 29, th: 41, sh: 40, arm: [12.5, 12, 9], fore: [9, 10, 6.5], thigh: [18, 17.5, 15], shin: [11, 12.5, 7.5], fist: 8.5, head: 1.02,
-    pal: ['#8d9099', '#5f626b', '#3b3d45', '#4b4842', '#2e2c29', '#1b1a18', '#2a211e', '#171212', '#5a4a42', '#c96f5c', '#7c2a2a', '#fff6ea', '#c9b8a8', '#e8a07c', '#3ddc84', '#35c8e8']
+    pal: ['#8d9099', '#5f626b', '#3b3d45', '#4b4842', '#2e2c29', '#1b1a18', '#2a211e', '#171212', '#5a4a42', '#c96f5c', '#7c2a2a', '#fff6ea', '#c9b8a8', '#e8a07c', '#3ddc84', '#35c8e8', '#ffffff', '#cfd8ee', '#8fa3cc']
   },
   terry: {
     name: 'TERRY', skin: SKIN_T, top: ['#46609c', '#293c6e', '#172345'], leg: ['#3d568e', '#243560', '#141e3c'],
     T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [10, 9.5, 8], fore: [8, 8, 7], thigh: [13.5, 12.5, 10], shin: [10, 10, 9], fist: 7.5, head: .98,
-    pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#c96f5c', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#5f3a2a', '#8a5a34', '#e8b34a', '#c4524c', '#4f9a45', '#f08a2c', '#cf8a3c']
+    pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#c96f5c', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#5f3a2a', '#8a5a34', '#e8b34a', '#c4524c', '#4f9a45', '#f08a2c', '#cf8a3c', '#ffe48a', '#1d5a48']
   },
   allan: {
     name: 'ALLAN', skin: ['#f6c8a2', '#e2a47c', '#ad6c4a'], top: ['#45435a', '#252433', '#13121c'], leg: ['#767a88', '#555865', '#383a46'],
@@ -204,6 +204,52 @@ function banhArt(g) { // crusty roll split along its length, stuffed with pate, 
   for (let i = 0; i < 9; i++) { const x = -23 + i * 5.7; ln(g, i % 3 === 0 ? '#ffffff' : '#f08a2c', 1.9, x, 1.6, x + 4, -2.6 - (i % 2) * 1.6); }
   for (let i = 0; i < 7; i++) el(g, '#4f9a45', -21 + i * 7, 2.2 + (i % 2) * 1.6, 3.4, 1.8, i);
 }
+function gunArt(g) { // handheld price-sticker gun
+  const q = (c, p) => { g.beginPath(); p.forEach(a => g.lineTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); };
+  q(INK, [[-9, -13], [20, -13], [25, -4], [22, 4], [5, 4], [3, 15], [-9, 15]]); q('#c4524c', [[-7, -11], [18, -11], [22, -4], [20, 2], [3, 2], [1, 13], [-7, 13]]); q('#fff6ea', [[-3, -8], [11, -8], [11, -3], [-3, -3]]); q('#3b3d45', [[4, 3], [9, 3], [7, 10], [4, 10]]); ln(g, '#e8a07c', 1.8, -5, -9.6, 15, -9.6); q('#fff6ea', [[20, -2], [27, 0], [25, 6], [19, 4]]);
+}
+function tagArt(g, txt, k = 1) { // starburst discount sticker
+  g.save(); g.scale(k, k); const star = (R, c) => { g.beginPath(); for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14, q = i % 2 ? R * .84 : R; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); };
+  star(17, INK); star(15.4, '#ffd23f'); star(12.4, '#d92a1e'); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${txt.length > 3 ? 7 : 9.5}px Impact, "Arial Black", sans-serif`; g.fillText(txt, 0, txt.length > 3 ? 0 : -2); if (txt.length < 4) { g.font = '900 5.4px Impact, "Arial Black", sans-serif'; g.fillText('OFF', 0, 6); } g.restore();
+}
+function boxArt(g, w, h, c, label) { const B = (q, x, y, a, b) => { g.fillStyle = q; g.fillRect(x, y, a, b); }; B(INK, -w / 2, -h / 2, w, h); B(c[1], -w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3); B(c[0], -w / 2 + 1.5, -h / 2 + 1.5, w - 3, 3); B(c[2], -w / 2 + 1.5, h / 2 - 4, w - 3, 2.5); B('#f3dfb8', -3, -h / 2 + 1.5, 6, h - 3); if (label) { B('#ffffff', -w / 2 + 5, -4, w - 10, 9); g.fillStyle = '#d92a1e'; g.font = '900 8px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, 1); } }
+const CARTON = ['#d9a066', '#b87a44', '#8a5630'], TUBS = ['#8fd0ff', '#4f97d8', '#2a5f9c'], REDS = ['#ff8a6a', '#d9483a', '#962820'];
+function palletArt(g) { // a bulk-buy pallet, stacked and shrink-wrapped, 130 wide, standing on 0
+  g.fillStyle = INK; g.fillRect(-66, -15, 132, 15); for (const x of [-64, -9, 46]) { g.fillStyle = '#8a5630'; g.fillRect(x, -9, 18, 8); } g.fillStyle = '#d9a066'; g.fillRect(-64, -13.5, 128, 4.5); g.fillStyle = '#b87a44'; g.fillRect(-64, -2.8, 128, 2);
+  const S = [[-41, -31, CARTON, 'BULK'], [0, -31, TUBS, 'X 48'], [41, -31, CARTON, 'BULK'], [-41, -62, REDS, 'X 96'], [0, -62, CARTON, 'VALUE'], [41, -62, TUBS, 'X 48'], [-20, -93, CARTON, 'BULK'], [21, -93, REDS, 'CHEAP']];
+  for (const [x, y, c, l] of S) { g.save(); g.translate(x, y); boxArt(g, 41, 31, c, l); g.restore(); }
+  g.fillStyle = 'rgba(230,245,255,.16)'; g.fillRect(-62, -78, 124, 63); g.save(); g.translate(0, -52); g.rotate(-.12); tagArt(g, '90%', 1.9); g.restore();
+}
+function pillowArt(g) { // plump pillow gripped by one end, 52 long
+  const o = [[-4, -6], [6, -19], [28, -16], [50, -20], [48, 0], [51, 19], [28, 16], [6, 18], [-4, 6]]; ob(g, o, 2.6); fb(g, '#8fa3cc', o); fb(g, '#cfd8ee', [[-2, -6], [7, -17], [28, -14.5], [48, -17], [46, 0], [47, 13], [27, 11], [6, 13]]); fb(g, '#ffffff', [[8, -14], [27, -12], [43, -14], [41, -2], [26, 3], [9, 1]]);
+  for (const y of [-7, 0, 7]) ln(g, '#8fa3cc', 1.1, 10, y, 27, y + 1.5, 44, y); ln(g, '#8fa3cc', 1.6, -1, -3, 5, 0, -1, 4);
+}
+function watchArt(g) { // the same plain gold watch he throws, held by the strap
+  for (let i = 0; i < 9; i++) { const x = 2 + i * 4.6; if (i > 2 && i < 6) continue; g.fillStyle = INK; g.fillRect(x - .8, -6, 5.6, 12); g.fillStyle = '#e8b34a'; g.fillRect(x + .4, -4.6, 3.4, 9.2); g.fillStyle = '#ffe48a'; g.fillRect(x + .4, -1.7, 3.4, 3.4); }
+  el(g, INK, 22.5, 0, 11, 11); el(g, '#e8b34a', 22.5, 0, 9.6, 9.6); el(g, '#ffe48a', 21.8, -.8, 8, 8); el(g, '#1d5a48', 22.5, 0, 6.6, 6.6); ln(g, '#ffffff', 1.4, 22.5, 0, 22.5, -4.4); ln(g, '#ffffff', 1.4, 22.5, 0, 25.6, 1.6);
+}
+// ---------- things that come out of pockets: gripped at 0,0 and pointing along +x, about 50 long ----------
+const RB = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const bottle = (g, glass, hi, liq, lab) => { ob(g, [[-4, -4], [14, -5], [20, -11], [50, -11], [54, 0], [50, 11], [20, 11], [14, 5], [-4, 4]], 3); fb(g, glass, [[-4, -4], [14, -5], [20, -11], [50, -11], [54, 0], [50, 11], [20, 11], [14, 5], [-4, 4]]); fb(g, liq, [[24, -1], [50, -2], [51, 8], [24, 9]]); RB(g, lab, 26, -7, 16, 14); RB(g, INK, 29, -3, 10, 1.6); RB(g, INK, 29, 1, 7, 1.6); ln(g, hi, 1.8, 18, -7, 48, -8.5); RB(g, INK, -8, -5, 7, 10); RB(g, '#e8b34a', -7, -4, 5, 8); };
+const ITEMS = {
+  steak: { l: 'STEAK!', s: 'puff', c: ['#a8433a', '#f0c8b0', '#7a2a24'], d(g) { const o = [[0, -7], [14, -19], [36, -20], [52, -8], [48, 9], [30, 19], [10, 15], [0, 5]]; ob(g, o, 3); fb(g, '#f0c8b0', o); fb(g, '#a8433a', [[4, -5], [15, -15], [35, -16], [47, -6], [43, 6], [29, 14], [12, 11], [4, 3]]); fb(g, '#c8604e', [[12, -11], [32, -13], [40, -6], [24, -2], [12, -4]]); for (const x of [14, 24, 34]) ln(g, '#5c201c', 2.4, x, 8, x + 7, -11); el(g, '#fff1e0', 12, 5, 3.4, 2.6); } },
+  drumstick: { l: 'CHICKEN!', s: 'puff', c: ['#c9782e', '#f0b050', '#fff1e0'], d(g) { ln(g, INK, 9, -4, 0, 18, 0); ln(g, '#fff1e0', 5.6, -4, 0, 18, 0); el(g, INK, -7, -3, 4.6, 4.2); el(g, INK, -7, 3, 4.6, 4.2); el(g, '#fff1e0', -7, -3, 3.2, 2.8); el(g, '#fff1e0', -7, 3, 3.2, 2.8); const o = [[12, -5], [24, -17], [44, -16], [53, 0], [44, 16], [24, 16], [12, 5]]; ob(g, o, 3); fb(g, '#9c5420', o); fb(g, '#c9782e', [[14, -5], [25, -15], [43, -14], [50, -1], [40, 9], [24, 10]]); fb(g, '#f0b050', [[24, -11], [38, -11], [43, -4], [30, -3]]); for (const [x, y] of [[27, 5], [36, 3], [44, 5], [21, 2]]) el(g, '#9c5420', x, y, 1.6, 1.3); } },
+  noodles: { l: 'NOODLES!', s: 'splash', c: ['#ffe08a', '#e2571e', '#4f9a45'], d(g) { g.translate(24, 0); g.rotate(.35); const o = [[-19, -15], [19, -15], [14, 20], [-14, 20]]; g.beginPath(); o.forEach(p => g.lineTo(...p)); g.closePath(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#d92a1e'; g.fill(); RB(g, '#ffffff', -17, -4, 33, 9); RB(g, '#ffd23f', -15.6, 8, 31, 3); el(g, INK, 0, -15, 21, 6.4); el(g, '#ffffff', 0, -15, 19, 4.8); el(g, '#e2571e', 0, -15, 16, 3.4); for (let i = 0; i < 5; i++) ln(g, '#ffe08a', 2.4, -12 + i * 5, -15, -14 + i * 6, -25 - i % 2 * 5, -8 + i * 5, -16); ln(g, INK, 3.6, 6, -15, 22, -38); ln(g, '#d9a066', 2, 6, -15, 22, -38); ln(g, INK, 3.6, 11, -15, 28, -35); ln(g, '#d9a066', 2, 11, -15, 28, -35); } },
+  seccam: { l: 'SECURITY CAM!', s: 'glitch', c: ['#e8ecf4', '#3b3d45', '#ff3b2e'], d(g) { RB(g, INK, -8, -7, 12, 14); RB(g, '#a4aec6', -6, -5, 8, 10); ln(g, INK, 8, 0, 0, 14, 0); ln(g, '#d5dbe8', 4.6, 0, 0, 14, 0); RB(g, INK, 10, -14, 40, 28); RB(g, '#e8ecf4', 12, -12, 36, 24); RB(g, '#ffffff', 12, -12, 36, 6); RB(g, '#a4aec6', 12, 8, 36, 4); RB(g, INK, 46, -11, 9, 22); el(g, '#2f4f8c', 51, 0, 4, 7.6); el(g, '#bfe4ff', 50.4, -3, 1.4, 2); el(g, '#ff3b2e', 18, 1, 2.4, 2.4); } },
+  latte: { l: '6 SHOT LATTE!', s: 'splash', c: ['#8a5a34', '#e8d0b0', '#cfeaff'], d(g) { g.translate(24, 0); g.rotate(.3); const p = (c, a) => { g.beginPath(); a.forEach(q => g.lineTo(...q)); g.closePath(); g.fillStyle = c; g.fill(); }; ln(g, INK, 5, 3, -20, 9, -42); ln(g, '#3ddc84', 2.6, 3, -20, 9, -42); p(INK, [[-19, -23], [19, -23], [14, 24], [-14, 24]]); p('#e8d0b0', [[-16.5, -20], [16.5, -20], [12, 22], [-12, 22]]); p('#a8703e', [[-15.6, -6], [15.6, -6], [12, 22], [-12, 22]]); p('#6b3f20', [[-13.8, 9], [13.8, 9], [12, 22], [-12, 22]]); for (const [x, y] of [[-8, -10], [5, -12], [-2, 0], [8, 2]]) { RB(g, '#cfeaff', x - 4, y - 4, 8, 8); RB(g, '#ffffff', x - 3, y - 3, 4, 3); } RB(g, INK, -21, -26, 42, 6); RB(g, '#ffffff', -19, -24.6, 38, 3); g.fillStyle = '#ffffff'; g.font = '900 13px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('x6', 0, 17); } },
+  torch: { l: 'TORCH!', s: 'clang', c: ['#fff1a8', '#ffffff', '#5f626b'], d(g) { g.globalAlpha *= .5; g.fillStyle = '#fff1a8'; g.beginPath(); g.moveTo(48, -9); g.lineTo(92, -27); g.lineTo(92, 27); g.lineTo(48, 9); g.fill(); g.globalAlpha *= 2; RB(g, INK, -9, -8, 44, 16); RB(g, '#3b3d45', -7, -6, 42, 12); RB(g, '#5f626b', -7, -6, 42, 4); for (let i = 0; i < 6; i++) RB(g, INK, -4 + i * 5, -6, 1.8, 12); RB(g, INK, 32, -12, 17, 24); RB(g, '#5f626b', 34, -10, 12, 20); RB(g, '#ffd23f', 45, -9, 4, 18); RB(g, '#ff5a3c', 22, -9, 6, 4); } },
+  battery: { l: 'BATTERY!', s: 'glitch', c: ['#ffd23f', '#bfe4ff', '#3ddc84'], d(g) { RB(g, INK, 2, -17, 46, 34); RB(g, '#2c5c43', 4, -15, 42, 30); RB(g, '#3f9a62', 4, -15, 42, 7); RB(g, INK, 47, -9, 7, 18); RB(g, '#d5dbe8', 47, -7, 5, 14); g.beginPath(); [[28, -9], [16, 3], [24, 3], [20, 13], [34, -1], [26, -1]].forEach(p => g.lineTo(...p)); g.closePath(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffd23f'; g.fill(); } },
+  pizza: { l: 'PIZZA!', s: 'puff', c: ['#ffd96a', '#d9483a', '#c98a3c'], d(g) { const p = (c, a) => { g.beginPath(); a.forEach(q => g.lineTo(...q)); g.closePath(); g.fillStyle = c; g.fill(); }; p(INK, [[-6, 0], [44, -25], [56, -21], [56, 21], [44, 25]]); p('#ffd96a', [[0, 0], [44, -21], [44, 21]]); p('#ffe9a8', [[8, -3], [42, -19], [42, -8]]); ob(g, [[43, -23], [53, -21], [54, 0], [53, 21], [43, 23]], 2.4); fb(g, '#c98a3c', [[43, -23], [53, -21], [54, 0], [53, 21], [43, 23]]); for (const [x, y] of [[36, -9], [34, 9], [21, 1]]) { el(g, '#962820', x, y, 5.4, 5.2); el(g, '#d9483a', x - .6, y - .6, 4.2, 4); } el(g, '#4f9a45', 27, -6, 2.6, 1.6, .6); el(g, '#4f9a45', 40, 1, 2.6, 1.6, 2); ln(g, '#ffd96a', 3, 20, 9, 20, 20); } },
+  whisky: { l: 'WHISKY!', s: 'glass', c: ['#e0a040', '#fff1c4', '#c9782e'], d(g) { bottle(g, '#e8c27a', '#ffffff', '#c9782e', '#fff3e0'); } },
+  wine: { l: 'WINE!', s: 'glass', c: ['#7a2340', '#2c5c43', '#a84560'], d(g) { bottle(g, '#2c5c43', '#8fd0a0', '#1c3b34', '#f3dfb8'); } },
+  keyboard: { l: 'KEYBOARD!', s: 'clack', c: ['#d5dbe8', '#a4aec6', '#58c8ff'], d(g) { RB(g, INK, -4, -14, 66, 28); RB(g, '#54596b', -2, -12, 62, 24); for (let y = 0; y < 3; y++) for (let x = 0; x < 9; x++) RB(g, (x * 7 + y * 5) % 11 === 0 ? '#58c8ff' : '#e8ecf4', 1 + x * 6.5, -9.6 + y * 6.6, 5, 4.6); RB(g, '#e8ecf4', 14, 9, 24, 2.4); } },
+  pho: { l: 'PHO!', s: 'splash', c: ['#e8b36a', '#fff6ea', '#4f9a45'], d(g) { g.translate(26, 2); g.rotate(.22); fb(g, INK, [[-28, -10], [28, -10], [22, 12], [8, 21], [-8, 21], [-22, 12]]); fb(g, '#ffffff', [[-25, -8], [25, -8], [19, 10], [7, 18], [-7, 18], [-19, 10]]); ln(g, '#3a6fc0', 2.6, -21, 1, 0, 8, 21, 1); el(g, INK, 0, -9, 28, 8); el(g, '#ffffff', 0, -9, 26, 6.4); el(g, '#c98d4a', 0, -9, 22.5, 4.8); for (let i = 0; i < 4; i++) ln(g, '#fff6ea', 2, -15 + i * 7, -9, -10 + i * 7, -14, -6 + i * 7, -8); el(g, '#a8604e', 9, -10, 6, 2.4); el(g, '#4f9a45', -9, -12, 5, 2, .3); el(g, '#4f9a45', 1, -7.4, 3.6, 1.6, 2.8); } },
+  camera: { l: 'CAMERA!', s: 'shutter', c: ['#ffffff', '#bfe4ff', '#3b3d45'], d(g) { RB(g, INK, 0, -16, 36, 32); RB(g, '#3b3d45', 2, -14, 32, 28); RB(g, '#5f626b', 2, -14, 32, 6); RB(g, INK, 8, -21, 14, 7); RB(g, '#ff5a3c', 26, -17, 5, 4); RB(g, INK, 33, -13, 16, 26); RB(g, '#23252e', 33, -11, 14, 22); RB(g, '#8d9099', 38, -11, 2.4, 22); el(g, INK, 49, 0, 5, 12); el(g, '#4f97d8', 49.6, 0, 3.4, 8.6); el(g, '#ffffff', 49, -4, 1.2, 2.4); } },
+  golf: { l: 'GOLF CLUB!', s: 'clang', c: ['#d5dbe8', '#ffffff', '#4f9a45'], d(g) { ln(g, INK, 5.6, -8, 0, 62, 0); ln(g, '#d5dbe8', 2.8, 6, 0, 62, 0); ln(g, '#c4524c', 4.2, -8, 0, 10, 0); const o = [[56, -5], [66, -5], [74, 8], [72, 19], [60, 18], [56, 8]]; ob(g, o, 3); fb(g, '#a4aec6', o); fb(g, '#ffffff', [[58, -3], [65, -3], [70, 8], [62, 10]]); } },
+  portafilter: { l: 'PORTAFILTER!', s: 'clang', c: ['#5f3a2a', '#8a5a34', '#d5dbe8'], d(g) { ln(g, INK, 11, -6, 0, 24, 0); ln(g, '#5f3a2a', 7.6, -6, 0, 24, 0); ln(g, '#a8703e', 2, -5, -2, 20, -2); RB(g, INK, 24, -13, 32, 24); RB(g, '#a4aec6', 26, -11, 28, 20); RB(g, '#ffffff', 26, -11, 28, 5); RB(g, '#5f3a2a', 28, -14, 24, 4); RB(g, INK, 32, 10, 6, 9); RB(g, INK, 43, 10, 6, 9); } }
+};
+const POCKET = { ricky: ['steak', 'drumstick', 'noodles', 'seccam', 'latte', 'torch', 'battery', 'pizza'], terry: ['whisky', 'keyboard', 'pho', 'camera', 'golf', 'portafilter', 'wine', 'pizza'] };
 function cupArt(g, full) { fb(g, INK, [[-9, -8], [9, -8], [8, 5], [0, 9], [-8, 5]]); fb(g, '#ffffff', [[-7.5, -7], [7.5, -7], [6.5, 4], [0, 7], [-6.5, 4]]); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(8, -1, 4, -1.4, 1.6); g.stroke(); el(g, INK, 0, -7, 8, 2.8); el(g, full ? '#8a5a34' : '#d5dbe8', 0, -7, 6.8, 2); if (full) el(g, '#ffffff', 0, -7, 2.6, .9); }
 function laptopArt(g, busted) {
   const q = (c, p) => { g.beginPath(); p.forEach(a => g.lineTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -212,12 +258,14 @@ function laptopArt(g, busted) {
   q(INK, [[-10, -4], [46, -4], [52, 6], [-6, 6]]); q('#d5dbe8', [[-7, -3], [45, -3], [49, 4], [-4, 4]]); q('#54484a', [[-3, -2], [42, -2], [44, 1.5], [-1, 1.5]]);
 }
 function drawProp(g, k, wN, wF, pr) {
+  if (k === 'pillows' || k === 'watches') { for (const [w, d] of [[wN, -1], [wF, 1]]) { g.save(); g.translate(w[0] + d * 4, w[1]); g.scale(d, 1); g.rotate(-.12); if (k === 'pillows') pillowArt(g); else { g.scale(1.25, 1.25); watchArt(g); } g.restore(); } return; }
   g.save();
   if (k === 'machine') { g.translate((wN[0] + wF[0]) / 2 + 2, (wN[1] + wF[1]) / 2 + 6); g.rotate(pr); machineArt(g); }
   else if (k === 'laptop' || k === 'busted') { g.translate(wN[0] + 4, wN[1]); g.rotate(pr); laptopArt(g, k === 'busted'); }
   else if (k === 'cup' || k === 'empty') { g.translate(wN[0] + 5, wN[1] - 7); g.rotate(pr); cupArt(g, k === 'cup'); }
   else if (k === 'banh') { g.translate(wN[0] + 8, wN[1] - 2); g.rotate(pr - .5); g.scale(.8, .8); banhArt(g); }
   else if (k === 'banhBig') { g.translate((wN[0] + wF[0]) / 2 + 2, (wN[1] + wF[1]) / 2 - 14); g.rotate(pr); g.scale(2.3, 2.3); banhArt(g); }
+  else if (k === 'gun') { g.translate(wN[0] + 3, wN[1] - 3); g.rotate(pr); gunArt(g); }
   else if (k === 'phone') { g.translate(wN[0] + 1, wN[1] - 6); g.rotate(.25); g.fillStyle = INK; g.fillRect(-5, -14, 10, 22); g.fillStyle = '#5f626b'; g.fillRect(-3.6, -12, 7, 18); }
   else if (k === 'vape' || k === 'vapeOn') { g.translate(wN[0] + 6, wN[1] - 6); g.rotate(pr); g.fillStyle = INK; g.fillRect(-4.5, -9, 9, 19); g.fillRect(-2.5, -15, 5, 7); g.fillStyle = '#35c8e8'; g.fillRect(-3, -7.5, 6, 16); g.fillStyle = '#8d9099'; g.fillRect(-1.3, -14, 2.6, 6); if (k === 'vapeOn') { g.fillStyle = '#fff6ea'; g.fillRect(-2, 3, 4, 3); } }
   g.restore();
