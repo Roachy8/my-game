@@ -144,7 +144,7 @@ const Snd = (() => {
   const root = { A: 55, G: 49, F: 43.65, E: 41.2, C: 65.4, D: 73.4 };
   const third = { A: 1.2, G: 1.26, F: 1.26, E: 1.26, C: 1.26, D: 1.2 };
 
-  // ---- select screen: "Foxhole Rising", an original battle theme in D minor: no intro, straight in at full power, lifting a tone for the finish
+  // ---- select screen: "Fox Rising", an original battle theme in D minor: no intro, straight in at full power, lifting a tone for the finish
   let hall, bassBus, brassBus, stringBus, choirBus, drumBus, mode = 'fight';
   function buildHall() { // everything runs through one big synthetic room
     hall = ac.createGain(); hall.gain.value = 0; hall.connect(mus);
