@@ -19,6 +19,7 @@ const PO = {
   wv0: c({ x: 4, h: 42, l: .74, hd: -.4, hf: [30, 28], hn: [12, 34], ff: [36, 0], fn: [-36, 0] }, CR), wv1: c({ x: 8, h: 50, l: .5, hd: -.22, hf: [34, 22], hn: [-14, 34], ff: [16, -5], fn: [-22, 0] }, CR),
   vt0: c({ x: 4, h: 46, l: .5, hd: -.2, hf: [30, 24], hn: [-26, 44], ff: [30, 0], fn: [-32, 0] }, CR), vt: c({ x: 16, h: 80, l: .06, hd: -.24, hf: [-22, 30], hn: [44, -46], ff: [30, 0], fn: [-24, 0], f: 1 }, ST),
   lz0: c({ h: 72, l: -.16, hd: -.2, hf: [22, 44], hn: [-24, 42], ff: [26, 0], fn: [-28, 0], f: 0 }, ST), lz: c({ x: 4, h: 70, l: .14, hd: -.05, hf: [18, 48], hn: [-32, 38], ff: [32, 0], fn: [-30, 0], f: 1 }, ST),
+  rl: c({ x: 0, h: 36, l: .95, hd: .55, hf: [20, 26], hn: [8, 30], ff: [26, -8], fn: [2, -6] }, CR), dive: c({ x: 4, h: 50, l: 1.28, hd: -.95, hf: [60, -6], hn: [56, 10], ff: [-64, -44], fn: [-74, -32], f: 1 }, ST),
   dv0: c({ h: 58, l: .3, hf: [26, 34], hn: [-22, 36], ff: [24, 0], fn: [-24, 0], f: 1 }, CR), dv: c({ x: 2, h: 82, l: .3, hd: .16, hf: [44, 30], hn: [-40, 24], ff: [22, -16], fn: [-22, -8], f: 1 }, ST),
   eh0: c({ x: -10, h: 68, l: -.22, hd: .06, hf: [30, 20], hn: [-40, 12], ff: [24, 0], fn: [-34, 0] }, ST), eh: c({ x: 20, h: 68, l: .36, hd: -.1, hf: [-8, 32], hn: [62, -4], ff: [44, 0], fn: [-32, 0], f: 1 }, ST),
   gt0: c({ x: -2, h: 58, l: .3, hf: [-30, 40], hn: [26, 22], ff: [26, 0], fn: [-30, 0] }, ST), gt: c({ x: 20, h: 56, l: .52, hd: -.3, hf: [70, 16], hn: [-14, 32], ff: [46, 0], fn: [-40, 0], f: 1 }, ST),
@@ -127,6 +128,23 @@ function quip(f, kind, l = 105, force = true) { // never repeats the last line, 
 // James strikes his own way: palm, body shot, hammer blow, shin kick, thrust kick, back-leg stomp
 const JAMES_K = { LP: ['jlp'], MP: ['jmp0', 'jmp'], HP: ['jhp0', 'jhp'], LK: ['jlk'], MK: ['jmk0', 'jmk'], HK: ['jhk0', 'jhk'] };
 const NORMAL_J = Object.fromEntries(Object.entries(NORMAL).map(([k, m]) => [k, JAMES_K[k] ? { ...m, k: JAMES_K[k] } : m]));
+// what anybody can do from the floor
+const WAKE = {
+  P: { s: 11, a: 5, r: 18, d: 68, hs: 25, bs: 14, box: [4, 100, 60, 150], k: ['chp0', 'mp'], lv: 2, push: 5, inv: 13 },
+  K: { s: 12, a: 5, r: 21, d: 64, hs: 0, bs: 14, box: [8, 108, 0, 32], k: ['chk0', 'chk'], lv: 2, low: 1, cr: 1, kd: 1, vx: 3, vy: 5, inv: 13 },
+  D: { s: 4, a: 20, r: 20, d: 84, hs: 0, bs: 17, box: [0, 84, 0, 84], k: ['dive'], lv: 2, kd: 1, vx: 5, vy: 5, air: 1, dive: 1 }
+};
+function rouse(f, how) { // getting up: U stand, P punch, K kick, F and B roll
+  f.otg = 0; f.tap = null; if (how === 'P' || how === 'K') { f.face = Math.sign(f.foe.x - f.x) || f.face; f.start(WAKE[how], 'wake' + how); Snd.play('v' + f.C.v); return; }
+  if (how === 'U') { f.set('getup'); f.inv = 24; return; }
+  f.face = Math.sign(f.foe.x - f.x) || f.face; f.set('roll', { rd: how === 'F' ? 1 : -1 }); f.inv = 17; Snd.play('jump'); dust(f.x, 5);
+}
+function floored(f, live) { // nobody stands up until they choose to, except the practice dummy
+  if (f.dead) return; if (!live || (G.level < 0 && f.side !== G.me)) { if (f.t > 26) rouse(f, 'U'); return; }
+  if (f.side !== G.me) { if (f.t === 1) { const q = Math.random(); f.wkT = 12 + Math.random() * (40 - G.level * 9); f.wk = q < .42 ? 'U' : q < .58 ? 'P' : q < .72 ? 'K' : q < .88 ? 'F' : 'B'; f.wkD = Math.random() < .5; } if (f.t > (f.wkT || 20)) rouse(f, f.wk || 'U'); return; }
+  if (f.t < 9) return; const k = f.tap && tick - f.tap.t <= 13 ? f.tap.k : null;
+  if (k) return rouse(f, k === 'P' || k === 'K' ? k : 'U'); if (f.dir >= 7) return rouse(f, 'U'); const x = (f.dir % 3 === 0 ? 1 : f.dir % 3 === 1 ? -1 : 0) * f.face * (Math.sign(f.foe.x - f.x) || f.face); if (x) rouse(f, x > 0 ? 'F' : 'B'); // forward always means towards the other fighter
+}
 // Terry's electric set: the wave dash feeds High Voltage (punch) or Low Voltage (kick)
 const TERRY = {
   rise: { sp: 1, s: 4, a: 13, r: 30, d: 128, hs: 20, bs: 16, box: [-6, 82, 56, 184], k: ['dp0', 'dp'], hits: 1, inv: 9, lv: 2, kd: 1, vx: 2.6, vy: 8, rise: 1, chip: 1, volt: 1 },
@@ -265,10 +283,11 @@ function tryAct(f) {
 }
 
 // ---------- hitting ----------
-const hurt = f => f.wave && f.t > 1 && f.t < 15 ? [-26, 30, 0, 92] : f.st === 'kd' || (!f.ground && f.st !== 'atk') ? [-28, 28, f.y + 30, f.y + 140] : f.crouch && f.ground && ['idle', 'block'].includes(f.st) || (f.mv && f.mv.cr) ? [-26, 30, 0, 106] : [-24, 26, f.y, f.y + 158];
+const hurt = f => f.st === 'down' ? f.face > 0 ? [-92, 16, 0, 34] : [-16, 92, 0, 34] : f.st === 'roll' ? [-26, 26, 0, 62] : f.wave && f.t > 1 && f.t < 15 ? [-26, 30, 0, 92] : f.st === 'kd' || (!f.ground && f.st !== 'atk') ? [-28, 28, f.y + 30, f.y + 140] : f.crouch && f.ground && ['idle', 'block'].includes(f.st) || (f.mv && f.mv.cr) ? [-26, 30, 0, 106] : [-24, 26, f.y, f.y + 158];
 function overlap(ax, fc, bx, f) { const x0 = Math.min(ax + fc * bx[0], ax + fc * bx[1]), x1 = Math.max(ax + fc * bx[0], ax + fc * bx[1]), h = hurt(f); return x1 > f.x + h[0] && x0 < f.x + h[1] && bx[3] > h[2] && bx[2] < h[3]; }
 function strike(a, d, m, px, py, last) { // returns true if it made contact
-  if (d.inv > 0 || ['down', 'getup', 'cine', 'thrown', 'ko'].includes(d.st)) return false;
+  const lying = d.st === 'down'; if (lying && (d.dead || (d.otg || 0) > 1 || !(m.low || m.axe || m.devil || m.lob || m.crab || m.dive))) return false; // only low and slamming moves reach the floor, twice at most
+  if (d.inv > 0 || ['getup', 'cine', 'thrown', 'ko'].includes(d.st)) return false;
   if (d.st === 'kd' && !m.al && (d.juggle >= 4 || d.vy < -9)) return false;
   const isShot = m.shot, guardable = d.ground && ['idle', 'block', 'dash', 'land'].includes(d.st);
   if (guardable && d.st !== 'dash' && tick - d.pw <= 7 && [6, 2].includes(d.hist.at(-1)?.[0]) && m.sp !== 3) { // parry: tap toward right before impact
@@ -281,11 +300,11 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
     return true;
   }
   if (d.st === 'atk' && d.mv.armour && d.t < d.mv.s + 6 && m.sp !== 3) { d.hp = Math.max(1, d.hp - Math.round(m.d * .4)); d.flash = 6; G.hitstop = 7; Snd.play('hitM'); spark(px, py, 1); return true; }
-  const juggling = d.st === 'kd', stunned = juggling || d.st === 'hit';
+  const juggling = d.st === 'kd', stunned = juggling || d.st === 'hit' || (lying && d.t < 24);
   if (!stunned) { a.combo = 0; a.comboDmg = 0; d.juggle = 0; }
   const counter = d.st === 'atk' && d.t < d.mv.s + d.mv.a && !stunned;
   a.combo++; if (juggling) d.juggle++; if (a.combo === 1) a.stuns = 0; const hs = m.stun && a.stuns++ ? 16 : m.hs;
-  const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)], dm = Math.round(m.d * Math.max(scale, m.sp > 1 ? .5 : 0) * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
+  const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)], dm = Math.round(m.d * (lying ? .6 : 1) * Math.max(scale, m.sp > 1 ? .5 : 0) * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
   d.hp = Math.max(0, d.hp - dm); a.comboDmg += dm; a.comboT = 70; a.meter = Math.min(METER, a.meter + (m.sp > 1 ? 0 : 3 + (m.lv || 0) * 2.5)); d.meter = Math.min(METER, d.meter + 3);
   if (counter) pop('COUNTER', '#ffd23f', a.side);
   const lv = m.lv || 0; Snd.play(['hitL', 'hitM', 'hitH'][lv]); if (lv || Math.random() < .4) Snd.play('o' + d.C.v);
@@ -312,6 +331,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (d.hp > 0 && (lv === 2 || a.combo >= 3) && Math.random() < .5) Math.random() < .5 ? quip(a, 'hit', 80, false) : quip(d, 'hurt', 80, false);
   if (d.hp <= 0) { if (m.sp) G.fin = { by: a, l: 100 }; return ko(a, d, lv), true; }
   if (m.cine) { cine(a, d, m.cine); return true; }
+  if (lying) { d.otg = (d.otg || 0) + 1; d.set('kd'); d.y = 2; d.vy = 3.6; d.vx = a.face * 2; d.juggle = 9; dust(d.x, 8); pop('GROUND HIT', a.C.col, a.side); return true; }
   if (juggling || !d.ground || m.kd || (m.kdLast && last)) { d.set('kd'); d.y = Math.max(d.y, 2); d.vy = juggling && !m.kd ? 4.6 : m.vy || 6; d.vx = a.face * (m.vx || 3); }
   else if (m.up) { d.set('kd'); d.y = 2; d.vy = 9.2; d.vx = a.face * 1.5; }
   else { const cr = d.crouch; if (m.back && hs > 16) { d.elec = hs + 4; Snd.play('buzz'); } d.set('hit', { stun: hs + (counter ? 3 : 0), how: cr ? 'chh' : m.low || (py < FLOOR - 40 && py > FLOOR - 92) ? 'hl' : 'hh' }); d.vx = a.face * (m.push || 3.2 + lv); }
@@ -541,7 +561,7 @@ function step(f) {
       f.vx = 0; if (!f.chg || !live) { f.set('idle'); break; } const full = f.meter >= METER; f.meter = Math.min(METER, f.meter + .56); if (!full && f.meter >= METER) { Snd.play('full'); ring(f.x, FLOOR - 90, f.C.col); shards(f.x, FLOOR - 90, 1, f.C.col, 8); shards(f.x, FLOOR - 90, -1, f.C.col, 8); G.white = Math.max(G.white, 2); }
       if (f.t % 22 === 1) Snd.play('power'); if (f.t % 2) parts.push({ k: 'mote', x: f.x + rnd(-58, 58), y: FLOOR - rnd(0, 26), vx: 0, vy: -rnd(2, 5), g: 0, l: rnd(16, 30), m: 30, r: rnd(1.5, 3.4), c: Math.random() < .4 ? '#ffffff' : f.C.col }); if (f.t % 5 === 0) parts.push({ k: 'du', x: f.x + rnd(-50, 50), y: FLOOR, vx: rnd(-2.4, 2.4), vy: -rnd(.2, 1.2), g: 0, l: 18, m: 18, r: rnd(3, 6) });
       if (f.t % 17 === 0) parts.push({ k: 'bolt', x: f.x + rnd(-14, 14), y: FLOOR - rnd(50, 130), a: rnd(0, 6.28), l: 9, m: 9, r: rnd(30, 54), c: Math.random() < .5 ? '#ffffff' : f.C.col, s: rnd(0, 99) }); if (f.t > 8) G.shake = Math.max(G.shake, 1.1); break; }
-    case 'land': f.vx *= .5; if (f.t > 3) f.set('idle'); break;
+    case 'land': f.vx *= .5; if (f.t > (f.hard || 3)) f.set('idle'); break;
     case 'dizzy': f.vx = 0; if (f.t > (f.side === G.me ? 120 : 85) || !live) f.set('idle'); break;
     case 'jump':
       if (f.t < 4) f.vx = 0; else if (f.t === 4) { f.vy = f.hi ? 15.2 : 13.1; f.vx = f.jd * (f.hi ? 5.3 : 4.7) * f.face; f.y = 1; Snd.play('jump'); dust(f.x, f.hi ? 10 : 5); }
@@ -571,6 +591,7 @@ function step(f) {
       if (m.devil) { // up on the wings, sweep the beams from under him out to 45 degrees, glide down
         if (f.t < 2) { f.y0 = f.y; if (f.t) dust(f.x, 8); } if (f.t < m.s + m.a + 3) { const u = clamp((f.t - 3) / 15, 0, 1); f.y = Math.max(.1, f.y0 + (66 - f.y0) * (1 - (1 - u) ** 3) + Math.sin(f.t * .3) * 3 * u); f.vy = 0; f.vx *= .6; } else { f.vy = Math.max(f.vy, -4.6); } if (f.t % 15 === 5) Snd.play('flap');
       }
+      if (m.dive) { if (f.t === m.s) { f.y = 1; f.vy = 6; f.vx = f.face * 9.2; Snd.play('whiffH'); dust(f.x, 6); } else if (f.touched) f.vx *= .8; if (f.y > 0 && f.t % 3 === 0) parts.push({ k: 'dot', x: f.x - f.face * 50, y: FLOOR - f.y - rnd(20, 60), vx: -f.face * 2, vy: 0, g: 0, l: 12, m: 12, r: 1.8, c: '#ffffff' }); }
       if (m.back) { if (f.t < 9) f.vx = -f.face * 5.2; else if (f.t >= m.s - 4 && f.t < m.s + 2) f.vx = f.face * 8.4; if (f.t === 2) dust(f.x, 3); }
       if (m.gut && f.t >= m.s - 5 && f.t < m.s) f.vx = f.face * 3.6; if (m.twin && [m.s - 2, m.s + 10].includes(f.t)) { f.vx = f.face * 5; Snd.play('whiffH'); }
       if (m.axe) { if (f.t === m.s - 3) Snd.play('whiffH'); if (f.t >= m.s - 6 && f.t < m.s) f.vx = f.face * 4; if (f.t === m.s + 1) { const X = f.x + f.face * 74; dust(X, 9); G.shake = Math.max(G.shake, 6); Snd.play('land'); for (let i = 0; i < 7; i++) parts.push({ k: 'box', x: X, y: FLOOR - 3, vx: rnd(-4, 4), vy: -rnd(2, 6), g: .4, l: 30, m: 30, rt: rnd(0, 6), rv: rnd(-.3, .3), c: ['#cbb3a8', '#a98f88', '#8d9099'], w: rnd(4, 8) }); } }
@@ -595,7 +616,8 @@ function step(f) {
     case 'parry': f.vx = 0; if (f.t > 9) f.set('idle'); break;
     case 'block': f.vx *= .84; if (f.t >= f.stun) f.set('idle'); break;
     case 'hit': f.vx *= .86; if (f.t >= f.stun) { f.set('idle'); } break;
-    case 'down': f.vx *= .8; if (f.t < 12 && f.dir <= 3) f.quick = 1; if (!f.dead && f.t > (f.quick ? 9 : 26)) { f.quick = 0; f.set('getup'); f.inv = 24; } break;
+    case 'down': f.vx *= .8; floored(f, live); break;
+    case 'roll': { const n = 27; f.vx = f.face * f.rd * 7.6 * (1 - .55 * f.t / n); if (f.t % 6 === 1) dust(f.x, 2); if (f.rd > 0 && live && f.t > 4 && (f.side === G.me ? f.tap && f.tap.k === 'P' && tick - f.tap.t <= 13 : f.wkD && f.t === 13)) { f.tap = null; f.face = Math.sign(o.x - f.x) || f.face; f.start(WAKE.D, 'dive'); Snd.play('v' + f.C.v); break; } if (f.t > n) f.set('idle'); break; }
     case 'getup': f.vx = 0; if (f.t > 17) { f.set('idle'); f.inv = 6; } break;
   }
   if (f.y > 0 && !['thrown', 'cine'].includes(f.st) && !(f.st === 'atk' && (f.mv.spin || f.mv.bfly || (f.mv.devil && f.t < f.mv.s + f.mv.a + 3)))) {
@@ -603,7 +625,7 @@ function step(f) {
     if (f.y <= 0) {
       f.y = 0;
       if (f.st === 'kd') { if (f.vy < -6 && !f.bounced) { f.vy = 3; f.y = 1; f.bounced = 1; } else { f.set('down'); f.bounced = 0; } Snd.play('fall'); dust(f.x, 8); G.shake = Math.max(G.shake, 4); }
-      else if (f.st === 'jump' || (f.st === 'atk' && f.mv.air)) { f.set('land'); f.vx = 0; f.jatk = 0; Snd.play('land'); dust(f.x, 5); }
+      else if (f.st === 'jump' || (f.st === 'atk' && f.mv.air)) { f.hard = f.mv && f.mv.dive ? 15 : 3; f.set('land'); f.vx = 0; f.jatk = 0; Snd.play('land'); dust(f.x, 5); }
       f.vy = 0;
     }
   }
@@ -611,7 +633,7 @@ function step(f) {
 }
 function separate() {
   const [a, b] = F; if (G.cine) return;
-  if (![a, b].some(f => ['thrown', 'down', 'kd', 'throwing'].includes(f.st)) && Math.abs(a.y - b.y) < 90) { const d = b.x - a.x, m = 50; if (Math.abs(d) < m) { const p = (m - Math.abs(d)) / 2, s = d < 0 || (d === 0 && a.side) ? -1 : 1; a.x -= s * p; b.x += s * p; } }
+  if (![a, b].some(f => ['thrown', 'down', 'kd', 'throwing', 'roll'].includes(f.st)) && Math.abs(a.y - b.y) < 90) { const d = b.x - a.x, m = 50; if (Math.abs(d) < m) { const p = (m - Math.abs(d)) / 2, s = d < 0 || (d === 0 && a.side) ? -1 : 1; a.x -= s * p; b.x += s * p; } }
   for (const f of F) { f.x = clamp(f.x, 34, STAGE_W - 34); const o = f.foe; if (Math.abs(f.x - o.x) > 560) f.x = o.x + Math.sign(f.x - o.x) * 560; }
 }
 function shotHit(s, d) { const o = s.own, was = o.face; o.face = Math.sign(s.vx); const hit = strike(o, d, s.m, s.x + o.face * 14, FLOOR - s.y, true); o.face = was; return hit; }
@@ -665,7 +687,8 @@ function think(f) {
   if (--A.hold > 0) { f.dir = A.dir; return; } f.dir = 5;
   if (--A.t > 0 || !f.free) return; A.t = D.gap * rnd(.5, 1.4);
   const r = Math.random(), go = (d, h) => { A.dir = d; A.hold = h; A.t = h * .8; };
-  if (['down', 'getup'].includes(o.st)) return dx > 120 ? go(6, 18) : r < .5 ? go(4, 10) : go(2, 12);
+  if (o.st === 'down' && (o.otg || 0) < 2 && G.phase === 'fight') { if (dx > 96) return go(6, 9); if (r < .22 + G.level * .16) { if (f.S.axe) f.want = 'axe'; else { f.dir = 2; f.want = 'HK'; } return; } }
+  if (['down', 'getup', 'roll'].includes(o.st)) return dx > 120 ? go(6, 18) : r < .5 ? go(4, 10) : go(2, 12);
   if (dx > 230 && f.meter < 85 && r > .9 - G.level * .03) { A.chg = 45 + Math.random() * 60; return; }
   if (f.id === 'terry' && Math.random() < .3 * D.sp) { if (dx < 112) { f.want = ['ehook', 'gut', 'axe', 'twin'][Math.random() * 4 | 0]; return; } if (dx > 90 && dx < 290 && Math.random() < .35) { f.want = 'devil'; return; } }
   if (f.id === 'terry' && dx > 105 && dx < 320 && Math.random() < .2 + G.level * .08) { f.set('dash', { back: 0 }); return; }
@@ -719,7 +742,8 @@ function posed(f) {
     case 'dash': if (f.wave) { const u = clamp(t / 19, 0, 1), q = lerpPose(PO.wv0, PO.wv1, ease(clamp((t - 3) / 9, 0, 1))); return t < 4 ? to(q, 4) : u > .8 ? lerpPose(q, S0, (u - .8) / .2) : q; } return t < 11 ? to(f.back ? PO.bda : PO.das, 4) : lerpPose(f.back ? PO.bda : PO.das, S0, (t - 11) / 6);
     case 'block': return to(f.low ? PO.cbl : PO.bl, 3); case 'parry': return to(PO.pa, 2);
     case 'hit': { if (f.elec > 0 && f.t > 2) { const q = lerpPose(PO.jolt, PO.jolt, 0), j = n => Math.sin(tick * 2.7 + n * 2.1) * 3; q.x += j(0); q.hfx += j(1) * 1.4; q.hfy += j(2) * 1.6; q.hnx += j(3) * 1.4; q.hny += j(4) * 1.6; q.hd += j(5) * .02; return lerpPose(f.from, q, clamp((f.t - 2) / 4, 0, 1)); } const p = PO[f.how]; return t < f.stun * .5 ? to(p, 3) : lerpPose(p, f.how === 'chh' ? CR : S0, ease((t - f.stun * .5) / (f.stun * .5))); }
-    case 'kd': { const q = to(PO.air, 6); return q; } case 'thrown': return to(PO.air, 8); case 'down': return to(PO.dn, 6);
+    case 'kd': { const q = to(PO.air, 6); return q; } case 'thrown': return to(PO.air, 8); case 'down': { const q = to(PO.dn, 6); if (!f.dead && t > 20) q.hd += Math.sin(t * .09) * .06; return q; }
+    case 'roll': { const u = clamp(t / 27, 0, 1), q = t < 4 ? lerpPose(f.from, PO.rl, t / 4) : lerpPose(PO.rl, PO.rl, 0); if (t >= 4) { q.r = f.rd * Math.PI * 2 * clamp((t - 3) / 21, 0, 1); q.dy = -Math.max(0, -80 * Math.cos(q.r + .95) - 10); if (u > .88) { const v = lerpPose(PO.rl, S0, (u - .88) / .12); return v; } } return q; }
     case 'getup': return t < 10 ? lerpPose(PO.dn, PO.up, ease(t / 10)) : lerpPose(PO.up, S0, ease((t - 10) / 8));
     case 'throwing': if (f.id === 'james') return t < 5 ? to(PO.td0, 4) : t < 18 ? lerpPose(PO.td0, PO.td1, snap((t - 5) / 13)) : t < 30 ? lerpPose(PO.td1, PO.td2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.td2, S0, ease((t - 30) / 10));
       return t < 6 ? to(PO.th0, 4) : t < 18 ? lerpPose(PO.th0, PO.th1, snap((t - 6) / 12)) : t < 28 ? lerpPose(PO.th1, PO.th2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.th2, S0, ease((t - 28) / 12));
@@ -918,6 +942,7 @@ function aura(g, f) {
     g.globalAlpha = al * u; g.fillStyle = col; g.beginPath(); g.moveTo(x - 46 * k, FLOOR + 4); const n = 9; for (let i = 0; i <= n; i++) { const a = i / n, side = -54 * k + 108 * k * a, arch = Math.sin(a * Math.PI) ** .6, tip = H1 * k * (.42 + arch * .66) + Math.sin(tick * sp + i * 2.3) * 15, nx = side + 54 * k / n; g.lineTo(x + side * (1.06 - arch * .12), FLOOR - tip * .62); g.lineTo(x + nx * (.82 - arch * .1) + Math.sin(tick * .3 + i) * 5, FLOOR - tip - 14); } g.lineTo(x + 46 * k, FLOOR + 4); g.fill(); } g.globalAlpha = 1;
 }
 function drawFront(g) {
+  { const f = F[G.me]; if (!G.demo && G.phase === 'fight' && f.st === 'down' && !f.dead && f.t > 34) { g.globalAlpha = clamp((f.t - 34) / 14, 0, 1); text(g, '↑ up   → roll   punch   kick', clamp(f.x - G.cam - f.face * 40, 120, W - 120), FLOOR - 62, 11, '#fff3e4', 'center', 4); g.globalAlpha = 1; } }
   songProps(g); clemProps(g); terryProps(g); elecProps(g);
   if (G.al && G.al.id === 'dan' && G.al.st !== 'out' && G.al.hand && !(G.al.turn > 0) && !G.close) { const A = G.al, fall = A.st === 'in' || A.mode === 'draw', it = fall ? 'inverter' : A.sw[Math.min(A.k, A.sw.length - 1)].it; g.save(); g.translate(A.x - G.cam + A.face * A.hand[0], FLOOR - A.y + A.hand[1]); g.scale(A.face * 1.05, 1.05); g.rotate(fall ? 0 : A.pose.pr * (it === 'inverter' ? .8 : 1)); g.translate(4, 0); ITEMS[it].d(g); g.restore(); if (A.st === 'in') { g.save(); g.translate(A.x - G.cam - A.face * 42, FLOOR - A.y - 150); g.rotate(-1.2 * A.face); ITEMS.conduit.d(g); g.restore(); } }
   for (const f of F) if (f.st === 'atk' && f.mv.item && f.hand && !f.itemGone && f.t > 2 && f.t < f.mv.s + f.mv.a + 9) { // held item, popping up to full size as it leaves the pocket
@@ -1182,7 +1207,8 @@ function moves(id) {
   const k = touch ? { P: 'Punch', K: 'Kick', S: 'Special', X: 'Super', T: 'Throw', B: 'Block' } : { P: 'J', K: 'K', S: 'L', X: 'O or Space', T: 'U', B: 'I' };
   const row = ([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`, alt = n.vape || n.alt, seq = (...q) => q.join(', '), sec = (t, l) => `<section><h3>${t}</h3><dl>${l.map(row).join('')}</dl></section>`;
   return sec('Moves', [[n.fire, k.S], [n.spin, `→ + ${k.S}`], [alt + (n.vape ? ' (costs a little health)' : ''), `← + ${k.S}`], [n.laser || n.rise, `↓ + ${k.S}`], ...(n.phone ? [[n.phone, n.devil ? `Jump, let go of ↑, ${k.S}` : `Jump, ${k.S}`]] : []), ...(n.heckle ? [[n.heckle + ' (insults hurt)', `${k.T} from a distance`]] : []), ...(n.volt ? [['Wave dash', '→ → (keep tapping → to chain)'], [n.volt, `Wave dash, ${k.P}`], [n.hook, `Wave dash, ${k.K}`]] : []), ['Launcher', `↓ + ${k.P}`], ...(n.axe ? [[n.devil, `Hold ↑ + ${k.S}`], [n.ehook, `← + ${k.P}`], [n.gut, `→ + ${k.P}`], [n.twin, `→ + ${k.K}`], [n.axe + ' (axe kick)', `↓ + ${k.K}`]] : [['Sweep', `↓ + ${k.K}`]]), [id === 'james' ? 'Takedown (lunges in)' : 'Throw', k.T], ['Block', `Hold ${k.B}, or hold ←`], [n.super + ' (full gauge)', k.X], [n.rage + ' (low health)', k.X], ['Charge the gauge', `Hold ${touch ? 'Charge' : k.X}`], ['Dash', n.volt ? '← ← to back off' : '→ → or ← ←'], ['High jump', '↓ then ↑'], ['Parry', 'Tap → just before a hit']])
-    + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Basic', `${k.P} x3, then ${k.S}`], ...(n.volt ? [['Wired up', seq(`← + ${k.P}`, `${k.P} x3`)], ['Board meeting', seq(`→ + ${k.P}`, `${k.P} x2`, `↓ + ${k.K}`)], ['Lightning storm', `Wave dash, ${k.P}, repeat`], ['Storm finish', seq('Wave dash', k.P, `${k.P}`)]] : []), ['Kick rush', `${k.K} x4`], ['Air launcher', seq(k.P, k.P, `↓ + ${k.P}`, k.P)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`)], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]);
+    + '<div>' + sec('When knocked down', [['Stand up', '↑'], ['Get up swinging', k.P], ['Get up with a sweep', k.K], ['Roll forward', '→'], ['Diving tackle', `→, then ${k.P} while rolling`], ['Roll away', '←'], ['Hit someone on the floor', `↓ + ${k.K}`]])
+    + '<br>' + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Basic', `${k.P} x3, then ${k.S}`], ...(n.volt ? [['Wired up', seq(`← + ${k.P}`, `${k.P} x3`)], ['Board meeting', seq(`→ + ${k.P}`, `${k.P} x2`, `↓ + ${k.K}`)], ['Lightning storm', `Wave dash, ${k.P}, repeat`], ['Storm finish', seq('Wave dash', k.P, `${k.P}`)]] : []), ['Kick rush', `${k.K} x4`], ['Air launcher', seq(k.P, k.P, `↓ + ${k.P}`, k.P)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`)], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]) + '</div>';
 }
 document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
 document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; Snd.init(); Snd.play('move'); save(); menu(); }));
