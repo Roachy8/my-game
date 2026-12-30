@@ -63,8 +63,8 @@ const NORMAL = {
   jLK: M(4, 16, 8, 40, 15, 11, [-6, 72, 22, 74], ['jk'], { ...L, air: 1, oh: 1 }), jMK: M(6, 11, 8, 66, 19, 14, [-12, 78, 20, 74], ['jk'], { ...Me, air: 1, oh: 1 }), jHK: M(8, 8, 8, 96, 24, 17, [-6, 86, 22, 76], ['jk'], { ...Hv, air: 1, oh: 1 })
 };
 const CHARS = {
-  ricky: { hp: 1060, walk: 2.75, back: 2.15, v: 'R', col: '#ff8a2b', names: { fire: 'Snag Blast', rise: 'Barbie Flare', spin: 'Sock Cyclone', vape: 'Vape', super: 'Tech Support', rage: 'Backyard Inferno' } },
-  terry: { hp: 1000, walk: 3.15, back: 2.5, v: 'T', col: '#58c8ff', names: { fire: 'Watch This', rise: 'Fast Promotion', spin: 'Boardroom Spin', super: 'Double Shot', rage: 'Banh Mi Barrage' } }
+  ricky: { hp: 1060, walk: 3.1, back: 2.45, v: 'R', col: '#ff8a2b', names: { fire: 'Snag Blast', rise: 'Barbie Flare', spin: 'Sock Cyclone', vape: 'Vape', super: 'Tech Support', rage: 'Backyard Inferno' } },
+  terry: { hp: 1000, walk: 3.5, back: 2.85, v: 'T', col: '#58c8ff', names: { fire: 'Watch This', rise: 'Fast Promotion', spin: 'Boardroom Spin', super: 'Double Shot', rage: 'Banh Mi Barrage' } }
 };
 // lines from the boys' group chat
 const SAY = {
@@ -150,7 +150,7 @@ function tapMove(f) {
   return (f.crouch ? 'H' : Math.abs(f.foe.x - f.x) > 100 ? 'M' : 'L') + k;
 }
 function command(f) { // turns buffered buttons + stick history into a move name
-  const b = f.btn, on = k => b[k] !== undefined && tick - b[k] <= 6, P_ = ['HP', 'MP', 'LP'].find(on), K_ = ['HK', 'MK', 'LK'].find(on);
+  const b = f.btn, on = k => b[k] !== undefined && tick - b[k] <= 8, P_ = ['HP', 'MP', 'LP'].find(on), K_ = ['HK', 'MK', 'LK'].find(on);
   if (f.tap) { if (tick - f.tap.t > 13) f.tap = null; else return tapMove(f); }
   const can = f.rage && !f.rageUsed;
   if (can && f.ground && (on('RAGE') || (on('HP') && on('HK')))) return 'rage';
@@ -208,7 +208,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (counter) pop('COUNTER', '#ffd23f', a.side);
   const lv = m.lv || 0; Snd.play(['hitL', 'hitM', 'hitH'][lv]); if (lv || Math.random() < .4) Snd.play('o' + d.C.v);
   if (d.side === G.me || lv === 2) buzz(d.side === G.me ? 18 + lv * 14 : 14);
-  G.hitstop = [6, 9, 12][lv] + (counter ? 3 : 0); G.shake = [2, 4, 7][lv]; d.flash = 4; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
+  G.hitstop = [5, 8, 11][lv] + (counter ? 3 : 0); G.shake = [2, 4, 7][lv]; d.flash = 4; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
   d.face = -a.face || 1;
   if (lv === 2 || counter) { ring(px, py, counter ? '#ff5a3c' : a.C.col); shards(px, py, a.face, counter ? '#ff5a3c' : a.C.col, 9); G.kick = counter ? .16 : .08; if (d.ground) dust(d.x, 7); }
   if (counter) for (let i = 0; i < 3; i++) parts.push({ k: 'bolt', x: px, y: py, a: rnd(0, 6.28), l: 13, m: 13, r: rnd(50, 95), c: i ? '#ffd23f' : '#ff5a3c', s: rnd(0, 99) });
@@ -329,7 +329,8 @@ function step(f) {
   if (f.inv > 0) f.inv--; if (f.flash > 0) f.flash--; if (f.comboT > 0) f.comboT--; else if (!['hit', 'kd'].includes(o.st)) f.combo = 0;
   if (f.red > f.hp && !['hit', 'kd', 'cine'].includes(f.st)) f.red = Math.max(f.hp, f.red - 8);
   const fc = o.x >= f.x ? 1 : -1, live = G.phase === 'fight';
-  if (['idle', 'block', 'parry', 'land'].includes(f.st) && f.ground) f.face = fc;
+  if (['idle', 'block', 'parry', 'land'].includes(f.st) && f.ground && f.face !== fc) { f.face = fc; f.turn = 7; }
+  if (f.turn > 0) f.turn--;
   if (f.tint > 0) f.tint--; if (f.stunM > 0 && !['hit', 'kd'].includes(f.st)) f.stunM -= 1.3; else if (f.stunM < 0) f.stunM++;
   if (f.rage && live && !f.wasRage && !G.cine && f.st !== 'thrown') { f.wasRage = true; G.hitstop = Math.max(G.hitstop, 12); G.shake = 8; G.kick = .2; Snd.play('rage'); ring(f.x, FLOOR - f.y - 90, '#ff3b2e'); ring(f.x, FLOOR - f.y - 90, '#ffb02e'); shards(f.x, FLOOR - 90, 1, '#ff5a3c', 9); shards(f.x, FLOOR - 90, -1, '#ff5a3c', 9); pop('RAGE!', '#ff5a3c', f.side); }
   if (f.rage && !f.dead && tick % 2 === 0) parts.push({ k: 'au', b: 1, x: f.x + rnd(-32, 32), y: FLOOR - f.y - rnd(0, 130), vx: 0, vy: -rnd(1.4, 3.4), g: 0, l: rnd(12, 24), m: 24, r: rnd(5, 10) });
@@ -345,11 +346,11 @@ function step(f) {
     case 'land': f.vx *= .5; if (f.t > 3) f.set('idle'); break;
     case 'dizzy': f.vx = 0; if (f.t > (f.side === G.me ? 120 : 85) || !live) f.set('idle'); break;
     case 'jump':
-      if (f.t < 4) f.vx = 0; else if (f.t === 4) { f.vy = f.hi ? 14.6 : 12.3; f.vx = f.jd * (f.hi ? 5.6 : 4.9) * f.face; f.y = 1; Snd.play('jump'); dust(f.x, f.hi ? 10 : 5); }
+      if (f.t < 4) f.vx = 0; else if (f.t === 4) { f.vy = f.hi ? 15.2 : 13.1; f.vx = f.jd * (f.hi ? 5.3 : 4.7) * f.face; f.y = 1; Snd.play('jump'); dust(f.x, f.hi ? 10 : 5); }
       break;
     case 'atk': {
       const m = f.mv, end = m.s + m.a + m.r; if (f.ground && !m.dash && !m.rise && !m.spin) f.vx *= .78;
-      if (!m.air && !m.sp && f.t === m.s - 1 && !m.cr) f.vx = f.face * (1 + (m.lv || 0));
+      if (!m.air && !m.sp && f.t === m.s - 1 && !m.cr) f.vx = f.face * (1.8 + (m.lv || 0) * 1.5);
       if (m.rise) { if (f.t === m.s) { f.vy = 9.8; f.y = 1; f.vx = f.face * 2.4; Snd.play('rise'); } if (f.t >= m.s && f.t < 26) { if (f.id === 'ricky') flames(f.x + f.face * 26, FLOOR - f.y - 120, 3); if (f.t % 4 === 0) parts.push({ k: 'swirl', x: f.x + f.face * 10, y: FLOOR - f.y - 60, a: f.t * .8, r: 46, l: 16, m: 16, c: f.C.col }); } if (f.t > m.s && f.ground) { if (!f.landed) { f.landed = f.t; f.vx = 0; Snd.play('land'); dust(f.x); } if (f.t - f.landed > 13) { f.landed = 0; f.set('idle'); } break; } }
       if (m.spin) { if (f.t >= m.s && f.t < m.s + m.a && f.t % 3 === 0) parts.push({ k: 'swirl', x: f.x, y: FLOOR - f.y - 82, a: f.t * .62, r: 78, l: 12, m: 12, c: f.C.col }); if (f.t < m.s + m.a) { f.y = f.t < m.s ? 0 : Math.min(20, (f.t - m.s) * 5, (m.s + m.a - f.t) * 4); f.vx = f.t < m.s ? 0 : f.face * 4.1; f.vy = 0; } else { f.y = 0; f.vx *= .6; } }
       if (m.dash) { f.vx = f.t >= m.s && f.t < m.s + m.a && !f.touched ? f.face * m.dash : f.vx * .7; if (f.t >= m.s && f.id === 'ricky') flames(f.x, FLOOR - 40, 2); if (f.t === m.s) dust(f.x, 9); }
@@ -377,7 +378,7 @@ function step(f) {
     case 'getup': f.vx = 0; if (f.t > 17) { f.set('idle'); f.inv = 6; } break;
   }
   if (f.y > 0 && !['thrown', 'cine'].includes(f.st) && !(f.st === 'atk' && f.mv.spin)) {
-    f.vy -= f.st === 'jump' || (f.st === 'atk' && f.mv.air) ? .72 : .56; f.y += f.vy;
+    f.vy -= f.st === 'jump' || (f.st === 'atk' && f.mv.air) ? .63 : .56; f.y += f.vy;
     if (f.y <= 0) {
       f.y = 0;
       if (f.st === 'kd') { if (f.vy < -6 && !f.bounced) { f.vy = 3; f.y = 1; f.bounced = 1; } else { f.set('down'); f.bounced = 0; } Snd.play('fall'); dust(f.x, 8); G.shake = Math.max(G.shake, 4); }
@@ -464,7 +465,7 @@ function posed(f) {
       const fin = f.id === 'ricky' ? PO.chp : PO.hk; return T < 104 ? lerpPose(f.id === 'ricky' ? PO.chp0 : PO.hk0, fin, (T - 98) / 6) : lerpPose(fin, ST, ease(clamp((T - 124) / 24, 0, 1)));
     }
     case 'jump': if (f.jd && t > 5) { // forward and back jumps somersault
-        const n = f.hi ? 30 : 23, u = clamp((t - 6) / n, 0, 1), k = Math.min(1, u * 5, (1 - u) * 5), q = lerpPose(PO.ju, PO.jt, k); q.r = f.jd * Math.PI * 2 * ease(u); q.h = 82 - 4 * k; return q; }
+        const n = f.hi ? 38 : 31, u = clamp((t - 7) / n, 0, 1), k = Math.min(1, u * 5, (1 - u) * 5), q = lerpPose(PO.ju, PO.jt, k); q.r = f.jd * Math.PI * 2 * ease(u); q.h = 82 - 4 * k; return q; }
       return t < 4 ? to(PO.pre, 4) : f.vy > 3 ? lerpPose(PO.pre, PO.ju, clamp((t - 4) / 5, 0, 1)) : f.vy > -5 ? lerpPose(PO.ju, PO.jt, clamp((3 - f.vy) / 5, 0, 1)) : lerpPose(PO.jt, PO.ju, clamp((-5 - f.vy) / 5, 0, 1));
     case 'dash': return t < 11 ? to(f.back ? PO.bda : PO.das, 4) : lerpPose(f.back ? PO.bda : PO.das, ST, (t - 11) / 6);
     case 'block': return to(f.low ? PO.cbl : PO.bl, 3); case 'parry': return to(PO.pa, 2);
@@ -476,23 +477,32 @@ function posed(f) {
   }
   if ((f.guard || f.prox) && f.st === 'idle' && G.phase === 'fight') return to(f.crouch ? PO.cbl : PO.bl, 4);
   // idle, walking, crouching
-  const hurtN = G.demo ? 0 : f.worn, w0 = hurtN > 2 ? .19 : .135, p = lerpPose(f.crouch && G.phase === 'fight' ? CR : ST, ST, 0), ph = tick * w0 + f.side, b = Math.sin(ph), am = (f.crouch ? .5 : 1) * (hurtN > 2 ? 1.5 : 1);
-  p.h += b * 2.8 * am - (hurtN > 2 ? 4 : 0); p.x += Math.sin(ph * .5) * 2.4; p.hfy += b * 3 + (hurtN > 2 ? 9 : 0); p.hny -= Math.sin(ph + 1) * 2.6 - (hurtN > 2 ? 9 : 0); p.l += b * .024 + (hurtN > 2 ? .1 : 0); p.hfx += Math.cos(ph) * 2.6; p.hnx += Math.cos(ph + .9) * 1.8; p.hd += b * .02;
+  if (f.crouch !== f.wasCr) { f.wasCr = f.crouch; f.crT = tick; f.crFrom = f.pose; } // ducking and standing get their own quick blend
+  const hurtN = G.demo ? 0 : f.worn, w0 = hurtN > 2 ? .2 : .155, p = lerpPose(f.crouch && G.phase === 'fight' ? CR : ST, ST, 0), ph = tick * w0 + f.side, b = Math.sin(ph), am = (f.crouch ? .5 : 1) * (hurtN > 2 ? 1.5 : 1);
+  p.h += (Math.abs(Math.sin(ph * .5)) * 7 - 4) * am - (hurtN > 2 ? 4 : 0); p.x += Math.sin(ph * .5) * 3.6 * am; if (!f.crouch) { p.fny = -Math.max(0, Math.sin(ph * .5)) * 3; p.ffy = -Math.max(0, -Math.sin(ph * .5)) * 2.4; } p.hfy += b * 3 + (hurtN > 2 ? 9 : 0); p.hny -= Math.sin(ph + 1) * 2.6 - (hurtN > 2 ? 9 : 0); p.l += b * .024 + (hurtN > 2 ? .1 : 0); p.hfx += Math.cos(ph) * 3.6; p.hnx += Math.cos(ph + .9) * 3; p.l += Math.sin(ph * .5) * .035; p.hd += b * .02;
   if (hurtN > 2) p.f = Math.sin(ph) > 0 ? 1 : 0;
   if (f.vx) { // planted steps: each foot stays put on the ground while the body passes over it, then swings through
-    const S = f.vx * f.face > 0 ? 36 : 30, u = ((f.wk * .6 / S) % 1 + 1) % 1, foot = q => { q %= 1; if (q < .6) return [S / 2 - S * q / .6, 0]; const k = (q - .6) / .4; return [-S / 2 + S * ease(k), -Math.sin(k * Math.PI) * 11]; }, A = foot(u), B = foot(u + .5);
-    p.ffx = 23 + A[0] * .8; p.ffy = A[1]; p.fnx = -21 + B[0] * .8; p.fny = B[1]; p.h += 1 + Math.sin(u * Math.PI * 4) * 2.4; p.l += f.vx * f.face > 0 ? .08 : -.09; p.hfx += Math.sin(u * 6.28) * 3; p.hnx -= Math.sin(u * 6.28) * 3;
+    const S = f.vx * f.face > 0 ? 46 : 40, u = ((f.wk * .6 / S) % 1 + 1) % 1, foot = q => { q %= 1; if (q < .6) return [S / 2 - S * q / .6, 0]; const k = (q - .6) / .4; return [-S / 2 + S * ease(k), -Math.sin(k * Math.PI) * 11]; }, A = foot(u), B = foot(u + .5);
+    p.ffx = 23 + A[0] * .8; p.ffy = A[1]; p.fnx = -21 + B[0] * .8; p.fny = B[1]; p.h += 1.5 + Math.sin(u * Math.PI * 4 + .6) * 3.4; p.x += Math.sin(u * Math.PI * 2) * 2.5; p.l += f.vx * f.face > 0 ? .08 : -.09; p.hfx += Math.sin(u * 6.28) * 5; p.hnx -= Math.sin(u * 6.28) * 6; p.hfy += Math.cos(u * 6.28) * 2.5; p.hny -= Math.cos(u * 6.28) * 3;
   }
-  return lerpPose(f.from, p, snap(clamp(t / 7, 0, 1)));
+  if (tick - (f.crT || -99) < 5 && t > 5) return lerpPose(f.crFrom, p, snap((tick - f.crT + 1) / 5));
+  return lerpPose(f.from, p, snap(clamp(t / 5, 0, 1)));
 }
 function clothStep(f) { // tie and jacket tails lag behind the body
   const c = f.cloth, v = f.vx * f.face + (f.pose.x - (f.px || 0)) * .5; f.px = f.pose.x;
   c.sv += (-v * 2.2 - c.sw) * .16; c.sv *= .8; c.sw = clamp(c.sw + c.sv, -11, 9);
   c.tv[0] += (6 - v * 3 - f.pose.l * 6 - c.tie[0]) * .14; c.tv[1] += (-26 + clamp(f.vy * 1.9, -16, 22) * -1 - c.tie[1]) * .14; c.tv[0] *= .84; c.tv[1] *= .84; c.tie[0] = clamp(c.tie[0] + c.tv[0], -20, 32); c.tie[1] = clamp(c.tie[1] + c.tv[1], -58, -16);
 }
+const SPR = { x: .42, h: .42, l: .46, hd: .56, hfx: .5, hfy: .5, hnx: .5, hny: .5 };
+function follow(f, q) {
+  const v = f.sv || (f.sv = {}), o = f.pose, m = f.mv, hard = G.freeze > 0 || G.demo || f.st === 'cine' || f.st === 'thrown' || (f.st === 'atk' && f.t >= m.s - 1 && f.t <= m.s + Math.min(m.a, 6)) || Math.abs(o.r - q.r) > 1.5;
+  if (f.turn > 0 && !q.tw) { q = lerpPose(q, q, 0); q.tw = Math.PI * f.turn / 7; }
+  if (hard) { for (const k in SPR) v[k] = 0; return q; }
+  const n = lerpPose(q, q, 0); for (const k in SPR) { v[k] = ((v[k] || 0) + (q[k] - o[k]) * .82) * SPR[k]; n[k] = o[k] + v[k]; } return n;
+}
 let paused = false;
 function render(f) {
-  if (!paused) { f.pose = posed(f); clothStep(f); }
+  if (!paused) { if (!(G.hitstop > 0 && f.st === 'hit' && f.t > 2)) f.pose = follow(f, posed(f)); clothStep(f); }
   const fast = !paused && ((f.st === 'atk' && f.mv.sp && !f.mv.proj) || (f.st === 'dash') || (f.st === 'cine' && f.lead));
   if (fast && tick % 3 === 0) { const T = f.trail.pop(); T[1].clearRect(0, 0, 340, 300); T[1].drawImage(bufs[f.side][0], 0, 0); T.x = f.x; T.y = f.y; T.f = f.face; T.l = 14; f.trail.unshift(T); }
   f.cloth.d = G.demo ? 0 : f.worn; f.cloth.prop = G.demo ? null : propOf(f); if (G.close) return;
@@ -697,7 +707,7 @@ function update() {
   stepAl(); if (G.mach && !G.cine && ++G.mach.t > 0) { if ((G.mach.gone = (G.mach.gone || 0) + 1) > 30) G.mach = null; }
   if (G.cine) { cineStep(); } else think(F[1 - G.me]);
   F.forEach(step); stepShots(); separate();
-  const t = clamp((F[0].x + F[1].x) / 2 - W / 2, 0, STAGE_W - W); G.cam += (t - G.cam) * .14; G.cam = Math.round(G.cam * 2) / 2;
+  const t = clamp((F[0].x + F[1].x) / 2 - W / 2, 0, STAGE_W - W); G.cam += (t - G.cam) * .2; G.cam = Math.round(G.cam * 2) / 2;
 }
 function stepParts() { for (const p of parts) { p.l--; if (p.vx !== undefined) { if (p.dr) { p.vx *= p.dr; p.vy *= p.dr; } p.x += p.vx; p.y += p.vy; p.vy += p.g; } } parts = parts.filter(p => p.l > 0); if (parts.length > 260) parts.splice(0, parts.length - 260); }
 
@@ -790,8 +800,9 @@ document.body.classList.toggle('touch', touch);
 
 let last = 0, acc = 0; const superBtn = $('#btns .sx');
 function frame(now) {
-  requestAnimationFrame(frame); acc += Math.min(60, now - last || 0); last = now; let n = 0;
-  while (acc >= 16.6 && n < 3) { if (!paused) update(); acc -= 16.6; n++; } if (n === 3) acc = 0;
+  requestAnimationFrame(frame); let dt = Math.min(60, now - last || 0); last = now; let n = 0;
+  for (const hz of [16.667, 8.333, 33.333]) if (Math.abs(dt - hz) < hz * .2) { dt = hz; break; }
+  acc += dt; while (acc >= 16.2 && n < 3) { if (!paused) update(); acc -= 16.667; n++; } if (n === 3) acc = 0;
   if (!n) return; lens(); F.forEach(render); renderAl(); drawScene(); present();
   const me = F[G.me], cr = !G.demo && me.rage && !me.rageUsed, cs = !G.demo && me.meter >= METER; document.body.classList.toggle('canrage', cr); document.body.classList.toggle('cansuper', cs);
   const lab = cr ? 'Rage!' : 'Super'; if (superBtn.textContent !== lab) superBtn.textContent = lab;
