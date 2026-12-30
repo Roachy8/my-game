@@ -185,7 +185,7 @@ class Fighter {
   }
   reset() {
     this.x = this.side ? 590 : 370; this.y = 0; this.vx = this.vy = 0; this.face = this.side ? -1 : 1; this.hp = this.red = this.C.hp; this.rageUsed = false; this.combo = 0; this.comboDmg = 0; this.juggle = 0;
-    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.tap = null; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.stunM = 0; this.dz = 0; this.arc = []; this.L = LOOK[this.id]; this.chg = 0; this.set('idle');
+    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.tap = null; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.stunM = 0; this.dz = 0; this.arc = []; this.surge = this.elec = this.dv = 0; this.L = LOOK[this.id]; this.chg = 0; this.set('idle');
     this.ai = { t: 30, dir: 5, hold: 0, block: 0, seen: null, q: [] };
   }
   set(st, o) { this.st = st; this.t = 0; this.from = this.pose; if (Math.abs(this.from.r) > 3.2) { this.from = lerpPose(this.from, this.from, 0); this.from.r -= Math.sign(this.from.r) * Math.PI * 2; } this.mv = null; this.hitN = 0; this.nextHit = 0; Object.assign(this, o || {}); }
@@ -321,7 +321,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
 // ---------- Terry's electricity ----------
 const VOLT = ['#ffffff', '#8fe0ff', '#58c8ff'];
 const DEVC = ['#ffffff', '#d9a4ff', '#a457e8'], beams = f => f.st === 'atk' && f.mv && (f.mv.laser || f.mv.devil);
-function morph(f, on) { f.L = LOOK[on ? 'devil' : 'terry']; f.dv = on ? 1 : 0; Snd.play(on ? 'devil' : 'puff'); for (let i = 0; i < 12; i++) parts.push({ k: 'vp', x: f.x + rnd(-26, 26), y: FLOOR - f.y - rnd(20, 150), vx: rnd(-2.4, 2.4), vy: -rnd(.2, 1.8), g: 0, l: 22, m: 22, r: rnd(7, 14), dr: .94 }); shards(f.x, FLOOR - f.y - 100, 1, '#a457e8', 7); shards(f.x, FLOOR - f.y - 100, -1, '#a457e8', 7); ring(f.x, FLOOR - f.y - 90, '#a457e8'); }
+function morph(f, on) { f.L = LOOK[on ? 'devil' : 'terry']; f.dv = on ? 1 : 0; Snd.play(on ? 'devil' : 'puff'); f.surge = on ? 0 : 34; if (!on) { Snd.play('zap'); Snd.play('buzz'); } for (let i = 0; i < 12; i++) parts.push({ k: 'vp', x: f.x + rnd(-26, 26), y: FLOOR - f.y - rnd(20, 150), vx: rnd(-2.4, 2.4), vy: -rnd(.2, 1.8), g: 0, l: 22, m: 22, r: rnd(7, 14), dr: .94 }); shards(f.x, FLOOR - f.y - 100, 1, '#a457e8', 7); shards(f.x, FLOOR - f.y - 100, -1, '#a457e8', 7); ring(f.x, FLOOR - f.y - 90, '#a457e8'); }
 const laserX = f => { if (f.mv.devil) return 44 + 184 * clamp((f.t - f.mv.s) / (f.mv.a - 5), 0, 1); const u = clamp((f.t - f.mv.s) / (f.mv.a - 6), 0, 1); return 74 + 270 * u * u * (3 - 2 * u); }; // how far along the ground the beams have swept
 const electric = f => f.id === 'terry' && f.st === 'atk' && f.mv && (f.mv.volt || (!f.mv.sp && /P$/.test(f.nm || '')));
 function shock(d, x, y, dir, n) { // n: 0 jab to 3 perfect uppercut
@@ -520,6 +520,7 @@ function step(f) {
   if (f.id === 'clem' && live && !G.cine && !G.demo && ['idle', 'jump'].includes(f.st) && !f.guard && !['down', 'cine', 'air', 'dizzy'].includes(o.st) && Math.abs(o.x - f.x) > 120 && tick - (f.hkAt ?? tick - 200) > 330) heckle(f); // he can't help himself
   if (f.zap > 0) { f.zap--; if (f.zap % 3 === 0) parts.push({ k: 'bolt', x: f.x + rnd(-20, 20), y: FLOOR - f.y - rnd(30, 140), a: rnd(0, 6.28), l: 7, m: 7, r: rnd(22, 44), c: VOLT[f.zap % 2], s: rnd(0, 99) }); }
   if (f.elec > 0) { if (f.st !== 'hit') f.elec = 0; else { f.elec--; if (f.elec % 4 === 0) parts.push({ k: 'bolt', x: f.x + rnd(-14, 14), y: FLOOR - rnd(4, 150), a: rnd(0, 6.28), l: 8, m: 8, r: rnd(26, 52), c: VOLT[f.elec % 3], s: rnd(0, 99) }); if (f.elec % 9 === 0) parts.push({ k: 'vp', x: f.x + rnd(-10, 10), y: FLOOR - 160, vx: rnd(-.5, .5), vy: -1.4, g: 0, l: 26, m: 26, r: rnd(4, 8), dr: .97 }); } }
+  if (f.surge > 0) { f.surge--; if (f.surge % 4 === 0) parts.push({ k: 'bolt', x: f.x + rnd(-14, 14), y: FLOOR - f.y - rnd(4, 150), a: rnd(0, 6.28), l: 8, m: 8, r: rnd(24, 48), c: (f.surge % 8 ? VOLT : DEVC)[f.surge % 3], s: rnd(0, 99) }); } // the change back leaves him crackling
   if (f.id === 'terry') { if (beams(f)) { if (f.t === (f.mv.devil ? 3 : 4)) morph(f, 1); } else if (f.dv) morph(f, 0); if (f.dv) { f.cloth.grow = Math.min(1, (f.cloth.grow || 0) + .12); f.cloth.beat = f.mv.devil ? f.t * .42 : Math.sin(f.t * .16) * .7 + .5; } else f.cloth.grow = 0; }
   if (f.turn > 0) f.turn--; if (f.L === LOOK.songkit && f.st !== 'atk' && f.st !== 'cine' && live && f.t > 40) f.L = LOOK.song;
   if (f.tint > 0) f.tint--; if (f.stunM > 0 && !['hit', 'kd'].includes(f.st)) f.stunM -= 1.3; else if (f.stunM < 0) f.stunM++;
@@ -891,7 +892,7 @@ function terryProps(g) {
   }
 }
 function elecProps(g) { // the current from Live Wire running through whoever it caught
-  for (const f of F) if (f.elec > 0 && f.st === 'hit' && f.J) {
+  for (const f of F) if (((f.elec > 0 && f.st === 'hit') || f.surge > 0) && f.J && !(G.freeze > 0)) {
     const J = f.J, X = p => f.x - G.cam + f.face * p[0] * .95, Y = p => FLOOR - f.y + p[1] * .95, h = J.e1, c = [f.pose.x, -f.pose.h - 30], sd = tick >> 1;
     for (const [i, [p, q]] of [[h, c], [c, J.wN], [c, J.wF], [c, J.aN], [c, J.aF]].entries()) { zig(g, X(p), Y(p), X(q), Y(q), 5, 'rgba(88,200,255,.5)', sd * 3 + i * 5, 7); zig(g, X(p), Y(p), X(q), Y(q), 2, i % 2 ? '#ffffff' : '#bff0ff', sd * 3 + i * 5, 7); }
     for (const p of [J.wN, J.wF]) { const a = sd * 1.7; zig(g, X(p), Y(p), X(p) + Math.cos(a) * 22, Y(p) + Math.sin(a) * 22, 2, '#8fe0ff', sd, 4); }
