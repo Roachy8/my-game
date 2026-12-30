@@ -304,7 +304,7 @@ function drawFigure(g, L, p, cloth) {
     const o = [[-21, -T + 1], [-8, -T - 4], [8, -T - 4], [18, -T + 3], [23, -T + 15], [21, -24], [23, -6], [21, 9], [2, 11], [-20, 9], [-22, -8], [-20, -28], [-25, -T + 15]];
     ob(g, o, 2.4); fb(g, L.top[2], o); fb(g, L.top[1], [[-14, -T + 2], [6, -T - 3], [17, -T + 4], [21, -T + 15], [19, -24], [21, -6], [18, 6], [0, 8], [-13, 6], [-15, -12], [-13, -36]]);
     fb(g, L.top[0], [[6, -T + 8], [16, -T + 8], [18, -T + 14], [10, -T + 16]]); ln(g, INK, 1.4, -14, 4, 2, 6, 19, 4); fb(g, L.top[2], [[-8, -14], [12, -14], [17, 1], [-13, 1]]); ln(g, L.top[0], 1.2, -8, -13, -12, 0); ln(g, L.top[0], 1.2, 12, -13, 16, 0);
-    g.save(); g.transform(1, 0, -.03, 1, 0, 0); g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '900 17px Impact, "Arial Black", sans-serif'; g.fillText('IT', 2, -T + 34); g.font = '900 7.4px Impact, "Arial Black", sans-serif'; g.fillText('SUPPORT', 2, -T + 42); g.restore();
+    g.save(); if (cloth.flip) { g.translate(4, 0); g.scale(-1, 1); } g.transform(1, 0, -.03, 1, 0, 0); g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '900 17px Impact, "Arial Black", sans-serif'; g.fillText('IT', 2, -T + 34); g.font = '900 7.4px Impact, "Arial Black", sans-serif'; g.fillText('SUPPORT', 2, -T + 42); g.restore();
   } else if (R) {
     const o = [[-20, -T + 1], [-8, -T - 4], [8, -T - 4], [19, -T + 2], [25, -T + 14], [27, -30], [29, -16], [24, 7 + sw * .2], [2, 10], [-22, 8 - sw * .2], [-25, -14], [-24, -36], [-27, -T + 14]];
     ob(g, o, 2.4); fb(g, L.top[2], o);
