@@ -100,6 +100,10 @@ const Snd = (() => {
     inhale: t => hiss(t, .32, .4, 'bandpass', 700, 2600, 2, sfx), puff: t => hiss(t, .6, .7, 'lowpass', 2400, 350, .8, sfx),
     rage: t => { osc('sawtooth', 55, 110, t, .7, .4, sfx); osc('sawtooth', 58, 117, t, .7, .4, sfx); hiss(t, .5, .5, 'lowpass', 300, 1800, 2, sfx); },
     // voices: Ricky lower and rounder, Terry higher and sharper
+    snap: t => { hiss(t, .025, 1, 'bandpass', 2600, 2200, 2, sfx); hiss(t + .012, .05, .7, 'highpass', 3500, 5000, 1, sfx); osc('square', 1900, 700, t, .035, .3, sfx); },
+    horn: t => { osc('sawtooth', 392, 392, t, .34, .2, sfx); osc('sawtooth', 494, 494, t, .34, .2, sfx); }, engine: t => { osc('sawtooth', 60, 190, t, .5, .35, sfx); osc('square', 45, 140, t, .5, .2, sfx); }, skid: t => { osc('sawtooth', 1300, 900, t, .25, .08, sfx); hiss(t, .28, .4, 'bandpass', 2400, 1500, 4, sfx); },
+    bomb: t => { hiss(t, .6, 1, 'lowpass', 3000, 120, .8, sfx); osc('sine', 120, 24, t, .55, 1, sfx); osc('square', 90, 30, t, .3, .3, sfx); }, crunch: t => { for (let i = 0; i < 4; i++) hiss(t + i * .025, .04, .8, 'bandpass', 2600 + i * 500, 1200, 1.4, sfx); osc('sine', 150, 60, t, .12, .6, sfx); },
+    vJ: t => shout(t, 118, AH, UH, .2, 1), VJ: t => { shout(t, 110, UH, AH, .22, 1); shout(t + .24, 128, AH, AH, .5, 1.1); }, oJ: t => shout(t, 125, UH, OH, .2, .8), dJ: t => shout(t, 130, AH, OH, 1.2, 1.1),
     vR: t => shout(t, 125, UH, AH, .26, .9), vT: t => shout(t, 175, EE, AH, .22, .8),
     VR: t => { shout(t, 115, OH, AH, .3, 1); shout(t + .3, 140, AH, OH, .5, 1.1); },
     VT: t => { shout(t, 165, UH, EE, .22, .9); shout(t + .24, 205, AH, AH, .45, 1); },
