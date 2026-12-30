@@ -12,6 +12,11 @@ const LOOK = {
     T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [10, 9.5, 8], fore: [8, 8, 7], thigh: [13.5, 12.5, 10], shin: [10, 10, 9], fist: 7.5, head: .98,
     pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#c96f5c', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#5f3a2a', '#8a5a34', '#e8b34a', '#c4524c', '#4f9a45', '#f08a2c', '#cf8a3c', '#ffe48a', '#1d5a48']
   },
+  devil: { // Terry when the lasers come out: same suit, purple everything else
+    name: 'TERRY', skin: ['#c79af2', '#8f58cc', '#51288a'], top: ['#46609c', '#293c6e', '#172345'], leg: ['#3d568e', '#243560', '#141e3c'],
+    T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [10.6, 10, 8.4], fore: [8.6, 8.6, 7.4], thigh: [13.5, 12.5, 10], shin: [10, 10, 9], fist: 8.4, head: 1,
+    pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#3a1660', '#6a2fa8', '#a457e8', '#230c3c', '#ffd23f', '#fff1a8']
+  },
   allan: {
     name: 'ALLAN', skin: ['#f6c8a2', '#e2a47c', '#ad6c4a'], top: ['#45435a', '#252433', '#13121c'], leg: ['#767a88', '#555865', '#383a46'],
     T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [12, 11.5, 10], fore: [10, 10, 8], thigh: [15.5, 15.5, 14], shin: [9.5, 11, 7], fist: 7.8, head: 1,
@@ -164,8 +169,30 @@ function headRicky(g, f, dm = 0) {
   if (dm > 1) { ln(g, '#8d9099', 1.3, -10, -24, -4, -28); ln(g, '#8d9099', 1, -9, -20, -5, -23); }
   g.restore();
 }
-function headTerry(g, f, dm = 0) {
-  const [l, m, d] = SKIN_T;
+function headDevil(g, f, dm = 0) {
+  const [l, m, d] = LOOK.devil.skin, e = [[-13, -5], [-27, -15], [-20, 2], [-13, 9]]; ob(g, e, 2.2); fb(g, m, e); fb(g, d, [[-14, -2], [-22, -9], [-17, 2]]); // long pointed ear
+  headTerry(g, 0, dm, LOOK.devil.skin);
+  for (const [x, y, k] of [[-9, -30, 1], [11, -32, .86]]) { // smooth horns sweeping up and back
+    const P = q => q.map(([a, b]) => [x + a * k, y + b * k]), o = P([[-5, 5], [-9, -8], [-16, -19], [-26, -27], [-9, -25], [3, -13], [6, 4]]); g.beginPath(); o.forEach(p => g.lineTo(...p)); g.closePath(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#8f8a7c'; g.fill(); g.fillStyle = '#c9c2b0'; g.beginPath(); P([[0, 3], [-3, -9], [-11, -20], [-22, -26], [-9, -23], [2, -12], [5, 3]]).forEach(p => g.lineTo(...p)); g.fill();
+  }
+  for (const [x, w] of [[1.8, 6], [13.6, 5]]) { fb(g, INK, [[x - w, -5.4], [x + w, -3.4], [x + w - 1, 1.4], [x - w + 2, 1]]); fb(g, '#ffd23f', [[x - w + 1.6, -4], [x + w - 1, -2.4], [x + w - 2, .4], [x - w + 3, 0]]); el(g, '#fff1a8', x, -1.8, 1.8, 1.2); }
+  ln(g, INK, 3.2, -6, -9.5, 1, -8, 7, -4.4); ln(g, INK, 3, 18.4, -9.6, 14, -8, 10, -4.4);
+  fb(g, INK, [[-1, 11.4], [4, 19], [12, 18.6], [16.6, 11]]); fb(g, '#7c2a2a', [[3, 15], [6, 18], [11, 17.6], [14, 14.4]]); for (const x of [2.4, 12.8]) fb(g, '#ffffff', [[x - 2, 11.8], [x, 17.4], [x + 2, 11.8]]); ln(g, '#ffffff', 1.8, 4.6, 12.8, 11, 12.6); // fangs
+  ln(g, d, 1.3, -4, 6, -7, 13); ln(g, d, 1.2, 17, 6, 16.4, 10);
+}
+// bat wings and an arrow tail, drawn behind the body. w opens and beats them, u is how far they have grown
+function devilWings(g, at, L, w, u) {
+  g.save(); const hipB = at(-8, 2), z = Math.sin(w * 1.3) * 7, tail = [[hipB[0], hipB[1]], [hipB[0] - 26, hipB[1] + 14], [hipB[0] - 48 - z, hipB[1] - 4], [hipB[0] - 58, hipB[1] - 32 + z]]; if (u > .3) { for (const [q, c] of [[9, INK], [5, '#6a2fa8'], [1.8, '#a457e8']]) { g.lineWidth = q; g.strokeStyle = c; g.lineCap = 'round'; g.beginPath(); g.moveTo(...tail[0]); g.bezierCurveTo(...tail[1], ...tail[2], ...tail[3]); g.stroke(); } const [x, y] = tail[3], a = [[x - 9, y + 3], [x - 1, y - 16], [x + 9, y + 1], [x, y - 2]]; ob(g, a, 2.4); fb(g, '#6a2fa8', a); }
+  for (const [rx, ry, d, k, dark] of [[6, 10, 1, .78, 1], [-12, 12, -1, 1, 0]]) {
+    const [x, y] = at(rx, -L.T + ry), W = Math.sin(w); g.save(); g.translate(x, y); g.scale(d * k * u, k * u); g.rotate(-.16 - W * .34);
+    const o = [[0, -4], [26, -50 - W * 6], [62, -66], [112, -62 + W * 10], [98, -34], [90, -8 + W * 6], [76, -20], [62, 12], [48, -4], [30, 26], [18, 6], [0, 12]]; g.beginPath(); o.forEach(p => g.lineTo(...p)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.fillStyle = dark ? '#3a1660' : '#6a2fa8'; g.fill();
+    g.fillStyle = dark ? '#230c3c' : '#3a1660'; for (const q of [[[26, -44], [62, -58], [76, -20], [62, 10], [48, -6]], [[8, 0], [24, -36], [30, 22], [18, 4]]]) { g.beginPath(); q.forEach(p => g.lineTo(...p)); g.fill(); }
+    for (const [a, b] of [[90, -8 + W * 6], [62, 12], [30, 26]]) ln(g, INK, 3, 28, -50 - W * 6, a, b); for (const [q, c] of [[8, INK], [4.4, dark ? '#6a2fa8' : '#a457e8']]) { ln(g, c, q, 0, 0, 27, -50 - W * 6, 62, -65, 111, -61 + W * 10); } const h = [[24, -50 - W * 6], [22, -66 - W * 6], [32, -54 - W * 6]]; ob(g, h, 2); fb(g, '#c9c2b0', h); g.restore();
+  }
+  g.restore();
+}
+function headTerry(g, f, dm = 0, sk = SKIN_T) {
+  const [l, m, d] = sk;
   el(g, INK, -14.5, 2, 5, 7.4); el(g, m, -14.5, 2, 3.8, 6.2); ln(g, d, 1.3, -16, -1, -12.5, 1, -15, 5);
   const face = [[-15, -16], [-15.5, 3], [-12, 16], [-3, 25], [7, 27], [15, 19], [18, 4], [17, -14], [0, -20]];
   ob(g, face, 2.4); fb(g, d, face);
@@ -506,6 +533,7 @@ function drawFigure(g, L, p, cloth) {
   const hF = at(7, 0), hN = at(-8, 0);
   const [kF, aF] = ik(hF, [p.ffx, p.ffy - 9], L.th, L.sh, -1), [kN, aN] = ik(hN, [p.fnx, p.fny - 9], L.th, L.sh, -1);
 
+  if (L.id === 'devil') devilWings(g, at, L, cloth.beat || 0, cloth.grow ?? 1);
   const leg = (h, k, a, fy) => {
     let sx = a[0] - k[0], sy = a[1] - k[1], q = Math.atan2(-sx, sy); if (fy > -14) q *= Math.max(0, Math.min(1, -fy / 14));
     const foot = () => {
@@ -712,4 +740,4 @@ const Stage = (() => {
   }
   return { draw };
 })();
-const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem };
+const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem, devil: headDevil };
