@@ -984,8 +984,11 @@ const goBig = () => { // Android: fill the screen and turn it sideways. iPhones 
   const d = document.documentElement; if (!touch || !d.requestFullscreen) return;
   try { Promise.resolve(document.fullscreenElement || d.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
 };
-function begin() { goBig(); letGo(); Snd.init(); Snd.play('pick'); save(); newMatch(pick, level, false, rival); paused = false; show(null); Snd.music(true, true); if (document.activeElement) document.activeElement.blur(); }
-function home() { Snd.music(false); paused = false; newMatch('ricky', 1, true); show('menu'); menu(); }
+function begin() { goBig(); letGo(); Snd.init(); Snd.play('begin'); save(); newMatch(pick, level, false, rival); paused = false; show(null); Snd.music(true, true); if (document.activeElement) document.activeElement.blur(); }
+function home() { paused = false; newMatch('ricky', 1, true); show('menu'); menu(); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
+// browsers keep a page silent until the first tap, click or key, so the select theme starts on that
+for (const n of ['pointerdown', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden) { Snd.init(); Snd.music('menu'); } });
+document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden));
 function pause(on) { if (on === paused || !G || G.demo || G.phase === 'over') return; paused = on; for (const k in held) held[k] = 0; letGo(); if (!on) Snd.init(); if (on) { $('#moves').innerHTML = moves(F[G.me].id); } show(on ? 'pause' : null); Snd.music(!on); }
 function result() { const w = G.last, won = w.side === G.me; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); show('over'); }
 function moves(id) {
