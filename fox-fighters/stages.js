@@ -84,7 +84,7 @@ const Stage = (() => {
     }
     function draw(g, cam, t) {
       const k = cam / (STAGE_W - 640), mx = -Math.round(k * 320); g.drawImage(mid, mx, 0); tv(g, mx, t);
-      // the little blue speaker is where the jazz comes from
+      // the little blue speaker is where the music comes from
       const bt = Math.abs(Math.sin(t * .163)); R(g, '#14161b', mx + 192, 127, 13, 12); R(g, '#2f62c9', mx + 193, 128, 11, 10); el(g, '#14224c', mx + 198.5, 133, 3.4 + bt, 3.4 + bt); el(g, '#8fb2ff', mx + 198.5, 133, 1.3, 1.3);
       for (let i = 0; i < 3; i++) { const u = (t * .55 + i * 40) % 120, x = mx + 204 + u * .32 + Math.sin(u * .09 + i) * 7, y = 124 - u * .5; g.globalAlpha = Math.min(1, u / 14) * (1 - u / 120) * .9; el(g, '#ffd98a', x, y, 3, 2.3, -.4); ln(g, '#ffd98a', 1.4, x + 2.6, y - .6, x + 2.6, y - 10); if (i % 2) ln(g, '#ffd98a', 1.8, x + 2.6, y - 10, x + 7, y - 7); g.globalAlpha = 1; }
       { const x = mx + 672, y = 109; el(g, '#9aa4b0', x, y, 11, 11); el(g, '#23262d', x, y, 9.4, 9.4); for (let i = 0; i < 3; i++) { const a = t * .32 + i * 2.1; ln(g, '#8b94a0', 3, x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8); } el(g, '#c3ccd5', x, y, 2.4, 2.4); } // the fan on the shelf

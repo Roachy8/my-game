@@ -133,13 +133,14 @@ const Snd = (() => {
 
   const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   // ---- select screen: "Fox Rising", an original battle theme in D minor: no intro, straight in at full power, lifting a tone for the finish
-  let hall, bassBus, brassBus, stringBus, choirBus, drumBus, mode = 'shed', saxBus, keyBus, reedBus;
+  let hall, bassBus, brassBus, stringBus, choirBus, drumBus, mode = 'shed', gtrBus, keyBus, reedBus;
   function buildHall() { // everything runs through one big synthetic room
     hall = ac.createGain(); hall.gain.value = 0; hall.connect(mus);
     const wet = ac.createConvolver(), len = ac.sampleRate * 2.4 | 0, ir = ac.createBuffer(2, len, ac.sampleRate), wg = ac.createGain(); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } wet.buffer = ir; wg.gain.value = .5; wet.connect(wg); wg.connect(hall);
     const bus = (dry, send, ...f) => { const i = ac.createGain(), o = ac.createGain(), w = ac.createGain(); o.gain.value = dry; w.gain.value = send; if (!f.length) i.connect(o); for (const [type, hz, q, v] of f) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = type; b.frequency.value = hz; b.Q.value = q; bg.gain.value = v; i.connect(b); b.connect(bg); bg.connect(o); } o.connect(hall); o.connect(w); w.connect(wet); return i; };
     brassBus = bus(1, .5, ['lowpass', 2300, .8, 1]); stringBus = bus(.9, .4, ['lowpass', 3000, .6, 1]); choirBus = bus(1, .8, ['bandpass', 730, 5, 1.5], ['bandpass', 1120, 7, 1], ['bandpass', 2700, 8, .45], ['lowpass', 420, .5, .35]); drumBus = bus(1.15, .3); bassBus = bus(1, .06, ['lowpass', 950, 1.4, 1]);
-    saxBus = bus(1.6, .4, ['bandpass', 620, 2.2, 1], ['bandpass', 1350, 2.6, .9], ['lowpass', 2600, .7, .45]); keyBus = bus(.95, .28, ['lowpass', 3200, .6, 1]); reedBus = bus(1.5, .32, ['bandpass', 950, 1.6, .9], ['bandpass', 2300, 2, .8], ['lowpass', 3600, .6, .4]);
+    { const pre = ac.createGain(), ws = ac.createWaveShaper(), curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 4.5); ws.curve = curve; ws.oversample = '2x'; const cab = bus(.34, .14, ['lowpass', 3100, .9, .75], ['bandpass', 1900, 1, .35]); pre.connect(ws); ws.connect(cab); gtrBus = pre; } // overdriven guitar amp
+    keyBus = bus(.95, .28, ['lowpass', 3200, .6, 1]); reedBus = bus(1.5, .32, ['bandpass', 950, 1.6, .9], ['bandpass', 2300, 2, .8], ['lowpass', 3600, .6, .4]);
   }
   const mf = m => 440 * 2 ** ((m - 69) / 12), midi = n => N[n[0]] + (n[1] === '#' ? 1 : 0) + 12 * (+n.slice(-1) + 1);
   function held(type, m, t, len, vol, out, att, det = 0) { // a note that holds its level, then lets go
@@ -181,32 +182,30 @@ const Snd = (() => {
   const kick = (t, v) => { osc('sine', 165, 42, t, .2, v, drumBus); hiss(t, .012, v * .6, 'highpass', 2500, 2000, .7, drumBus); }, snare = (t, v) => { hiss(t, .16, v, 'bandpass', 2200, 1400, .6, drumBus); osc('triangle', 240, 130, t, .1, v * .6, drumBus); };
   const phrase = (rows, ch, k, up = 0) => rows.map((l, i) => ({ n: l.split(' '), c: ch[i].split('/'), k, up, i, last: i === rows.length - 1 })), run = (n, s, q = 1) => { while (s + q < n.length && n[s + q] === '-') q++; return q; };
 
-  // ---- Allan's shed: "Top Shelf", an original big-band burner in C minor. Eight swung quavers to the bar
-  const JC = { Cm: [36, 3, 7, 10, 14], Ab: [32, 4, 7, 10, 14], D0: [38, 3, 6, 10, 12], G: [31, 4, 7, 10, 13], Fm: [41, 3, 7, 10, 14], Bb: [34, 4, 7, 10, 14], Eb: [39, 4, 7, 11, 14] };
-  const J1 = ['C5 D#5 G5 - - F5 D#5 C5', '. D#5 F5 F#5 - - G5 -', 'G#5 - F5 D5 - C5 B4 D5', 'G4 - - - . G4 A#4 B4', 'C5 D#5 G5 - - F5 D#5 C5', '. C6 - A#5 G#5 F#5 D#5 -', 'F5 - D5 G#4 - B4 D5 F5', 'D#5 C5 - - - . . .'], J1c = ['Cm', 'Ab', 'D0/G', 'G', 'Cm', 'Ab', 'D0/G', 'Cm'];
-  const J2 = ['G#5 - - - G5 - F5 -', 'D5 - - - F5 - G#5 -', 'G5 - - - - A#5 - G5', 'D#5 - - - C5 - D#5 -', 'F5 - - G#5 - - F5 D5', 'B4 - D5 - F5 - G#5 -', 'G5 - C6 - - - D#6 -', 'D6 - - - B5 - G5 -'], J2c = ['Fm', 'Bb', 'Eb', 'Ab', 'D0', 'G', 'Cm', 'G'];
-  const J3 = ['C5 D5 D#5 G5 A#5 G5 F5 D#5', 'D5 C5 A4 C5 D#5 G5 - .', 'G#5 G5 F5 D#5 C5 G#4 C5 D#5', 'D5 F5 G#5 C6 A#5 G#5 F5 D5', 'G5 A#5 D6 - A#5 G5 D#5 F5', 'F#5 D#5 C5 G#4 C5 D#5 F#5 G#5', 'F5 . G#5 F5 D5 C5 G#4 F4', 'G4 B4 D5 F5 G#5 G5 F5 D5'], J3c = ['Cm', 'Cm', 'Fm', 'Bb', 'Eb', 'Ab', 'D0', 'G'];
-  const J0 = ['C5 . . C5 . D#5 . F5', '. F#5 F5 D#5 C5 . . .', 'C5 . . C5 . D#5 . F5', '. G5 - F#5 F5 D#5 C5 .'], J0c = ['Cm', 'Cm', 'Ab', 'G'];
-  const jazz = [...phrase(J0, J0c, 0), ...phrase(J1, J1c, 1), ...phrase(J1, J1c, 2), ...phrase(J2, J2c, 3), ...phrase(J1, J1c, 2), ...phrase(J3, J3c, 4), ...phrase(J0, J0c, 0), ...phrase(J2, J2c, 3, 2), ...phrase(J1, J1c, 2, 2)];
-  function jazzStep(t, d) { // d is one beat; the off quaver lands two thirds of the way through it
-    const B = jazz[(step >> 3) % jazz.length], nx = jazz[((step >> 3) + 1) % jazz.length], s = step & 7, beat = s >> 1, off = s & 1, C = JC[B.c[beat > 1 && B.c[1] ? 1 : 0]], k = B.k, up = B.up, q3 = d / 3, n = B.n[s], tie = B.i === 7 && s > 3;
-    if (n !== '.' && n !== '-') {
-      const q = run(B.n, s), e = s + q, L = (((e >> 1) - beat) * 3 + (e & 1) * 2 - off * 2) * q3 * (q > 1 ? .95 : .82), m = midi(n) + up;
-      if (k !== 3) { sung(m, t, L, k === 4 ? .5 : .44, saxBus, 'sawtooth', .03); sung(m - 12, t, L, .16, saxBus, 'sawtooth', .02); }
-      if (k === 2) { held('sawtooth', m, t, L, .1, brassBus, .012, 6); held('sawtooth', m - C[1], t, L, .07, brassBus, .012, -6); }
-      if (k === 0 || k === 3) { for (const [x, v] of [[0, .2], [-5, .12], [-12, .13], [12, .08]]) for (const dt of [-7, 7]) held('sawtooth', m + x, t, L, v * 1.05, brassBus, .009, dt); }
+  // ---- Allan's shed: "Steel Frame", an original orchestra-and-metal battle theme in E minor. Sixteen to the bar
+  const MC = { Em: [40, 3], C: [36, 4], G: [43, 4], D: [38, 4], Am: [45, 3], B: [35, 4] };
+  const M0 = ['E4 . E4 G4 . E4 . B4 . A#4 . A4 . G4 F#4 D4', 'E4 . E4 G4 . E4 . D5 . C5 . B4 . A4 G4 F#4', 'C5 . C5 E5 . C5 . G5 . F#5 . E5 . D5 C5 B4', 'D5 . D5 F#5 . D5 . A5 - - - - B5 - - -'], M0c = ['Em', 'Em', 'C', 'D'];
+  const M1 = ['E5 - - - - - B4 - G5 - - F#5 - - E5 -', 'E5 - - - D5 - C5 - - - - - G4 - C5 -', 'D5 - - - - - B4 - D5 - - G5 - - D5 -', 'F#5 - - - E5 - D5 - - - A4 - D5 - F#5 -', 'G5 - - - - - E5 - B5 - - A5 - - G5 -', 'G5 - - - E5 - C5 - E5 - - - G5 - - -', 'A5 - - - G5 - E5 - C5 - - - E5 - A5 -', 'F#5 - - - - - D#5 - B4 - D#5 - F#5 - B5 -'], M1c = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B'];
+  const M2 = ['G5 - - - - - E5 - G5 - - - C6 - - -', 'A5 - - - - - F#5 - A5 - - - D6 - - -', 'B5 - - - - - G5 - E5 - - - G5 - B5 -', 'D6 - - - - - B5 - G5 - - - B5 - D6 -', 'E6 - - - D6 - C6 - G5 - - - C6 - E6 -', 'D6 - - - C6 - A5 - F#5 - - - A5 - D6 -', 'D#6 - - - - - B5 - F#5 - - - B5 - D#6 -', 'E6 - - - - - - - B5 - - - E6 - - -'], M2c = ['C', 'D', 'Em', 'G', 'C', 'D', 'B', 'Em'];
+  const M3 = ['E4 - - - . . E4 F4 - - - - . . . .', 'E4 - - - . . E4 G4 - - - - . . F#4 F4', 'C5 - - - . . C5 D5 - - - - . . . .', 'B4 - - - D#5 - - - F#5 - - - B5 - - -'], M3c = ['Em', 'Em', 'C', 'B'];
+  const metal = [...phrase(M0, M0c, 0), ...phrase(M1, M1c, 1), ...phrase(M0, M0c, 0), ...phrase(M2, M2c, 2), ...phrase(M3, M3c, 3), ...phrase(M1, M1c, 1), ...phrase(M2, M2c, 2, 2)];
+  function metalStep(t, dur) {
+    const B = metal[(step >> 4) % metal.length], s = step & 15, C = MC[B.c[0]], k = B.k, up = B.up, n = B.n[s], big = k === 2, slow = k === 3, lo = C[0] + up, fill = B.last && s > 11, tri = [0, C[1], 7];
+    const chug = (m, len, v) => { for (const [x, q] of [[0, 1], [7, .8], [12, .6]]) for (const d of [-9, 9]) held('sawtooth', m + x, t, len, v * q, gtrBus, .003, d); };
+    if (n !== '.' && n !== '-') { // the tune: full brass, a screaming lead an octave under or over, choir on the chorus
+      const L = dur * run(B.n, s) * .95, m = midi(n) + up;
+      for (const d of [-7, 7]) held('sawtooth', m, t, L, .2, brassBus, .01, d); held('sawtooth', m - 12, t, L, .2, brassBus, .01, 4); sung(m, t, L, .15, reedBus, 'sawtooth', .03); held('sawtooth', m, t, L, .1, stringBus, .012, -5);
+      if (big) { held('sawtooth', m - 12, t, L, .15, choirBus, .04, 8); held('sawtooth', m, t, L, .13, choirBus, .04, -8); } if (slow) for (const x of [-24, -17, -12]) held('sawtooth', m + x, t, L, .13, brassBus, .008, x);
     }
-    if (!off) { // walking bass: chord tones, then lean on the next root
-      const next = JC[nx.c[0]][0] + nx.up; let r = C[0] + up; const W = B.c[1] ? [0, C[2], 0, C[1]][beat] : [0, C[1], C[2], 0][beat]; let m = beat === 3 ? next + (B.i % 2 ? -1 : 1) : r + W; while (m < 32) m += 12; while (m > 50) m -= 12;
-      held('triangle', m, t, d * .86, .4, bassBus, .008); held('sawtooth', m, t, d * .5, .2, bassBus, .006); hiss(t, .012, .1, 'bandpass', 1400, 900, 1, bassBus);
-    }
-    if ((k === 4 ? [1, 4] : k === 3 ? [0, 3, 6] : B.i % 2 ? [0, 3] : [1, 5]).includes(s)) for (const x of C.slice(1)) { let m = C[0] + up + 24 + x; while (m > 70) m -= 12; while (m < 55) m += 12; osc('triangle', mf(m), mf(m), t, .34, .22, keyBus); osc('square', mf(m), mf(m), t, .16, .035, keyBus); osc('sine', mf(m) * 2, mf(m) * 2, t, .12, .06, keyBus); } // piano
-    if (k >= 2 && k !== 4 && s === 0) for (const x of C.slice(1, 4)) { let m = C[0] + up + 24 + x; while (m < 58) m += 12; for (const dt of [-8, 8]) held('sawtooth', m, t, d * 3.9, .055, stringBus, .12, dt); } // strings underneath
-    if (k === 1 || k === 2) if (B.i % 4 === 3 && [3, 5, 6].includes(s)) for (const x of C.slice(1)) { let m = C[0] + up + 24 + x; while (m < 60) m += 12; for (const dt of [-6, 6]) held('sawtooth', m, t, q3 * 1.4, .09, brassBus, .006, dt); } // answering stabs
-    // kit: ride pattern, hat on two and four, feathered kick, and it gets bigger as the band does
-    if (!off || beat & 1) { hiss(t, off ? .1 : .22, off ? .13 : .2, 'highpass', 7200, 6400, .8, drumBus); osc('square', 5200, 5150, t, .05, .012, drumBus); } if (!off && beat & 1) hiss(t, .04, .24, 'highpass', 8800, 9000, .8, drumBus);
-    if (!off) kick(t, beat ? .3 : k === 3 || k === 0 ? .85 : .5); if (!off && beat & 1) snare(t, k === 3 || k === 0 ? .5 : .2); if (off && (step * 7 + B.i * 3) % 5 === 0) snare(t, .15);
-    if (B.last && s > 3) { snare(t, .3 + s * .06); if (!off) drum(t, .5, beat === 3); if (off) osc('sine', 190 - s * 12, 90, t, .16, .5, drumBus); } if (s === 0 && B.i === 0) { cymbal(t, .42, 1.6); drum(t, .8, 1); } if (k === 3 && s === 0 && B.i % 2 === 0) { cymbal(t, .22, 1); drum(t, .55, 1); }
+    if (s === 0) for (const x of tri) { let m = lo + 24 + x; while (m > 71) m -= 12; while (m < 57) m += 12; for (const d of [-9, 8]) held('sawtooth', m, t, dur * 15.6, big ? .12 : .07, choirBus, .05, d); if (k) held('sawtooth', m, t, dur * 15.6, .045, stringBus, .06, 5); } // choir behind it all
+    // guitars: galloping palm mutes with open chords on the accents
+    if (slow) { if ([0, 6, 7].includes(s)) chug(lo, dur * (s === 0 ? 3.6 : s === 6 ? .8 : 4), .3); } else if (big) { if (s % 8 === 0) chug(lo, dur * 5.6, .27); else if (s % 8 > 5) chug(lo, dur * .75, .27); } else if (s % 4 !== 1) chug(lo, dur * (s % 8 === 0 ? 1.7 : .5), s % 4 ? .2 : .3);
+    if (slow ? [0, 6, 7].includes(s) : s % 4 !== 1) { held('sawtooth', lo, t, dur * (s % 4 ? .7 : 1.5), .28, bassBus, .004); held('triangle', lo, t, dur * (s % 4 ? .7 : 1.5), .3, bassBus, .004); }
+    if (!slow || B.last) { const o = [0, 7, 12, 7, 12 + C[1], 12, 7, 12][s & 7]; held('sawtooth', lo + 24 + o, t, dur * .55, s % 4 ? .06 : .1, stringBus, .004, 5); } // racing strings
+    // drums: rock kit, double kicks under the chorus, war drums everywhere
+    if (fill) { snare(t, .4 + (s - 11) * .12); drum(t, .6, s % 2); } else if (slow) { if ([0, 6, 7].includes(s)) { kick(t, 1); drum(t, 1, 1); osc('sine', 70, 28, t, .7, .5, drumBus); } if (s === 8) snare(t, .8); if (s > 9 && s % 2 === 0) drum(t, .45, 0); }
+    else { if (big ? s % 2 === 0 || s % 8 === 7 : [0, 3, 6, 8, 11, 14].includes(s)) kick(t, s % 4 ? .62 : 1); if (s % 8 === 4) snare(t, .9); if ([0, 3, 6, 10, 13].includes(s)) drum(t, s ? .4 : .75, s % 2 === 0); hiss(t, s % 4 ? .03 : .11, s % 4 ? .1 : .24, 'highpass', 6800, 7800, .7, drumBus); }
+    if (s === 0 && (B.i === 0 || (big && B.i % 2 === 0))) { cymbal(t, B.i ? .26 : .5, B.i ? 1.1 : 2); if (!B.i) osc('sine', 88, 26, t, .9, .8, drumBus); } if (slow && B.last && s % 2 === 0) hiss(t, dur * 2, .06 + s * .018, 'highpass', 3000 + s * 250, 5000 + s * 250, .6, drumBus); // the rise back in
   }
 
   // ---- Clem's yard: "Over the Back Fence", an original bush-band stomper in G. Sixteen to the bar
@@ -241,7 +240,7 @@ const Snd = (() => {
     if (!playing || !ac || ac.state !== 'running') return; const menu = mode === 'menu'; if (next < ac.currentTime) next = ac.currentTime + .06;
     while (next < ac.currentTime + .2) {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
-      else if (mode === 'shed') { const d = 60 / (196 * fast); jazzStep(next, d); next += d * (step & 1 ? 1 : 2) / 3; }
+      else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d); next += d; }
       else { const d = 60 / (134 * fast) / 4; bushStep(next, d); next += d; }
       step++;
     }

@@ -145,7 +145,7 @@ function rouse(f, how) { // getting up: U stand, P punch, K kick, F and B roll
 }
 function floored(f, live) { // nobody stands up until they choose to, except the practice dummy
   if (f.dead) return; if (!live || (G.level < 0 && f.side !== G.me)) { if (f.t > 26) rouse(f, 'U'); return; }
-  if (f.side !== G.me) { if (f.t === 1) { const q = Math.random(); f.wkT = 12 + Math.random() * (40 - G.level * 9); f.wk = q < .42 ? 'U' : q < .58 ? 'P' : q < .72 ? 'K' : q < .88 ? 'F' : 'B'; f.wkD = Math.random() < .5; } if (f.t > (f.wkT || 20)) rouse(f, f.wk || 'U'); return; }
+  if (f.side !== G.me) { if (f.t === 1) { const q = Math.random(); f.wkT = 12 + Math.random() * (40 - G.level * 9); f.wake = q < .42 ? 'U' : q < .58 ? 'P' : q < .72 ? 'K' : q < .88 ? 'F' : 'B'; f.wkD = Math.random() < .5; } if (f.t > (f.wkT || 20)) rouse(f, f.wake || 'U'); return; }
   if (f.t < 9) return; const k = f.tap && tick - f.tap.t <= 13 ? f.tap.k : null;
   if (k) return rouse(f, k === 'P' || k === 'K' ? k : 'U'); if (f.dir >= 7) return rouse(f, 'U'); const x = (f.dir % 3 === 0 ? 1 : f.dir % 3 === 1 ? -1 : 0) * f.face * (Math.sign(f.foe.x - f.x) || f.face); if (x) rouse(f, x > 0 ? 'F' : 'B'); // forward always means towards the other fighter
 }
@@ -292,6 +292,8 @@ function tryAct(f) {
 // ---------- hitting ----------
 const hurt = f => f.st === 'down' ? f.face > 0 ? [-92, 16, 0, 34] : [-16, 92, 0, 34] : f.st === 'roll' ? [-26, 26, 0, 62] : f.wave && f.t > 1 && f.t < 15 ? [-26, 30, 0, 92] : f.st === 'kd' || (!f.ground && f.st !== 'atk') ? [-28, 28, f.y + 30, f.y + 140] : f.crouch && f.ground && ['idle', 'block'].includes(f.st) || (f.mv && f.mv.cr) ? [-26, 30, 0, 106] : [-24, 26, f.y, f.y + 158];
 function overlap(ax, fc, bx, f) { const x0 = Math.min(ax + fc * bx[0], ax + fc * bx[1]), x1 = Math.max(ax + fc * bx[0], ax + fc * bx[1]), h = hurt(f); return x1 > f.x + h[0] && x0 < f.x + h[1] && bx[3] > h[2] && bx[2] < h[3]; }
+// rage arts all hit equally hard: 40% of whatever health the opponent has when it lands, plus 50. RW is what each finisher's hits add up to, so they share that total out
+const rageHurt = hp => Math.round(50 + hp * .4), RW = { cheap: 384, banh: 374, drop: 384, bike: 372, roast: 354 };
 function strike(a, d, m, px, py, last) { // returns true if it made contact
   const lying = d.st === 'down'; if (lying && (d.dead || (d.otg || 0) > 1 || !(m.low || m.axe || m.devil || m.lob || m.crab || m.dive || m.mow))) return false; // only low and slamming moves reach the floor, twice at most
   if (d.inv > 0 || ['getup', 'cine', 'thrown', 'ko'].includes(d.st)) return false;
@@ -303,7 +305,8 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   const holding = [1, 4].includes(d.dir) || d.ai.block > 0 || d.guard;
   if (guardable && holding && (d.guard || (m.low ? d.crouch : m.oh ? !d.crouch : true))) {
     d.set('block', { stun: m.bs, low: d.crouch }); d.vx = -a.face * (2.6 + (m.lv || 0) * 1.1); G.hitstop = 6; Snd.play('block'); parts.push({ k: 'guard', x: d.x + d.face * 26, y: py, f: d.face, l: 13, m: 13 }); spark(px, py, 2, 0); a.meter = Math.min(METER, a.meter + 2);
-    if (m.chip) { d.hp = Math.max(1, d.hp - Math.round(m.d * .12)); }
+    if (m.sp === 3) { if (tick - (a.rChip ?? -999) > 90) { a.rChip = tick; d.hp = Math.max(1, d.hp - 25); } } // a blocked rage chips the same for everyone
+    else if (m.chip) { d.hp = Math.max(1, d.hp - Math.round(m.d * .12)); }
     return true;
   }
   if (d.st === 'atk' && d.mv.armour && d.t < d.mv.s + 6 && m.sp !== 3) { d.hp = Math.max(1, d.hp - Math.round(m.d * .4)); d.flash = 6; G.hitstop = 7; Snd.play('hitM'); spark(px, py, 1); return true; }
@@ -311,7 +314,8 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (!stunned) { a.combo = 0; a.comboDmg = 0; d.juggle = 0; }
   const counter = d.st === 'atk' && d.t < d.mv.s + d.mv.a && !stunned;
   a.combo++; if (juggling) d.juggle++; if (a.combo === 1) a.stuns = 0; const hs = m.stun && a.stuns++ ? 16 : m.hs;
-  const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)], dm = Math.round(m.d * (lying ? .6 : 1) * Math.max(scale, m.sp > 1 ? .5 : 0) * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
+  const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)]; let dm = Math.round(m.d * (lying ? .6 : 1) * Math.max(scale, m.sp > 1 ? .5 : 0) * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
+  const rg = m.sp === 3 && !m.al; if (rg) { if (tick - (a.rgT ?? -999) > 90) { a.rgT = tick; a.rgAll = rageHurt(d.hp); } dm = m.cine ? Math.min(d.hp - 1, Math.round(a.rgAll * .13)) : Math.round(a.rgAll / 5); }
   d.hp = Math.max(0, d.hp - dm); a.comboDmg += dm; a.comboT = 70; a.meter = Math.min(METER, a.meter + (m.sp > 1 ? 0 : 3 + (m.lv || 0) * 2.5)); d.meter = Math.min(METER, d.meter + 3);
   if (counter) pop('COUNTER', '#ffd23f', a.side);
   const lv = m.lv || 0; Snd.play(['hitL', 'hitM', 'hitH'][lv]); if (lv || Math.random() < .4) Snd.play('o' + d.C.v);
@@ -337,7 +341,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (d.st === 'dizzy') d.stunM = -140; else if (m.sp < 2 || !m.sp) { d.stunM += dm; if (d.stunM > 330) { d.dz = 1; d.stunM = -140; } }
   if (d.hp > 0 && (lv === 2 || a.combo >= 3) && Math.random() < .5) Math.random() < .5 ? quip(a, 'hit', 80, false) : quip(d, 'hurt', 80, false);
   if (d.hp <= 0) { if (m.sp) G.fin = { by: a, l: 100 }; return ko(a, d, lv), true; }
-  if (m.cine) { cine(a, d, m.cine); return true; }
+  if (m.cine) { cine(a, d, m.cine); if (rg) { G.cine.left = a.rgAll - dm; G.cine.per = G.cine.left / RW[m.cine]; } return true; }
   if (lying) { d.otg = (d.otg || 0) + 1; d.set('kd'); d.y = 2; d.vy = 3.6; d.vx = a.face * 2; d.juggle = 9; dust(d.x, 8); pop('GROUND HIT', a.C.col, a.side); return true; }
   if (juggling || !d.ground || m.kd || (m.kdLast && last)) { d.set('kd'); d.y = Math.max(d.y, 2); d.vy = juggling && !m.kd ? 4.6 : m.vy || 6; d.vx = a.face * (m.vx || 3); }
   else if (m.up) { d.set('kd'); d.y = 2; d.vy = 9.2; d.vx = a.face * 1.5; }
@@ -364,8 +368,8 @@ function cine(a, d, kind) {
   a.set('cine', { lead: 1 }); d.set('cine', { lead: 0 }); d.hitAt = 0; G.cine = { a, d, k: kind, t: 0 }; a.vx = d.vx = 0; a.y = d.y = 0; shots = []; Snd.play('V' + a.C.v);
 }
 // shared pieces of the scripted supers
-function crack(c, dm, lv, x = 14, y = 105) { const { a, d, t } = c, dir = a.face; d.hp = Math.max(1, d.hp - dm); a.combo++; a.comboDmg += dm; a.comboT = 90; d.flash = 4; d.hitAt = t; d.hitN2 = (d.hitN2 || 0) + 1; G.shake = 4 + lv * 5; G.kick = .1 + lv * .1; G.hitstop = 3 + lv * 3; Snd.play(['hitL', 'hitM', 'hitH'][lv]); spark(d.x - dir * x, FLOOR - y, 1, lv, dir); shards(d.x, FLOOR - y, dir, a.C.col, 6 + lv * 6); }
-function launch(c, vy, vx) { const { a, d } = c; d.x = clamp(d.x, 40, STAGE_W - 40); if (d.hp <= 1) { d.hp = 0; G.cine = null; a.set('idle'); G.fin = { by: a, l: 120 }; ko(a, d, 2); return; } d.set('kd'); d.y = 4; d.vy = vy; d.vx = a.face * vx; d.juggle = 9; }
+function crack(c, dm, lv, x = 14, y = 105) { const { a, d, t } = c, dir = a.face; if (c.per) { dm = Math.min(c.left, Math.round(dm * c.per)); c.left -= dm; } d.hp = Math.max(1, d.hp - dm); a.combo++; a.comboDmg += dm; a.comboT = 90; d.flash = 4; d.hitAt = t; d.hitN2 = (d.hitN2 || 0) + 1; G.shake = 4 + lv * 5; G.kick = .1 + lv * .1; G.hitstop = 3 + lv * 3; Snd.play(['hitL', 'hitM', 'hitH'][lv]); spark(d.x - dir * x, FLOOR - y, 1, lv, dir); shards(d.x, FLOOR - y, dir, a.C.col, 6 + lv * 6); }
+function launch(c, vy, vx) { const { a, d } = c; d.x = clamp(d.x, 40, STAGE_W - 40); if (c.left > 0) { d.hp = Math.max(1, d.hp - c.left); a.comboDmg += c.left; c.left = 0; } if (d.hp <= 1) { d.hp = 0; G.cine = null; a.set('idle'); G.fin = { by: a, l: 120 }; ko(a, d, 2); return; } d.set('kd'); d.y = 4; d.vy = vy; d.vx = a.face * vx; d.juggle = 9; }
 function cafe() { // Terry: machine smashes, then a fresh coffee to the face
   const c = G.cine, { a, d } = c, t = ++c.t, dir = a.face; d.x += (clamp(d.x, 200, STAGE_W - 200) - d.x) * .2;
   if (t < 172) a.x += (d.x - dir * (t < 56 ? 70 : t < 124 ? 128 : 92) - a.x) * .22;
@@ -871,7 +875,7 @@ function follow(f, q) {
   const v = f.sv || (f.sv = {}), o = f.pose, m = f.mv, hard = G.freeze > 0 || G.demo || f.st === 'cine' || f.st === 'thrown' || (f.st === 'atk' && f.t >= m.s - 1 && f.t <= m.s + Math.min(m.a, 6)) || Math.abs(o.r - q.r) > 1.5;
   if (f.turn > 0 && !q.tw) { q = lerpPose(q, q, 0); q.tw = Math.PI * f.turn / 7; }
   if (hard) { for (const k in SPR) v[k] = 0; return q; }
-  const n = lerpPose(q, q, 0); for (const k in SPR) { v[k] = ((v[k] || 0) + (q[k] - o[k]) * .82) * SPR[k]; n[k] = o[k] + v[k]; } return n;
+  const n = lerpPose(q, q, 0); for (const k in SPR) { v[k] = ((v[k] || 0) + (q[k] - o[k]) * .82) * SPR[k]; n[k] = o[k] + v[k]; if (!Number.isFinite(n[k])) { v[k] = 0; n[k] = Number.isFinite(q[k]) ? q[k] : ST[k]; } } return n; // a bad number can never stick to a body
 }
 let paused = false;
 function render(f) {
