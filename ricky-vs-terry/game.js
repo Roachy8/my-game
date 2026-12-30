@@ -41,6 +41,7 @@ const PO = {
   call: c({ h: 78, l: .02, hn: [-15, -11], hf: [30, 40], ff: [20, 0], fn: [-20, 0], f: 0 }, ST), cmd: c({ x: 6, h: 72, l: .16, hf: [66, 2], hn: [-15, -11], ff: [32, 0], fn: [-30, 0], f: 1 }, ST),
   toss0: c({ x: -8, h: 70, l: -.24, hn: [-34, -16], hf: [38, 10], ff: [30, -8], fn: [-28, 0], op: 1 }, ST), toss: c({ x: 18, h: 68, l: .44, hn: [68, 12], hf: [-8, 34], ff: [46, 0], fn: [-34, -4], op: 1, f: 1 }, ST),
   mUp: c({ h: 78, l: -.1, hn: [-26, -44], hf: [36, -46], ff: [24, 0], fn: [-26, 0], pr: -.25, f: 1 }, ST), mDn: c({ x: 18, h: 64, l: .55, hn: [44, 24], hf: [54, 22], ff: [44, 0], fn: [-34, 0], pr: .75, f: 1 }, ST), mCarry: c({ x: 6, h: 68, l: .3, hn: [34, 12], hf: [46, 12], ff: [38, 0], fn: [-34, 0], pr: .1, f: 1 }, ST),
+  bun: c({ h: 66, l: .06, hn: [34, -6], hf: [46, 16], ff: [34, 0], fn: [-32, 0], f: 4 }, ST), bigDn: c({ x: 20, h: 64, l: .5, hn: [66, 8], hf: [74, 4], ff: [46, 0], fn: [-36, 0], op: 1, f: 1 }, ST),
   brew: c({ h: 74, l: .2, hn: [48, 22], hf: [40, 34], f: 4 }, ST), cupUp: c({ h: 80, l: -.05, hn: [50, 2], hf: [16, 38], ff: [16, 0], fn: [-16, 0], f: 4 }, ST), cupBk: c({ x: -8, h: 72, l: -.2, hn: [-30, 14], hf: [36, 10], ff: [30, 0], fn: [-28, 0] }, ST), spl: c({ x: 18, h: 68, l: .4, hn: [70, 4], hf: [-6, 34], ff: [46, 0], fn: [-34, 0], pr: 1.25, f: 1 }, ST),
   drop: c({ h: 84, l: .05, hn: [-34, -34], hf: [38, -34], ff: [12, 0], fn: [-10, -22], f: 1 }, ST), lap: c({ h: 78, l: .08, hn: [18, 34], hf: [44, 30], ff: [18, 0], fn: [-18, 0], f: 4 }, ST),
   lp0: c({ x: -8, h: 70, l: -.2, hn: [-32, 6], hf: [32, 12], pr: -1.5 }, ST), lp1: c({ x: 18, h: 68, l: .4, hn: [58, 16], hf: [-6, 34], ff: [44, 0], fn: [-34, 0], pr: .25, f: 1 }, ST), lp2: c({ x: 14, h: 80, l: -.08, hn: [40, -38], hf: [-8, 36], ff: [34, 0], fn: [-28, 0], pr: -.5, f: 1 }, ST), lp3: c({ h: 82, l: -.24, hn: [-10, -54], hf: [20, -30], pr: -1.1, f: 1 }, ST), lp4: c({ x: 22, h: 60, l: .66, hn: [50, 34], hf: [30, 40], ff: [48, 0], fn: [-36, 0], pr: .9, f: 1 }, ST),
@@ -63,7 +64,7 @@ const NORMAL = {
 };
 const CHARS = {
   ricky: { hp: 1060, walk: 2.75, back: 2.15, v: 'R', col: '#ff8a2b', names: { fire: 'Snag Blast', rise: 'Barbie Flare', spin: 'Sock Cyclone', vape: 'Vape', super: 'Tech Support', rage: 'Backyard Inferno' } },
-  terry: { hp: 1000, walk: 3.15, back: 2.5, v: 'T', col: '#58c8ff', names: { fire: 'Watch This', rise: 'Fast Promotion', spin: 'Boardroom Spin', super: 'Double Shot', rage: 'Final Snapshot' } }
+  terry: { hp: 1000, walk: 3.15, back: 2.5, v: 'T', col: '#58c8ff', names: { fire: 'Watch This', rise: 'Fast Promotion', spin: 'Boardroom Spin', super: 'Double Shot', rage: 'Banh Mi Barrage' } }
 };
 // lines from the boys' group chat
 const SAY = {
@@ -84,7 +85,7 @@ const SPECIAL = id => {
     spin: { sp: 1, s: 8, a: 34, r: 12, d: R ? 48 : 42, hs: 20, bs: 13, box: [-78, 84, 40, 124], k: ['hk0', 'sp'], hits: 3, gap: 10, lv: 1, spin: 1, chip: 1, kdLast: 1, vx: 3, vy: 6 },
     super: R ? { sp: 2, s: 3, a: 2, r: 38, k: ['cmd'], inv: 16, summon: 1 }
       : { sp: 2, s: 7, a: 20, r: 32, k: ['mUp', 'mCarry'], inv: 16, d: 60, hs: 40, bs: 24, box: [0, 84, 30, 150], lv: 2, dash: 9.5, chip: 1, cine: 'cafe' },
-    rage: { sp: 3, s: 14, a: 24, r: 34, d: 60, hs: 40, bs: 24, box: [0, 78, 30, 140], k: ['ch', 'das'], armour: 1, lv: 2, dash: 9, cine: 'rage' },
+    rage: { sp: 3, s: 14, a: 24, r: 34, d: 60, hs: 40, bs: 24, box: [0, 78, 30, 140], k: ['ch', 'das'], armour: 1, lv: 2, dash: 9, cine: R ? 'rage' : 'banh' },
     throw: { s: 4, a: 2, r: 26, k: ['th0'], grab: 1 }
   };
 };
@@ -246,6 +247,19 @@ function cafe() { // Terry: machine smashes, then a fresh coffee to the face
   if (t === 141) { G.mach && (G.mach.gone = 1); launch(c, 10, 4.4); } if (t === 156 && G.cine) quip(a, 'big', 80);
   if (t >= 172 && G.cine) { a.set('idle'); G.cine = null; }
 }
+function crumbs(x, y, dir, n) { for (let i = 0; i < n; i++) parts.push({ k: i % 3 ? 'dot' : 'cof', x, y, vx: dir * rnd(-2, 7), vy: rnd(-7, 1), g: .32, l: rnd(18, 36), m: 36, r: rnd(1.8, 3.6), c: ['#cf8a3c', '#4f9a45', '#f08a2c', '#fff1dc', '#e8b34a'][i % 5] }); }
+function banh() { // Terry: the rush that connects is hit 1, then jab, bun, jab, bun, jab, bun, and a giant one for hit 8
+  const c = G.cine, { a, d } = c, t = ++c.t, dir = a.face; c.buns = c.buns || []; d.x += (clamp(d.x, 210, STAGE_W - 210) - d.x) * .2;
+  const close = t < 13 || (t > 28 && t < 41) || (t > 54 && t < 67); if (t < 118) a.x += (d.x - dir * (close ? 68 : t > 82 ? 150 : 118) - a.x) * (close ? .34 : .24);
+  if ([9, 36, 62].includes(t)) crack(c, 24, 1, 12, [135, 105, 140][(t - 9) / 26 | 0]);
+  if ([20, 46, 72].includes(t)) { Snd.play('whiffH'); Snd.play('v' + a.C.v); c.buns.push({ x: a.x + dir * 62, y: 118, s: (d.x - dir * 10 - a.x - dir * 62) / 7, t: 0, n: 7, k: 1 }); }
+  if (t === 84) { Snd.play('charge'); } if (t > 84 && t < 106 && t % 2) parts.push({ k: 'in', x: a.x + rnd(-110, 110), y: FLOOR - rnd(60, 270), tx: a.x, ty: FLOOR - 205, l: 14, m: 14, c: '#ffd23f' });
+  if (t === 110) { Snd.play('VT'); Snd.play('fire'); c.buns.push({ x: a.x + dir * 74, y: 128, s: (d.x - a.x - dir * 74) / 8, t: 0, n: 8, k: 2.3 }); G.shake = 6; }
+  for (const b of c.buns) { b.t++; b.x += b.s; if (b.t === b.n) { const big = b.k > 2; crack(c, big ? 224 : 26, big ? 2 : 1, 4, b.y); crumbs(d.x - dir * 8, FLOOR - b.y, dir, big ? 46 : 14); if (big) { G.white = 9; G.shake = 16; Snd.play('ko'); boom(d.x, FLOOR - b.y, a, 1.6); parts.at(-2).gold = 1; ring(d.x, FLOOR - b.y, '#ffd23f'); } } }
+  c.buns = c.buns.filter(b => b.t < b.n);
+  if (t === 122) launch(c, 11.5, 5); if (t === 134 && G.cine) quip(a, 'big', 90);
+  if (t >= 160 && G.cine) { a.set('idle'); G.cine = null; }
+}
 function tech() { // Allan's laptop combo, while Ricky directs traffic
   const c = G.cine, { a, d } = c, t = ++c.t, dir = a.face, A = G.al; d.x += (clamp(d.x, 210, STAGE_W - 210) - d.x) * .2; if (t < 128) a.x += (clamp(d.x - dir * 185, 40, STAGE_W - 40) - a.x) * .14;
   if (A) { A.st = 'work'; A.t = t; A.face = dir; if (t < 150) { A.y = Math.max(0, t < 12 ? Math.sin(t / 12 * Math.PI) * 26 : 0); A.x += (d.x - dir * 74 - A.x) * .24; } }
@@ -265,6 +279,7 @@ function stepAl() { // Allan on his own: dropping in, or heading home
   } else { if (A.t === 38) { Snd.play('zoomup'); dust(A.x, 10); } if (A.t > 38) { A.y = (A.t - 38) ** 1.75; A.x -= A.face * 1.6; parts.push({ k: 'vp', x: A.x + rnd(-8, 8), y: FLOOR - A.y - 4, vx: 0, vy: 1.4, g: 0, l: 18, m: 18, r: rnd(5, 9), dr: 1 }); } if (A.y > 420) G.al = null; }
 }
 const CAFE = [[0, 'mCarry'], [7, 'mUp'], [14, 'mDn'], [25, 'mUp'], [32, 'mDn'], [43, 'mUp'], [50, 'mDn'], [62, 'brew'], [108, 'brew'], [118, 'cupUp'], [127, 'cupBk'], [134, 'spl'], [152, 'spl'], [168, 'st']];
+const BANH = [[0, 'mp0'], [9, 'mp'], [15, 'toss0'], [20, 'toss'], [30, 'hp0'], [36, 'hp'], [41, 'toss0'], [46, 'toss'], [56, 'hp0'], [62, 'hp'], [67, 'toss0'], [72, 'toss'], [88, 'mUp'], [103, 'mUp'], [110, 'bigDn'], [136, 'bigDn'], [152, 'st']];
 const TECH = [[0, 'drop'], [12, 'pre'], [20, 'lap'], [40, 'lap'], [46, 'lp0'], [50, 'lp1'], [58, 'lp0'], [62, 'lp1'], [70, 'lp0'], [74, 'lp1'], [82, 'lp0'], [86, 'lp1'], [96, 'pre'], [102, 'lp2'], [118, 'lp3'], [126, 'lp4'], [160, 'lp4']];
 function poseAl(A) {
   if (A.st === 'in') return PO.drop; if (A.st === 'work') return track2(A.t, TECH);
@@ -274,19 +289,20 @@ const propAl = A => A.st === 'work' && A.t > 16 ? (A.t >= 126 ? 'busted' : 'lapt
 function track2(t, K) { let i = 1; while (i < K.length - 1 && t > K[i][0]) i++; const [t0, a] = K[i - 1], [t1, b] = K[i], n = Math.min(9, t1 - t0); return lerpPose(PO[a], PO[b], ease(clamp((t - (t1 - n)) / n, 0, 1))); }
 function propOf(f) {
   const m = f.mv, T = f.id === 'terry'; if (G.freeze > 0 && G.freezeBy === f && m && m.sp === 2) return T ? (FZ - G.freeze > 28 ? 'machine' : null) : 'phone';
+  if (T && m && m.sp === 3 && (G.freeze > 0 ? G.freezeBy === f && FZ - G.freeze > 28 : f.st === 'atk' && f.t < m.s + m.a)) return 'banh';
   if (f.st === 'atk' && m) { if (m.sp === 2) return T ? (f.t < m.s + m.a + 14 ? 'machine' : null) : 'phone'; if (m.vape && f.t > 7) return f.t > 13 && f.t < m.s ? 'vapeOn' : 'vape'; }
-  if (f.st === 'cine' && f.lead && G.cine) { const { k, t } = G.cine; if (k === 'cafe') return t < 58 ? 'machine' : t > 108 ? (t < 132 ? 'cup' : 'empty') : null; if (k === 'tech') return t < 40 ? 'phone' : null; }
+  if (f.st === 'cine' && f.lead && G.cine) { const { k, t } = G.cine; if (k === 'cafe') return t < 58 ? 'machine' : t > 108 ? (t < 132 ? 'cup' : 'empty') : null; if (k === 'banh') return t > 82 ? (t < 109 ? 'banhBig' : null) : [20, 46, 72].some(q => t > q - 9 && t < q) ? 'banh' : null; if (k === 'tech') return t < 40 ? 'phone' : null; }
   return null;
 }
 function cineStep() {
-  if (G.cine.k === 'cafe') return cafe(); if (G.cine.k === 'tech') return tech();
+  if (G.cine.k === 'cafe') return cafe(); if (G.cine.k === 'tech') return tech(); if (G.cine.k === 'banh') return banh();
   const c = G.cine, { a, d } = c, R = a.id === 'ricky'; c.t++; const t = c.t, dir = a.face, hits = [8, 17, 26, 35, 44, 53], X = clamp(d.x, 190, STAGE_W - 190);
   d.x += (X - d.x) * .3; if (t < 104) a.x += (d.x - dir * 62 - a.x) * .35;
   const smack = (dm, lv) => { d.hp = Math.max(t < 100 ? 1 : 0, d.hp - dm); a.combo++; a.comboDmg += dm; a.comboT = 80; d.flash = 4; d.hitAt = t; G.kick = .12 + lv * .12; shards(d.x, FLOOR - 95, dir, a.C.col, 5 + lv * 8); G.shake = 3 + lv * 5; Snd.play(['hitL', 'hitM', 'hitH'][lv]); spark(d.x - dir * 14, FLOOR - rnd(70, 130), R ? 4 : 1, lv, dir); };
-  if (hits.includes(t)) { smack(22, 1); if (!R) { G.white = 5; Snd.play('shutter'); G.photo = 9; } else flames(d.x, FLOOR, 8); }
+  if (hits.includes(t)) { smack(22, 1); flames(d.x, FLOOR, 8); }
   if (t === 66) { Snd.play('charge'); Snd.play('v' + a.C.v); }
   if (t > 66 && t < 104 && t % 2) parts.push({ k: 'in', x: a.x + rnd(-90, 90), y: FLOOR - rnd(0, 190), tx: a.x, ty: FLOOR - 90, l: 14, m: 14, c: a.C.col });
-  if (t === 106) { smack(215, 2); G.white = 12; G.shake = 16; G.hitstop = 14; Snd.play(R ? 'fire' : 'shutter'); Snd.play('V' + a.C.v); if (!R) G.photo = 26; else for (let i = 0; i < 5; i++) flames(d.x + rnd(-40, 40), FLOOR, 14); ring(d.x, FLOOR - 90, a.C.col); }
+  if (t === 106) { smack(215, 2); G.white = 12; G.shake = 16; G.hitstop = 14; Snd.play('fire'); Snd.play('V' + a.C.v); for (let i = 0; i < 5; i++) flames(d.x + rnd(-40, 40), FLOOR, 14); ring(d.x, FLOOR - 90, a.C.col); }
   if (t === 110) { if (d.hp <= 0) { G.cine = null; a.set('idle'); G.fin = { by: a, l: 120 }; ko(a, d, 2); return; } d.set('kd'); d.y = 4; d.vy = 11; d.vx = dir * 4; d.juggle = 9; }
   if (t === 122) quip(a, 'big', 100);
   if (t >= 150) { a.set('idle'); G.cine = null; }
@@ -422,7 +438,7 @@ const ease = t => t * t * (3 - 2 * t), snap = t => 1 - (1 - t) ** 3;
 function posed(f) {
   const t = f.t, to = (p, n, e = snap) => lerpPose(f.from, p, e(clamp(t / n, 0, 1)));
   if (G.freeze > 0 && G.freezeBy === f) { // the wind-up while the world is stopped
-    const u = FZ - G.freeze, R = f.id === 'ricky', su = f.mv && f.mv.sp === 2, A = PO[R ? su ? 'call' : 'tug' : 'knot'], B = PO[R ? su ? 'cmd' : 'pow' : su ? 'mUp' : 'lens'], q = u < 30 ? lerpPose(f.from, A, snap(clamp(u / 12, 0, 1))) : lerpPose(A, B, snap(clamp((u - 30) / 7, 0, 1)));
+    const u = FZ - G.freeze, R = f.id === 'ricky', su = f.mv && f.mv.sp === 2, A = PO[R ? su ? 'call' : 'tug' : 'knot'], B = PO[R ? su ? 'cmd' : 'pow' : su ? 'mUp' : 'bun'], q = u < 30 ? lerpPose(f.from, A, snap(clamp(u / 12, 0, 1))) : lerpPose(A, B, snap(clamp((u - 30) / 7, 0, 1)));
     if (u > 36) { q.x += Math.sin(tick * 2.4) * .9; q.h += Math.cos(tick * 3.1) * .6; } return q;
   }
   switch (f.st) {
@@ -438,7 +454,7 @@ function posed(f) {
     } else {
       const C = G.cine; if (!C) return ST; const T = C.t;
       if (C.k !== 'rage') {
-        if (f === C.a) return C.k === 'cafe' ? track2(T, CAFE) : T < 44 ? lerpPose(f.from, PO.cmd, snap(clamp(T / 6, 0, 1))) : (() => { const q = lerpPose(PO.cmd, PO.win, snap(clamp((T - 44) / 10, 0, 1))); q.hfy += Math.sin(T * .3) * 6; return q; })();
+        if (f === C.a) return C.k === 'cafe' ? track2(T, CAFE) : C.k === 'banh' ? track2(T, BANH) : T < 44 ? lerpPose(f.from, PO.cmd, snap(clamp(T / 6, 0, 1))) : (() => { const q = lerpPose(PO.cmd, PO.win, snap(clamp((T - 44) / 10, 0, 1))); q.hfy += Math.sin(T * .3) * 6; return q; })();
         const n = T - (f.hitAt || 0), hp_ = (f.hitN2 || 0) % 2 ? PO.hh : PO.hl; if (n < 14) return lerpPose(ST, hp_, clamp(n / 2, 0, 1)); const q = lerpPose(hp_, PO.dz, ease(clamp((n - 14) / 10, 0, 1))); q.x += Math.sin(T * .12) * 5; return q;
       }
       if (f === C.d) return T < 104 ? lerpPose(ST, (C.t / 9 | 0) % 2 ? PO.hl : PO.hh, clamp(1 - (T - (f.hitAt || 0) - 6) / 60, .5, 1)) : PO.hh;
@@ -562,6 +578,7 @@ function drawScene() {
 }
 function drawFront(g) {
   if (G.mach) { const M = G.mach; g.save(); g.translate(M.x - G.cam, FLOOR); g.globalAlpha = M.gone ? Math.max(0, 1 - M.gone / 30) : 1; g.fillStyle = INK; g.fillRect(-31, -30, 62, 31); for (let i = 0; i < 3; i++) { g.fillStyle = '#2f78c2'; g.fillRect(-29, -28 + i * 9.6, 58, 7.4); g.fillStyle = '#5aa6ea'; g.fillRect(-29, -28 + i * 9.6, 58, 2); } g.translate(0, -30); machineArt(g); if (M.t > 14 && M.t < 50) { g.fillStyle = '#5f3a2a'; g.fillRect(-2.6, -22, 1.8, 9); g.fillRect(1.2, -22, 1.8, 9); } if (M.t < 52) { g.translate(0, -12); g.scale(.75, .75); cupArt(g, M.t > 34); } g.restore(); }
+  if (G.cine && G.cine.buns) for (const b of G.cine.buns) { const dir = Math.sign(b.s) || 1; for (let i = 3; i >= 0; i--) { g.save(); g.globalAlpha = i ? .22 : 1; g.translate(b.x - G.cam - b.s * i * .5, FLOOR - b.y); g.scale(dir * b.k * .85, b.k * .85); g.rotate(b.k > 2 ? -.1 : (b.t - i * .5) * .55); banhArt(g); g.restore(); } }
   if (G.al && G.al.st === 'in') { const x = G.al.tx - G.cam, k = G.al.t / 15; g.strokeStyle = tick % 4 < 2 ? '#ff5a3c' : '#ffffff'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, FLOOR, 58 - k * 22, 9 - k * 3, 0, 0, 7); g.stroke(); }
   drawArcs(g); for (const s of shots) drawShot(g, s); drawParts(g);
   for (const f of F) if (f.st === 'dizzy') for (let i = 0; i < 5; i++) { const a = tick * .11 + i * 1.257, x = f.x - G.cam + f.pose.x * f.face + f.face * 26 + Math.cos(a) * 26, y = FLOOR - 172 + Math.sin(a) * 7; g.beginPath(); for (let k = 0; k < 10; k++) { const q = k * Math.PI / 5 - 1.57, r = k % 2 ? 2.6 : 6; g.lineTo(x + Math.cos(q) * r, y + Math.sin(q) * r); } g.closePath(); g.fillStyle = '#150b1c'; g.lineWidth = 2.5; g.strokeStyle = '#150b1c'; g.stroke(); g.fillStyle = i % 2 ? '#ffd23f' : '#fff1a8'; g.fill(); }
@@ -618,6 +635,7 @@ function lens() { // where the camera wants to be, eased every frame
   if (G.freeze > 0) { const f = G.freezeBy, u = FZ - G.freeze; if (u < 50) { z = u < 30 ? 2.6 : 2.15; x = sx(f) + f.face * 8; y = FLOOR - f.y - (u < 30 ? 142 : 112); e = u < 30 ? .24 : .3; if (u >= 30 && f.id === 'terry' && f.mv.sp === 2) { z = 1.75; y = FLOOR - 165; } } else e = .26; }
   else if (G.cine) { const { a, d, t } = G.cine, mid = (sx(a) + sx(d)) / 2;
     if (G.cine.k === 'cafe') { const m = sx(d) - a.face * 66; if (t < 56) { z = 1.55; x = mid; y = 205; } else if (t < 108) { z = 1.85; x = m - a.face * 18; y = 222; e = .12; } else if (t < 128) { z = 2; x = sx(a) + a.face * 24; y = FLOOR - 142; e = .22; } else if (t < 150) { z = 1.45; x = mid; y = 205; e = .35; } }
+    else if (G.cine.k === 'banh') { if (t < 82) { z = 1.55; x = mid; y = 208; } else if (t < 107) { z = 1.75; x = sx(a) + a.face * 14; y = 168; e = .2; } else if (t < 140) { z = 1.28; x = mid; y = 190; e = .4; } }
     else if (G.cine.k === 'tech') { const m = G.al ? (G.al.x - G.cam + sx(d)) / 2 : sx(d); if (t < 18) { z = 1.3; x = m; y = 190; } else if (t < 42) { z = 2.2; x = m - a.face * 24; y = 205; e = .2; } else if (t < 116) { z = 1.6; x = m; y = 210; } else if (t < 126) { z = 1.9; x = m; y = 200; } else if (t < 146) { z = 1.3; x = m; y = 190; e = .4; } }
     else if (t < 62) { z = 1.6; x = mid; y = 215; } else if (t < 98) { z = 2.3; x = sx(a) + a.face * 10; y = FLOOR - 125; e = .2; } else if (t < 128) { z = 1.3; x = mid; y = 195; e = .4; } }
   else if (G.phase === 'ko' && G.pt < 40 && !G.timeWin) { const d = F.find(f => f.dead); if (d) { z = 1.55; x = sx(d); y = FLOOR - Math.min(190, d.y + 80); e = .2; } }
@@ -636,7 +654,6 @@ function present() {
     g.restore();
   }
   const bar = clamp((z - 1.5) / .7, 0, 1) * 74; if (bar > 0) { g.fillStyle = '#08040c'; g.fillRect(0, 0, 1280, bar); g.fillRect(0, 720 - bar, 1280, bar); }
-  if (G.photo > 0) { G.photo--; g.strokeStyle = '#ffffff'; g.lineWidth = 34; g.strokeRect(150, 90, 980, 540); g.lineWidth = 5; for (const [x, y, a, b] of [[210, 150, 1, 1], [1070, 150, -1, 1], [210, 570, 1, -1], [1070, 570, -1, -1]]) { g.beginPath(); g.moveTo(x + a * 60, y); g.lineTo(x, y); g.lineTo(x, y + b * 60); g.stroke(); } }
   if (G.white > 0) { g.globalAlpha = calm ? G.white / 40 : Math.min(.85, G.white / 9); g.fillStyle = '#fff'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; }
   if (!G.demo && !(G.cine && G.cine.k === 'rage' && G.cine.t < 120) && !(G.freeze > 0)) for (const f of F) if (f.bub) bubble(g, f, sx, sy, z);
   if (G.freeze > 0 && G.freezeBy.bub && FZ - G.freeze > 20) bubble(g, G.freezeBy, sx, sy, z, 1);
@@ -646,7 +663,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- match flow ----------
 function newMatch(me, level, demo) {
-  const ids = [me, me === 'ricky' ? 'terry' : 'ricky']; G = { me: 0, level, demo, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, photo: 0, time: 5940, phase: 'intro', pt: 0 };
+  const ids = [me, me === 'ricky' ? 'terry' : 'ricky']; G = { me: 0, level, demo, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, time: 5940, phase: 'intro', pt: 0 };
   F = ids.map((id, i) => new Fighter(id, i)); nextRound();
 }
 function nextRound() {

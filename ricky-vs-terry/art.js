@@ -10,7 +10,7 @@ const LOOK = {
   terry: {
     name: 'TERRY', skin: SKIN_T, top: ['#46609c', '#293c6e', '#172345'], leg: ['#3d568e', '#243560', '#141e3c'],
     T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [10, 9.5, 8], fore: [8, 8, 7], thigh: [13.5, 12.5, 10], shin: [10, 10, 9], fist: 7.5, head: .98,
-    pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#c96f5c', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#5f3a2a', '#8a5a34', '#e8b34a', '#c4524c']
+    pal: ['#ffffff', '#d5dbe8', '#a4aec6', '#7a2340', '#4d1428', '#a84560', '#1a1518', '#352b2d', '#54484a', '#2a2126', '#6b6470', '#c96f5c', '#7c2a2a', '#c9c2b0', '#8f8a7c', '#5f3a2a', '#8a5a34', '#e8b34a', '#c4524c', '#4f9a45', '#f08a2c', '#cf8a3c']
   },
   allan: {
     name: 'ALLAN', skin: ['#f6c8a2', '#e2a47c', '#ad6c4a'], top: ['#45435a', '#252433', '#13121c'], leg: ['#767a88', '#555865', '#383a46'],
@@ -196,6 +196,14 @@ function machineArt(g) { // a chrome box of an espresso machine: 58 wide, standi
   box(INK, -30, -44, 60, 44); box('#a4aec6', -28, -42, 56, 38); box('#d5dbe8', -28, -42, 56, 12); box('#ffffff', -28, -42, 56, 3); box('#6b6470', -28, -8, 56, 6); box(INK, -23, -26, 46, 18); box('#352b2d', -21, -24, 42, 16);
   box(INK, -9, -30, 18, 9); box('#d5dbe8', -8, -30, 16, 7); box('#5f3a2a', 8, -26, 15, 4); el(g, INK, -19, -35, 5, 5); el(g, '#ffffff', -19, -35, 3.8, 3.8); ln(g, '#c4524c', 1.2, -19, -35, -17, -37); box('#e8b34a', 14, -37, 9, 4); ln(g, '#ffffff', 1.8, 25, -28, 28, -12); box('#ffffff', -24, -49, 8, 6); box('#ffffff', -13, -49, 8, 6); box('#a4aec6', -24, -45, 19, 2);
 }
+function banhArt(g) { // crusty roll split along its length, stuffed with pate, pork, pickles and herbs; 60 long
+  const roll = [[-31, -2], [-25, -10], [0, -13], [25, -10], [31, -2], [27, 7], [0, 11], [-27, 7]]; ob(g, roll, 3); fb(g, '#8a5a34', roll);
+  fb(g, '#cf8a3c', [[-29, 0], [-24, -9], [0, -12], [24, -9], [29, 0], [0, 1]]); fb(g, '#e8b34a', [[-23, -5], [-16, -9.5], [2, -11], [17, -9], [21, -6], [0, -6.5]]);
+  for (const x of [-15, -4, 7, 18]) ln(g, '#8a5a34', 1.5, x - 3, -10, x + 2, -4.5);
+  fb(g, '#fff1dc', [[-28, 0], [0, -2.5], [28, 0], [0, 5]]); ln(g, '#c4524c', 3, -23, 1.6, 0, 3, 23, 1.6);
+  for (let i = 0; i < 9; i++) { const x = -23 + i * 5.7; ln(g, i % 3 === 0 ? '#ffffff' : '#f08a2c', 1.9, x, 1.6, x + 4, -2.6 - (i % 2) * 1.6); }
+  for (let i = 0; i < 7; i++) el(g, '#4f9a45', -21 + i * 7, 2.2 + (i % 2) * 1.6, 3.4, 1.8, i);
+}
 function cupArt(g, full) { fb(g, INK, [[-9, -8], [9, -8], [8, 5], [0, 9], [-8, 5]]); fb(g, '#ffffff', [[-7.5, -7], [7.5, -7], [6.5, 4], [0, 7], [-6.5, 4]]); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(8, -1, 4, -1.4, 1.6); g.stroke(); el(g, INK, 0, -7, 8, 2.8); el(g, full ? '#8a5a34' : '#d5dbe8', 0, -7, 6.8, 2); if (full) el(g, '#ffffff', 0, -7, 2.6, .9); }
 function laptopArt(g, busted) {
   const q = (c, p) => { g.beginPath(); p.forEach(a => g.lineTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -208,6 +216,8 @@ function drawProp(g, k, wN, wF, pr) {
   if (k === 'machine') { g.translate((wN[0] + wF[0]) / 2 + 2, (wN[1] + wF[1]) / 2 + 6); g.rotate(pr); machineArt(g); }
   else if (k === 'laptop' || k === 'busted') { g.translate(wN[0] + 4, wN[1]); g.rotate(pr); laptopArt(g, k === 'busted'); }
   else if (k === 'cup' || k === 'empty') { g.translate(wN[0] + 5, wN[1] - 7); g.rotate(pr); cupArt(g, k === 'cup'); }
+  else if (k === 'banh') { g.translate(wN[0] + 8, wN[1] - 2); g.rotate(pr - .5); g.scale(.8, .8); banhArt(g); }
+  else if (k === 'banhBig') { g.translate((wN[0] + wF[0]) / 2 + 2, (wN[1] + wF[1]) / 2 - 14); g.rotate(pr); g.scale(2.3, 2.3); banhArt(g); }
   else if (k === 'phone') { g.translate(wN[0] + 1, wN[1] - 6); g.rotate(.25); g.fillStyle = INK; g.fillRect(-5, -14, 10, 22); g.fillStyle = '#5f626b'; g.fillRect(-3.6, -12, 7, 18); }
   else if (k === 'vape' || k === 'vapeOn') { g.translate(wN[0] + 6, wN[1] - 6); g.rotate(pr); g.fillStyle = INK; g.fillRect(-4.5, -9, 9, 19); g.fillRect(-2.5, -15, 5, 7); g.fillStyle = '#35c8e8'; g.fillRect(-3, -7.5, 6, 16); g.fillStyle = '#8d9099'; g.fillRect(-1.3, -14, 2.6, 6); if (k === 'vapeOn') { g.fillStyle = '#fff6ea'; g.fillRect(-2, 3, 4, 3); } }
   g.restore();
