@@ -65,14 +65,12 @@ const Snd = (() => {
     o.start(t); o.stop(t + len + .02);
     hiss(t, len * .3, vol * .25, 'bandpass', 1800, 900, 1, sfx);
   }
-  // the knockout cry: a yell that tumbles down in pitch, thrown into a long echo
-  let echo;
+  // the knockout cry: a yell that tumbles down in pitch
   function cry(t, base) {
-    if (!echo) { echo = ac.createGain(); const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), wet = ac.createGain(); dl.delayTime.value = .29; fb.gain.value = .62; lp.type = 'lowpass'; lp.frequency.value = 2300; hp.type = 'highpass'; hp.frequency.value = 260; wet.gain.value = .85; echo.connect(sfx); echo.connect(dl); dl.connect(lp); lp.connect(hp); hp.connect(fb); fb.connect(dl); hp.connect(wet); wet.connect(sfx); }
-    const len = 1.25, s = t + .1, g = ac.createGain(), V = [[AH, 0], [AH, .3], [OH, .75], [UH, 1]]; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(1.15, s + .035); g.gain.setValueAtTime(1.15, s + len * .45); g.gain.exponentialRampToValueAtTime(.01, s + len); g.connect(echo);
+    const len = 1.25, s = t + .1, g = ac.createGain(), V = [[AH, 0], [AH, .3], [OH, .75], [UH, 1]]; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(1.15, s + .035); g.gain.setValueAtTime(1.15, s + len * .45); g.gain.exponentialRampToValueAtTime(.01, s + len); g.connect(sfx);
     const F = V[0][0].map((_, i) => { const b = ac.createBiquadFilter(), q = ac.createGain(); b.type = 'bandpass'; b.Q.value = 6; for (const [v, u] of V) b.frequency[u ? 'linearRampToValueAtTime' : 'setValueAtTime'](v[i], s + u * len); q.gain.value = [1.6, 1.1, .6][i]; b.connect(q); q.connect(g); return b; });
     for (const d of [-11, 9]) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.detune.value = d; o.frequency.setValueAtTime(base * 1.15, s); o.frequency.linearRampToValueAtTime(base * 1.95, s + .13); o.frequency.setValueAtTime(base * 1.95, s + .3); o.frequency.exponentialRampToValueAtTime(base * .62, s + len); l.frequency.value = 8.5; lg.gain.setValueAtTime(0, s); lg.gain.linearRampToValueAtTime(base * .07, s + len * .7); l.connect(lg); lg.connect(o.frequency); for (const b of F) o.connect(b); o.start(s); l.start(s); o.stop(s + len + .02); l.stop(s + len + .02); }
-    hiss(s, .35, .4, 'bandpass', 1900, 1000, 1, echo);
+    hiss(s, .35, .4, 'bandpass', 1900, 1000, 1, sfx);
   }
   const AH = [800, 1250, 2600], OH = [480, 850, 2500], EE = [320, 2200, 2900], UH = [600, 1100, 2400];
 
@@ -248,18 +246,21 @@ const Snd = (() => {
       step++;
     }
   }
-  // ---- the announcer: the best Australian voice this device has, deep and unhurried. Fighters' own lines are quicker
+  // ---- the announcer: always a man, Australian if this device has one, deep and unhurried. Fighters' own lines are quicker
+  const MAN = /\b(lee|james|william|russell|gordon|liam|ken|neil|tim|darren|duncan|daniel|arthur|ryan|thomas|oliver|george|david|mark|guy|alex|fred|aaron|nathan|tom|evan|reed|rocko|eddy|grandpa|ralph|albert|rishi|christopher|eric|roger|steffan|brian|andrew|connor|mitchell|male)\b|x-(aub|aud|gbb|gbd|rjs|iol|iom|tpd)\b/i;
+  const WOMAN = /\b(karen|catherine|natasha|matilda|olivia|hayley|annette|carly|elsie|freya|joanne|kim|tina|samantha|victoria|susan|hazel|zira|kate|serena|martha|moira|tessa|fiona|allison|ava|zoe|nicky|libby|sonia|maisie|aria|jenny|michelle|ana|emma|clara|molly|flo|sandy|shelley|grandma|kathy|veena|female)\b|x-(aua|auc|gba|gbc|gbg|fis|sfg|tpc|tpf)\b/i;
+  const NOVELTY = /\b(bad news|good news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bahh|junior)\b/i;
   let voices = null;
   function voice() {
     const L = speechSynthesis.getVoices(); if (!L.length) return null; if (voices && voices.n === L.length) return voices.v;
-    const score = v => { const n = v.name.toLowerCase(), g = (v.lang || '').toLowerCase().replace('_', '-'); let k = g === 'en-au' ? 100 : g === 'en-nz' ? 45 : g === 'en-gb' ? 40 : g.startsWith('en') ? 10 : -999;
-      if (/natural|premium|enhanced|neural|siri/.test(n)) k += 25; if (/\b(lee|james|william|russell|gordon|liam|ken|neil|tim|darren|duncan|daniel|arthur|ryan|thomas|male)\b/.test(n)) k += 20; if (/compact|espeak/.test(n)) k -= 15; return k; };
-    voices = { n: L.length, v: [...L].sort((p, q) => score(q) - score(p))[0] }; return voices.v;
+    const score = v => { const n = v.name + ' ' + (v.voiceURI || ''), g = (v.lang || '').toLowerCase().replace('_', '-'); let k = g === 'en-au' ? 100 : g === 'en-nz' ? 60 : g === 'en-gb' ? 50 : g.startsWith('en') ? 10 : -9999;
+      if (NOVELTY.test(n)) k -= 2000; if (WOMAN.test(n)) k -= 1000; else if (MAN.test(n)) k += 500; if (/natural|premium|enhanced|neural|siri/i.test(n)) k += 25; if (/compact|espeak/i.test(n)) k -= 15; return k; };
+    const v = [...L].sort((p, q) => score(q) - score(p))[0], n = v.name + ' ' + (v.voiceURI || ''); voices = { n: L.length, v, man: MAN.test(n) && !WOMAN.test(n) }; return v;
   }
   try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { voices = null; }); } catch (e) {}
   function say(txt, big) {
-    if (!opt.sfx) return;
-    try { const u = new SpeechSynthesisUtterance(txt), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.volume = 1; u.pitch = big ? .72 : .95; u.rate = big ? .8 : 1.05; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); if (big) play('ann'); } catch (e) {}
+    if (!opt.sfx) return; // where a device won't say who's a man, the pitch drops further to make sure he sounds like one
+    try { const u = new SpeechSynthesisUtterance(txt), v = voice(), man = v && voices.man; if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.volume = 1; u.pitch = big ? (man ? .62 : .35) : man ? .9 : .5; u.rate = big ? .75 : 1.05; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); if (big) play('ann'); } catch (e) {}
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
