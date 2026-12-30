@@ -48,6 +48,12 @@ const PO = {
   bt0: c({ x: -6, h: 78, l: -.12, fn: [22, -74], ff: [2, 0], hf: [24, 22], hn: [-8, 26] }, ST), bt: c({ x: 16, h: 78, l: -.34, fn: [96, -88], ff: [6, 0], hf: [14, 32], hn: [-26, 26], f: 1 }, ST),
   smk: c({ h: 78, l: 0, hf: [42, -12], hn: [14, 34], ff: [18, 0], fn: [-18, 0], f: 5 }, ST), snp: c({ h: 78, l: .03, hf: [47, -4], hn: [14, 34], ff: [18, 0], fn: [-18, 0], f: 5 }, ST), fold: c({ h: 79, l: -.04, hf: [10, 37], hn: [22, 31], ff: [17, 0], fn: [-17, 0], f: 5 }, ST), sal: c({ h: 81, l: -.03, hf: [35, -27], hn: [-14, 44], ff: [9, 0], fn: [-9, 0], f: 4 }, ST),
   bn0: c({ x: -6, h: 72, l: -.2, hn: [-30, -6], hf: [30, 14], pr: -2.1 }, ST), bn1: c({ x: 18, h: 69, l: .4, hn: [50, 12], hf: [-6, 34], ff: [44, 0], fn: [-34, 0], pr: .05, f: 1 }, ST), bn2: c({ x: 16, h: 60, l: .46, hn: [46, 30], hf: [-4, 34], ff: [44, 0], fn: [-34, 0], pr: .3, f: 1 }, ST), bn3: c({ x: 14, h: 79, l: -.04, hn: [38, -26], hf: [-10, 34], ff: [32, 0], fn: [-28, 0], pr: -.75, f: 1 }, ST),
+  stJ: c({ x: -3, h: 79, l: .02, hd: .05, hf: [40, 33], hn: [15, 38], ff: [21, 0], fn: [-29, 0], op: 1, f: 0 }, ST),
+  jlp: c({ x: 8, h: 76, l: .16, hf: [72, 14], hn: [12, 34], ff: [32, 0], fn: [-30, 0], op: 1, f: 0 }, ST), jmp0: c({ x: -4, h: 68, l: .1, hn: [-24, 40], hf: [36, 26] }, ST), jmp: c({ x: 18, h: 66, l: .42, hn: [62, 26], hf: [8, 30], ff: [40, 0], fn: [-34, 0], f: 1 }, ST),
+  jhp0: c({ x: -6, h: 79, l: -.2, hn: [-22, -36], hf: [38, 16] }, ST), jhp: c({ x: 26, h: 66, l: .62, hd: -.2, hn: [70, 22], hf: [-10, 30], ff: [50, 0], fn: [-38, 0], f: 1 }, ST),
+  jlk: c({ x: 4, h: 74, l: -.16, fn: [64, -24], ff: [4, 0], hf: [30, 26], hn: [-6, 34], op: 1 }, ST), jmk0: c({ h: 78, l: -.1, fn: [26, -64], ff: [2, 0], hf: [30, 26], hn: [4, 32], op: 1 }, ST), jmk: c({ x: 12, h: 78, l: -.44, fn: [92, -78], ff: [2, 0], hf: [16, 34], hn: [-14, 32], op: 1 }, ST),
+  jhk0: c({ x: -4, h: 72, l: .34, fn: [-34, -46], ff: [10, 0], hf: [34, 28], hn: [2, 36] }, ST), jhk: c({ x: 20, h: 76, l: -.72, fn: [90, -108], ff: [4, 0], hf: [22, 40], hn: [-28, 34], f: 1 }, ST),
+  td0: c({ x: 18, h: 46, l: 1.02, hd: -.5, hf: [44, 44], hn: [36, 50], ff: [46, 0], fn: [-44, 0], op: 1, f: 1 }, ST), td1: c({ x: 4, h: 76, l: -.16, hf: [16, -34], hn: [-16, -36], ff: [26, 0], fn: [-26, 0], f: 1 }, ST), td2: c({ x: 26, h: 44, l: 1.0, hd: -.3, hf: [50, 40], hn: [40, 46], ff: [54, 0], fn: [-34, 0], f: 1 }, ST),
   gunUp: c({ h: 70, l: .02, hn: [34, -8], hf: [26, 38], ff: [32, 0], fn: [-30, 0], pr: -.5, f: 4 }, ST),
   sl0: c({ x: -6, h: 72, l: -.2, hn: [-30, -4], hf: [32, 12], pr: -1 }, ST), sl1: c({ x: 18, h: 70, l: .4, hn: [64, 4], hf: [-6, 34], ff: [44, 0], fn: [-34, 0], pr: .1, f: 1 }, ST), sl2: c({ x: 16, h: 62, l: .5, hn: [60, 26], hf: [-2, 34], ff: [44, 0], fn: [-34, 0], pr: .3, f: 1 }, ST),
   wave0: c({ h: 78, l: -.06, hf: [30, -54], hn: [-16, 38], ff: [20, 0], fn: [-22, 0], op: 1, f: 1 }, ST), wave1: c({ h: 72, l: .1, hf: [58, -22], hn: [-16, 38], ff: [28, 0], fn: [-26, 0], op: 1, f: 1 }, ST), wave2: c({ x: 6, h: 64, l: .3, hf: [56, 34], hn: [-18, 36], ff: [36, 0], fn: [-30, 0], op: 1, f: 1 }, ST),
@@ -88,6 +94,9 @@ function quip(f, kind, l = 105, force = true) { // never repeats the last line, 
   if (!force && (tick - (f.quipAt || -999) < 260 || (f.foe.bub && f.foe.bub.l > 0))) return; f.quipAt = tick;
   const key = f.id + kind, A = SAY[f.id][kind].filter(q => q !== said[key] && (f.foe.id === 'ricky' || !/ricky/i.test(q))), t = A[Math.random() * A.length | 0]; said[key] = t; f.bub = { t, l, m: l }; return t;
 }
+// James strikes his own way: palm, body shot, hammer blow, shin kick, thrust kick, back-leg stomp
+const JAMES_K = { LP: ['jlp'], MP: ['jmp0', 'jmp'], HP: ['jhp0', 'jhp'], LK: ['jlk'], MK: ['jmk0', 'jmk'], HK: ['jhk0', 'jhk'] };
+const NORMAL_J = Object.fromEntries(Object.entries(NORMAL).map(([k, m]) => [k, JAMES_K[k] ? { ...m, k: JAMES_K[k] } : m]));
 const SPECIAL = id => {
   const R = id === 'ricky', J = id === 'james';
   return {
@@ -100,7 +109,7 @@ const SPECIAL = id => {
     super: R || J ? { sp: 2, s: 3, a: 2, r: 13, k: ['cmd'], inv: 16, summon: 1 }
       : { sp: 2, s: 7, a: 20, r: 32, k: ['mUp', 'mCarry'], inv: 16, d: 60, hs: 40, bs: 24, box: [0, 84, 30, 150], lv: 2, dash: 9.5, chip: 1, cine: 'cafe' },
     rage: J ? { sp: 3, s: 11, a: 28, r: 20, k: ['toss0', 'toss'], armour: 1, lv: 2, inv: 6, volley: 'card', vs: 11 } : { sp: 3, ...(R ? {} : { volley: 'banh', vs: 40 }), s: 14, a: 24, r: R ? 34 : 50, d: 60, hs: 40, bs: 24, box: [0, 78, 30, 140], k: ['ch', 'das'], armour: 1, lv: 2, dash: 9, cine: R ? 'cheap' : 'banh' },
-    throw: { s: 4, a: 2, r: 26, k: ['th0'], grab: 1 }
+    throw: J ? { s: 9, a: 2, r: 26, k: ['td0'], grab: 1, range: 92, shoot: 6 } : { s: 4, a: 2, r: 26, k: ['th0'], grab: 1 }
   };
 };
 
@@ -169,10 +178,10 @@ function tryAct(f) {
   if (sp) {
     if (air) return;
     const m = f.mv, cancel = f.st === 'atk' && m && f.touched && f.t <= m.s + m.a + 8 && (!m.sp || (sp.sp > m.sp && !m.rise));
-    if ((f.free && (!(sp.proj || sp.lob) || !shots.some(s => s.own === f))) || (cancel && !sp.grab && (!(sp.proj || sp.lob) || !shots.some(s => s.own === f)))) go(sp, c);
+    if ((f.free && (!(sp.proj || sp.lob) || !shots.some(s => s.own === f))) || (cancel && !sp.grab && (!(sp.proj || sp.lob) || !shots.some(s => s.own === f)))) go(cancel && c === 'vape' ? { ...sp, s: 15 } : sp, c); // a quicker puff mid-combo
     return;
   }
-  const nm = (air ? 'j' : f.crouch ? 'c' : '') + c, mv = NORMAL[nm];
+  const nm = (air ? 'j' : f.crouch ? 'c' : '') + c, mv = (f.id === 'james' ? NORMAL_J : NORMAL)[nm];
   if (air) { if (f.st === 'jump' && !f.jatk) { const vx = f.vx, vy = f.vy; go(mv, nm); f.vx = vx; f.vy = vy; f.jatk = 1; } return; }
   if (f.free) return go(mv, nm);
   // chains: light > light/medium > heavy, on contact
@@ -422,6 +431,7 @@ function step(f) {
         const o_ = [[0, 25, 3.1], [5, 21, 3.7], [10, 17, 4.6], [15, 10, 7.4], [19, 8, 8.2]].find(q => f.t === m.s + q[0]); if (o_) { parts.push({ k: 'oring', x: f.x + f.face * 50, y: FLOOR - 136, vx: f.face * o_[2], vy: -.12, g: 0, l: 46, m: 46, r: o_[1], dr: .972, s: rnd(0, 6) }); if (o_[0]) Snd.play('whiffL'); }
         if (f.t >= m.s && f.t < m.s + m.a && f.t % 3 === 0) parts.push({ k: 'vp', x: f.x + f.face * 48, y: FLOOR - 136 + rnd(-3, 3), vx: f.face * rnd(1, 2.6), vy: -rnd(.1, .7), g: -.012, l: rnd(12, 20), m: 26, r: rnd(3, 6), dr: .93 });
       }
+      if (m.shoot && f.t < m.s) f.vx = f.face * m.shoot;
       if (m.bfly) { const u = clamp((f.t - m.s) / m.a, 0, 1), on = f.t >= m.s && f.t < m.s + m.a; f.y = on ? Math.sin(u * Math.PI) * 44 + .5 : 0; f.vy = 0; f.vx = on ? f.face * 5 : f.vx * .5; if (on && f.t % 3 === 0) parts.push({ k: 'swirl', x: f.x, y: FLOOR - f.y - 86, a: f.t * .5, r: 74, l: 13, m: 13, c: f.C.col }); if (f.t === m.s || f.t === m.s + 13) Snd.play('whiffH'); if (f.t === m.s + m.a) { Snd.play('land'); dust(f.x, 6); } }
       if (m.lob && f.t === m.s) { const B = m.lob === 'bottle'; f.itemGone = 1; shots.push({ own: f, lob: m.lob, x: f.x + f.face * 52, y: 140, vx: f.face * (B ? 7.2 : 4.6), vy: B ? 4 : 5.4, t: 0, hits: 1, cd: 0, m: { shot: 1, lob: 1, d: B ? 94 : 96, hs: 26, bs: 18, lv: 2, chip: 1, sp: 1, ...(B ? { push: 6 } : { kd: 1, vx: 3.4, vy: 8.6 }) } }); Snd.play('whiffH'); }
       if (m.volley && f.t >= m.vs && f.t < m.vs + 25 && (f.t - m.vs) % 6 === 0) {
@@ -432,11 +442,11 @@ function step(f) {
         if (overlap(f.x, f.face, bx, o)) { const hx = clamp(o.x - f.face * 12, Math.min(f.x, f.x + f.face * m.box[1]), Math.max(f.x, f.x + f.face * m.box[1])), hy = FLOOR - clamp((bx[2] + bx[3]) / 2, o.y + 20, o.y + 145); if (strike(f, o, m, hx, hy, f.hitN + 1 >= (m.hits || 1))) { f.touched = 1; f.hitN++; f.nextHit = f.t + (m.gap || 99); } }
       }
       if (f.st !== 'atk') break;
-      if (m.grab && f.t === m.s && o.ground && Math.abs(o.x - f.x) < 72 && ['idle', 'block', 'dash', 'atk'].includes(o.st) && !(o.mv && o.mv.sp) && !o.inv) { f.set('throwing'); o.set('thrown'); f.combo = 0; o.face = -f.face; Snd.play('v' + f.C.v); break; }
+      if (m.grab && f.t === m.s && o.ground && Math.abs(o.x - f.x) < (m.range || 72) && ['idle', 'block', 'dash', 'atk'].includes(o.st) && !(o.mv && o.mv.sp) && !o.inv) { f.set('throwing'); o.set('thrown'); f.combo = 0; o.face = -f.face; Snd.play('v' + f.C.v); break; }
       if (!m.air && !m.rise && f.t >= end) f.set('idle');
       break;
     }
-    case 'throwing': f.vx = 0; if (f.t === 20) { const d = Math.min(o.hp - 0, 130); o.set('kd'); o.y = 60; o.vy = 5; o.vx = f.face * 5.4; o.juggle = 9; o.hp = Math.max(0, o.hp - d); f.combo = 1; f.comboDmg = d; f.meter = Math.min(METER, f.meter + 8); Snd.play('hitH'); G.shake = 6; G.hitstop = 6; if (o.hp <= 0) ko(f, o, 2); } if (f.st === 'throwing' && f.t > 40) f.set('idle'); break;
+    case 'throwing': f.vx = 0; if (f.t === 20) { const d = Math.min(o.hp - 0, f.id === 'james' ? 150 : 130); o.set('kd'); o.y = 60; o.vy = 5; o.vx = f.face * 5.4; o.juggle = 9; o.hp = Math.max(0, o.hp - d); f.combo = 1; f.comboDmg = d; f.meter = Math.min(METER, f.meter + 8); Snd.play('hitH'); G.shake = 6; G.hitstop = 6; if (o.hp <= 0) ko(f, o, 2); } if (f.st === 'throwing' && f.t > 40) f.set('idle'); break;
     case 'thrown': f.x += (o.x + o.face * (f.t < 8 ? 40 : 8) - f.x) * .4; f.y = f.t < 6 ? 0 : Math.min(96, (f.t - 6) * 12); f.vy = 0; f.vx = 0; break;
     case 'parry': f.vx = 0; if (f.t > 9) f.set('idle'); break;
     case 'block': f.vx *= .84; if (f.t >= f.stun) f.set('idle'); break;
@@ -514,6 +524,7 @@ function think(f) {
 // ---------- pose for the current moment ----------
 const ease = t => t * t * (3 - 2 * t), snap = t => 1 - (1 - t) ** 3;
 function posed(f) {
+  const S0 = f.id === 'james' ? PO.stJ : ST;
   const t = f.t, to = (p, n, e = snap) => lerpPose(f.from, p, e(clamp(t / n, 0, 1)));
   if (G.freeze > 0 && G.freezeBy === f) { // the wind-up while the world is stopped
     if (f.id === 'james' && f.mv && f.mv.sp === 3) { const u = FZ - G.freeze; return u < 34 ? lerpPose(f.from, PO.smk, snap(clamp(u / 10, 0, 1))) : lerpPose(PO.smk, PO.snp, snap(clamp((u - 34) / 3, 0, 1))); }
@@ -525,34 +536,35 @@ function posed(f) {
     case 'dizzy': { const q = to(PO.dz, 12, ease), w = clamp(t / 12, 0, 1); q.x += Math.sin(t * .09) * 9 * w; q.l += Math.sin(t * .09 + .8) * .14 * w; q.hd += Math.sin(t * .13) * .22 * w; return q; }
     case 'atk': case 'cine': if (f.st === 'atk') {
       const m = f.mv, K = m.k.map(k => PO[k]), n = K.length, hit = K[n - 1];
-      if (m.rise) { if (t < m.s) return to(K[0], m.s); if (f.landed) return lerpPose(PO.pre, ST, clamp((t - f.landed) / 13, 0, 1)); return f.vy > -1 ? lerpPose(K[0], hit, snap(clamp((t - m.s) / 4, 0, 1))) : lerpPose(hit, PO.jt, clamp((t - 24) / 12, 0, 1)); }
+      if (m.rise) { if (t < m.s) return to(K[0], m.s); if (f.landed) return lerpPose(PO.pre, S0, clamp((t - f.landed) / 13, 0, 1)); return f.vy > -1 ? lerpPose(K[0], hit, snap(clamp((t - m.s) / 4, 0, 1))) : lerpPose(hit, PO.jt, clamp((t - 24) / 12, 0, 1)); }
       if (t < m.s) { if (n === 1) return to(hit, m.s); const seg = m.s / (n - 1), i = Math.min(n - 2, t / seg | 0), u = (t - i * seg) / seg; if (i === n - 2 && u > .6) return lerpPose(K[i], hit, (u - .6) / .4 * .8); return lerpPose(i ? K[i - 1] : f.from, K[i], snap(Math.min(1, u * 1.5))); }
       if (m.bfly && t < m.s + m.a) { const q = lerpPose(hit, hit, 0), u = (t - m.s) / m.a; q.tw = u * Math.PI * 4; q.ffy += Math.sin(u * 12.6) * 34; q.fny -= Math.sin(u * 12.6) * 34; return q; }
       if (m.volley && t >= m.vs - 6 && t < m.vs + 28) { const u = ((t - m.vs + 6) % 6) / 6; return t < m.vs ? lerpPose(hit, PO.toss0, snap(u)) : u < .5 ? PO.toss : lerpPose(PO.toss, PO.toss0, (u - .5) * 2); }
-      if (m.volley === 'banh' && t >= m.vs + 28) return lerpPose(PO.toss, ST, ease(clamp((t - m.vs - 28) / 18, 0, 1)));
+      if (m.volley === 'banh' && t >= m.vs + 28) return lerpPose(PO.toss, S0, ease(clamp((t - m.vs - 28) / 18, 0, 1)));
       if (m.spin && t < m.s + m.a) { const q = lerpPose(hit, hit, 0); q.tw = (t - m.s) * .62; return q; }
       const over = 2; if (t < m.s + m.a + over) { if (m.dash) { const q = lerpPose(hit, hit, 0); q.hnx = -20; q.hny = 6; return q; } return hit; }
-      return lerpPose(hit, m.air ? PO.jt : m.cr && f.dir <= 3 ? CR : ST, ease(clamp((t - m.s - m.a - over) / (m.air ? 10 : m.r - over), 0, 1)));
+      return lerpPose(hit, m.air ? PO.jt : m.cr && f.dir <= 3 ? CR : S0, ease(clamp((t - m.s - m.a - over) / (m.air ? 10 : m.r - over), 0, 1)));
     } else {
-      const C = G.cine; if (!C) return ST; const T = C.t;
+      const C = G.cine; if (!C) return S0; const T = C.t;
       if (f === C.a) return track2(T, { cafe: CAFE, banh: BANH, cheap: CHEAP, drop: DROP }[C.k]);
-      const n = T - (f.hitAt || 0), hp_ = (f.hitN2 || 0) % 2 ? PO.hh : PO.hl; if (n < 14) return lerpPose(ST, hp_, clamp(n / 2, 0, 1)); const q = lerpPose(hp_, PO.dz, ease(clamp((n - 14) / 10, 0, 1))); q.x += Math.sin(T * .12) * 5; return q;
+      const n = T - (f.hitAt || 0), hp_ = (f.hitN2 || 0) % 2 ? PO.hh : PO.hl; if (n < 14) return lerpPose(S0, hp_, clamp(n / 2, 0, 1)); const q = lerpPose(hp_, PO.dz, ease(clamp((n - 14) / 10, 0, 1))); q.x += Math.sin(T * .12) * 5; return q;
     }
     case 'jump': if (f.jd && t > 5) { // forward and back jumps somersault
         const n = f.hi ? 38 : 31, u = clamp((t - 7) / n, 0, 1), k = Math.min(1, u * 5, (1 - u) * 5), q = lerpPose(PO.ju, PO.jt, k); q.r = f.jd * Math.PI * 2 * ease(u); q.h = 82 - 4 * k; return q; }
       return t < 4 ? to(PO.pre, 4) : f.vy > 3 ? lerpPose(PO.pre, PO.ju, clamp((t - 4) / 5, 0, 1)) : f.vy > -5 ? lerpPose(PO.ju, PO.jt, clamp((3 - f.vy) / 5, 0, 1)) : lerpPose(PO.jt, PO.ju, clamp((-5 - f.vy) / 5, 0, 1));
-    case 'dash': return t < 11 ? to(f.back ? PO.bda : PO.das, 4) : lerpPose(f.back ? PO.bda : PO.das, ST, (t - 11) / 6);
+    case 'dash': return t < 11 ? to(f.back ? PO.bda : PO.das, 4) : lerpPose(f.back ? PO.bda : PO.das, S0, (t - 11) / 6);
     case 'block': return to(f.low ? PO.cbl : PO.bl, 3); case 'parry': return to(PO.pa, 2);
-    case 'hit': { const p = PO[f.how]; return t < f.stun * .5 ? to(p, 3) : lerpPose(p, f.how === 'chh' ? CR : ST, ease((t - f.stun * .5) / (f.stun * .5))); }
+    case 'hit': { const p = PO[f.how]; return t < f.stun * .5 ? to(p, 3) : lerpPose(p, f.how === 'chh' ? CR : S0, ease((t - f.stun * .5) / (f.stun * .5))); }
     case 'kd': { const q = to(PO.air, 6); return q; } case 'thrown': return to(PO.air, 8); case 'down': return to(PO.dn, 6);
-    case 'getup': return t < 10 ? lerpPose(PO.dn, PO.up, ease(t / 10)) : lerpPose(PO.up, ST, ease((t - 10) / 8));
-    case 'throwing': return t < 6 ? to(PO.th0, 4) : t < 18 ? lerpPose(PO.th0, PO.th1, snap((t - 6) / 12)) : t < 28 ? lerpPose(PO.th1, PO.th2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.th2, ST, ease((t - 28) / 12));
+    case 'getup': return t < 10 ? lerpPose(PO.dn, PO.up, ease(t / 10)) : lerpPose(PO.up, S0, ease((t - 10) / 8));
+    case 'throwing': if (f.id === 'james') return t < 5 ? to(PO.td0, 4) : t < 18 ? lerpPose(PO.td0, PO.td1, snap((t - 5) / 13)) : t < 30 ? lerpPose(PO.td1, PO.td2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.td2, S0, ease((t - 30) / 10));
+      return t < 6 ? to(PO.th0, 4) : t < 18 ? lerpPose(PO.th0, PO.th1, snap((t - 6) / 12)) : t < 28 ? lerpPose(PO.th1, PO.th2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.th2, S0, ease((t - 28) / 12));
     case 'win': { const q = to(f.id === 'ricky' ? PO.win : f.id === 'james' ? PO.sal : PO.win2, 14, ease); if (f.id === 'ricky') q.hfy += Math.sin(tick * .2) * 5 * clamp(t / 14, 0, 1); return q; }
   }
   if ((f.guard || f.prox) && f.st === 'idle' && G.phase === 'fight') return to(f.crouch ? PO.cbl : PO.bl, 4);
   // idle, walking, crouching
   if (f.crouch !== f.wasCr) { f.wasCr = f.crouch; f.crT = tick; f.crFrom = f.pose; } // ducking and standing get their own quick blend
-  const hurtN = G.demo ? 0 : f.worn, w0 = hurtN > 2 ? .2 : .155, p = lerpPose(f.crouch && G.phase === 'fight' ? CR : ST, ST, 0), ph = tick * w0 + f.side, b = Math.sin(ph), am = (f.crouch ? .5 : 1) * (hurtN > 2 ? 1.5 : 1);
+  const hurtN = G.demo ? 0 : f.worn, w0 = hurtN > 2 ? .2 : .155, p = lerpPose(f.crouch && G.phase === 'fight' ? CR : S0, S0, 0), ph = tick * w0 + f.side, b = Math.sin(ph), am = (f.crouch ? .5 : f.id === 'james' && !f.vx ? .35 : 1) * (hurtN > 2 ? 1.5 : 1);
   p.h += (Math.abs(Math.sin(ph * .5)) * 7 - 4) * am - (hurtN > 2 ? 4 : 0); p.x += Math.sin(ph * .5) * 3.6 * am; if (!f.crouch) { p.fny = -Math.max(0, Math.sin(ph * .5)) * 3; p.ffy = -Math.max(0, -Math.sin(ph * .5)) * 2.4; } p.hfy += b * 3 + (hurtN > 2 ? 9 : 0); p.hny -= Math.sin(ph + 1) * 2.6 - (hurtN > 2 ? 9 : 0); p.l += b * .024 + (hurtN > 2 ? .1 : 0); p.hfx += Math.cos(ph) * 3.6; p.hnx += Math.cos(ph + .9) * 3; p.l += Math.sin(ph * .5) * .035; p.hd += b * .02;
   if (hurtN > 2) p.f = Math.sin(ph) > 0 ? 1 : 0;
   if (f.vx && f.crouch) { const u = f.wk * .13, w = Math.sin(u); p.ffx += w * 7; p.fnx -= w * 7; p.ffy = -Math.max(0, Math.cos(u)) * 5; p.fny = -Math.max(0, -Math.cos(u)) * 5; p.h += Math.abs(w) * 2.4; p.x += w * 1.6; }
@@ -615,7 +627,7 @@ function drawShot(g, s) {
   } g.restore();
 }
 // swing trails: a tapered ribbon through the last few positions of the striking fist or foot
-const LIMB = { lp: 'wF', clp: 'wF', jl: 'wF', chp: 'wF', dp: 'wF', mp: 'wN', hp: 'wN', cmp: 'wN', jp: 'wN' };
+const LIMB = { jlp: 'wF', jmp: 'wN', jhp: 'wN', lp: 'wF', clp: 'wF', jl: 'wF', chp: 'wF', dp: 'wF', mp: 'wN', hp: 'wN', cmp: 'wN', jp: 'wN' };
 function drawArcs(g) {
   for (const f of F) {
     f.arc = f.arc.filter(q => paused || --q.l > 0); const A = f.arc, n = A.length; if (n < 2) continue;
@@ -877,7 +889,9 @@ function result() { const w = G.last, won = w.side === G.me; $('#over h2').textC
 function moves(id) {
   const n = CHARS[id].names;
   const k = touch ? { P: 'Punch', K: 'Kick', S: 'Special', X: 'Super', T: 'Throw', B: 'Block' } : { P: 'J', K: 'K', S: 'L', X: 'O or Space', T: 'U', B: 'I' };
-  return [['Punch combo', `Keep tapping ${k.P}`], ['Kick combo', `Keep tapping ${k.K}`], [n.fire, k.S], [n.spin, `Hold → + ${k.S}`], [n.vape ? n.vape + ' (costs a little health)' : n.alt, `Hold ← + ${k.S}`], ...(n.bottle ? [[n.bottle, `Hold ↓ + ${k.S}`]] : [[n.rise, `Hold ↓ + ${k.S}`]]), ['Launcher, then ' + n.rise, `Hold ↓ + ${k.P}, then ${k.P}`], ['Sweep', `Hold ↓ + ${k.K}`], [n.super + ' (full gauge)', k.X], [n.rage + ' (low health)', k.X], ['Throw', k.T], ['Block', `Hold ${k.B}, or hold ←`], ['Parry', 'Tap → just before a hit'], ['Dash', '→ → or ← ←'], ['High jump', '↓ then ↑']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const row = ([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`, alt = n.vape || n.alt, seq = (...q) => q.join(', '), sec = (t, l) => `<section><h3>${t}</h3><dl>${l.map(row).join('')}</dl></section>`;
+  return sec('Moves', [[n.fire, k.S], [n.spin, `→ + ${k.S}`], [alt + (n.vape ? ' (costs a little health)' : ''), `← + ${k.S}`], [n.bottle || n.rise, `↓ + ${k.S}`], ['Launcher', `↓ + ${k.P}`], ['Sweep', `↓ + ${k.K}`], [id === 'james' ? 'Takedown (lunges in)' : 'Throw', k.T], ['Block', `Hold ${k.B}, or hold ←`], [n.super + ' (full gauge)', k.X], [n.rage + ' (low health)', k.X], ['Dash', '→ → or ← ←'], ['High jump', '↓ then ↑'], ['Parry', 'Tap → just before a hit']])
+    + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Basic', `${k.P} x3, then ${k.S}`], ['Kick rush', `${k.K} x4`], ['Air launcher', seq(k.P, k.P, `↓ + ${k.P}`, k.P)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`)], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]);
 }
 document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
 document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; Snd.init(); Snd.play('move'); save(); menu(); }));

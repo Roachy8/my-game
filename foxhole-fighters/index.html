@@ -42,7 +42,7 @@ kbd{font:700 14px Barlow,sans-serif;background:var(--ink);padding:2px 7px}
 #over{background:#150b1cb0}
 #over q{font:700 26px/1.2 Barlow,sans-serif;text-align:center}
 #over p{margin:0;font-size:19px}
-#moves{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px 20px;margin:0;width:min(660px,100%)}
+#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px 36px;width:min(860px,100%)}#moves h3{font:400 20px/1.2 Bungee,Impact,sans-serif;margin:0 0 6px}#moves dl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px 14px;margin:0}
 #moves dt{font-weight:700}#moves dd{margin:0;color:var(--sun);font-weight:700}
 #pausebtn{position:absolute;top:0;left:50%;transform:translateX(-50%);display:none;padding:4px 14px;min-height:32px;background:var(--ink);font-weight:700;opacity:.8}
 .playing #pausebtn{display:block;top:calc(50% + min(28.1vw,50vh)*.27 - min(28.1vw,50vh) + 0px)}
@@ -72,7 +72,7 @@ body.playing{touch-action:none;user-select:none;-webkit-user-select:none}
  #zone{width:44%;height:calc(100% - 56.25vw - 60px)}
  .touch.playing #turn{display:block;position:absolute;left:16px;right:16px;top:calc(60px + 56.25vw + env(safe-area-inset-top));margin:0;text-align:center;font-weight:700;color:var(--sun)}
 }
-@media (max-height:520px){.panel{gap:8px;padding-top:8px;padding-bottom:8px}#moves{font-size:14px;gap:2px 16px}.main{min-height:46px}#pause h2{font-size:24px}}
+@media (max-height:520px){.panel{gap:8px;padding-top:8px;padding-bottom:8px}#moves{font-size:14px}#moves dl{gap:1px 12px}#moves h3{font-size:16px;margin:0}.main{min-height:46px}#pause h2{font-size:24px}}
 @media (max-height:520px) and (orientation:landscape){
  #menu{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:repeat(6,auto);gap:5px 18px;align-items:center}
  #menu h1{grid-area:1/1/2/3;font-size:30px}#cards{grid-area:2/1/7/2;gap:8px}.card canvas{height:min(48vh,210px);object-position:50% 20%}
@@ -103,11 +103,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage, <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p>
 <div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div>
 </section>
-<section id="pause" class="panel" hidden><h2>Move list</h2><dl id="moves"></dl><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><p style="margin:0">Directions assume you face right. Flip them when you face left.</p></section>
+<section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div></section>
 </div>
-<script src="audio.js?v=10"></script>
-<script src="art.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="audio.js?v=11"></script>
+<script src="art.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>
