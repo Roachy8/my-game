@@ -654,7 +654,7 @@ function drawFigure(g, L, p, cloth) {
   if (cloth.prop) drawProp(g, cloth.prop, wN, wF, p.pr);
   arm(sN, eN, wN, false);
   g.restore();
-  return { wF, wN, aN, aF };
+  { const q = p.l * .35 + p.hd, E = (x, y) => [hc[0] + (x * Math.cos(q) - y * Math.sin(q)) * L.head, hc[1] + (x * Math.sin(q) + y * Math.cos(q)) * L.head]; return { wF, wN, aN, aF, e1: E(1.5, 0), e2: E(13, 0) }; }
 }
 
 // ---------- stage: a Brisbane-ish backyard at sundown ----------
