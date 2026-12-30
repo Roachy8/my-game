@@ -1212,7 +1212,11 @@ const goBig = () => { // Android: fill the screen and turn it sideways. iPhones 
 function begin() { goBig(); letGo(); Snd.init(); Snd.play('begin'); save(); newMatch(pick, level, false, rival); paused = false; show(null); Snd.music(true, true); if (document.activeElement) document.activeElement.blur(); }
 function home() { paused = false; flare = .9; sized = ''; newMatch('ricky', 1, true); show('menu'); menu(); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
 // browsers keep a page silent until the first tap, click or key, so the select theme starts on that
-for (const n of ['pointerdown', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden) { Snd.init(); Snd.music('menu'); } });
+// so the first thing you see is a title screen: that one tap brings the music in and the fighters with it
+const gate = $('#menu').classList;
+function enter() { if (!gate.contains('gate')) return; gate.remove('gate'); $('#start').hidden = true; flare = 1; Snd.init(); Snd.music('menu'); }
+$('#start').addEventListener('click', enter); addEventListener('keydown', e => { if (gate.contains('gate') && !['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'F5', 'F11', 'F12'].includes(e.key)) { e.preventDefault(); enter(); } });
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden) { Snd.init(); Snd.music('menu'); } });
 document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden));
 function pause(on) { if (on === paused || !G || G.demo || G.phase === 'over') return; paused = on; for (const k in held) held[k] = 0; letGo(); if (!on) Snd.init(); if (on) { $('#moves').innerHTML = moves(F[G.me].id); } show(on ? 'pause' : null); Snd.music(!on); }
 function result() { const w = G.last, won = w.side === G.me; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); show('over'); }
@@ -1226,7 +1230,7 @@ function moves(id) {
 }
 document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
 document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; Snd.init(); Snd.play('move'); save(); menu(); }));
-document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { Snd.init(); Snd.set(b.dataset.snd, !Snd.opt[b.dataset.snd]); save(); menu(); }));
+document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const asleep = !Snd.live; Snd.init(); if (!asleep || !Snd.opt[b.dataset.snd]) Snd.set(b.dataset.snd, !Snd.opt[b.dataset.snd]); save(); menu(); }));
 if (!document.documentElement.requestFullscreen) $('#full').hidden = true;
 document.querySelectorAll('#foes button').forEach(b => b.addEventListener('click', () => { rival = b.dataset.f; Snd.init(); Snd.play('move'); save(); menu(); }));
 $('#go').addEventListener('click', begin); $('#again').addEventListener('click', begin); $('#resume').addEventListener('click', () => pause(false)); $('#pausebtn').addEventListener('click', () => pause(true));
