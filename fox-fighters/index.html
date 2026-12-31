@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fox Fighters</title>
-<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song or Clem and fight the CPU over best-of-three rounds in Allan's shed or Clem's backyard, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
+<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard or a cul-de-sac with nowhere to park, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,9 +25,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #menu .card[aria-pressed=true]{box-shadow:0 0 0 3px #150b1c,0 0 34px 6px #ff8a1f99}#menu #keys,#menu .row span{text-shadow:0 1px 0 #0d0713,0 0 8px #0d0713,0 0 3px #0d0713}#menu .row button,#menu #go{box-shadow:0 0 0 3px #150b1c}
 h1{font:400 clamp(34px,8vw,84px)/.92 Bungee,Impact,sans-serif;margin:0;text-align:center;color:var(--sun);text-shadow:0 .06em 0 var(--hot),0 .12em 0 var(--ink)}
 h2{font:400 clamp(28px,6vw,52px)/1 Bungee,Impact,sans-serif;margin:0;color:var(--sun)}
-#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(1000px,100%)}
+#cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;width:min(1220px,100%)}
 .card{position:relative;padding:0;background:var(--hot);border:5px solid var(--ink);overflow:hidden;text-align:left;filter:saturate(.45) brightness(.72)}
-.card[data-id=terry]{background:var(--sky)}.card[data-id=james]{background:#6f8a3a}.card[data-id=song]{background:#2a9d78}.card[data-id=clem]{background:#7d55c0}.card.cpu{filter:none}.card i:empty{display:none}
+.card[data-id=terry]{background:var(--sky)}.card[data-id=james]{background:#6f8a3a}.card[data-id=song]{background:#2a9d78}.card[data-id=clem]{background:#7d55c0}.card[data-id=arbess]{background:#a83a3c}.card[data-id=dan]{background:#c4861f}.card.cpu{filter:none}.card i:empty{display:none}
 .card{transition:transform .14s,filter .14s}.card:focus-visible{filter:none;transform:translateY(-6px)}@media(hover:hover){.card:hover{filter:none;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.card{transition:none;transform:none!important}}
 .card[aria-pressed=true]{filter:none;border-color:var(--sun)}
 .card canvas{display:block;width:100%;height:clamp(130px,27vh,250px);object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
@@ -86,6 +86,8 @@ body.playing{touch-action:none;user-select:none;-webkit-user-select:none}
 #stages button{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border:3px solid #150b1c}#stages button[aria-pressed=true]{border-color:var(--sun)}#stages canvas{display:block;width:96px;height:42px}
 @media (max-height:520px) and (orientation:landscape){#menu{grid-template-rows:repeat(7,auto)}#cards{grid-area:2/1/8/2}#stages span{display:none}#stages canvas{width:64px;height:28px}#stages button{padding:2px 8px 2px 2px;gap:6px}}@media (max-height:520px) and (orientation:landscape) and (max-width:760px){.row{gap:4px}.row button{padding:4px 7px;font-size:14px;min-height:36px}#stages canvas{width:44px;height:19px}#stages button{font-size:13px;padding:2px 6px 2px 2px}#keys{display:none}}
 @media(max-width:480px){#stages span{width:100%;text-align:center}#stages canvas{width:60px;height:26px}#stages button{padding:3px 8px 3px 3px;gap:6px;font-size:14px}}
+@media (max-height:520px) and (orientation:landscape){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card canvas{height:min(30vh,130px)}.card{border-width:3px}.row{gap:4px}.row button{padding:4px 7px;font-size:14px;min-height:36px}#stages canvas{width:44px;height:19px}#stages button{font-size:13px;padding:2px 6px 2px 2px}#keys{display:none}}@media (max-width:640px) and (orientation:portrait){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card canvas{height:96px}}
+@media (max-height:520px) and (orientation:landscape){#stages canvas{display:none}#stages button{padding:4px 8px}#stages{flex-wrap:nowrap;white-space:nowrap}}@media (max-height:520px) and (orientation:landscape) and (max-width:700px){#stages button{padding:4px 5px;font-size:12px}}
 h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 </style>
 </head>
@@ -104,9 +106,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <button class="card" data-id="james"><canvas id="bust-james" width="230" height="230"></canvas><b>James</b><i></i></button>
 <button class="card" data-id="song"><canvas id="bust-song" width="230" height="230"></canvas><b>Song</b><i></i></button>
 <button class="card" data-id="clem"><canvas id="bust-clem" width="230" height="230"></canvas><b>Clem</b><i></i></button>
+<button class="card" data-id="arbess"><canvas id="bust-arbess" width="230" height="230"></canvas><b>Arbess</b><i></i></button>
+<button class="card" data-id="dan"><canvas id="bust-dan" width="230" height="230"></canvas><b>Dan</b><i></i></button>
 </div>
-<div class="row" id="foes"><span>Fight against</span><button data-f="ricky">Ricky</button><button data-f="terry">Terry</button><button data-f="james">James</button><button data-f="song">Song</button><button data-f="clem">Clem</button><button data-f="any">Random</button></div>
-<div class="row" id="stages"><span>Stage</span><button data-g="shed"><canvas width="160" height="70" aria-hidden="true"></canvas>Allan's Shed</button><button data-g="yard"><canvas width="160" height="70" aria-hidden="true"></canvas>Clem's Backyard</button></div>
+<div class="row" id="foes"><span>Fight against</span><button data-f="ricky">Ricky</button><button data-f="terry">Terry</button><button data-f="james">James</button><button data-f="song">Song</button><button data-f="clem">Clem</button><button data-f="arbess">Arbess</button><button data-f="dan">Dan</button><button data-f="any">Random</button></div>
+<div class="row" id="stages"><span>Stage</span><button data-g="shed"><canvas width="160" height="70" aria-hidden="true"></canvas>Allan's Shed</button><button data-g="yard"><canvas width="160" height="70" aria-hidden="true"></canvas>Clem's Backyard</button><button data-g="street"><canvas width="160" height="70" aria-hidden="true"></canvas>The Cul-de-Sac</button></div>
 <div class="row" id="levels"><button data-l="-1">Training</button><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
 <button id="go" class="main">Fight</button>
 <p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p>
@@ -115,9 +119,9 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div></section>
 </div>
-<script src="audio.js?v=27"></script>
-<script src="art.js?v=27"></script>
-<script src="stages.js?v=27"></script>
-<script src="game.js?v=27"></script>
+<script src="audio.js?v=28"></script>
+<script src="art.js?v=28"></script>
+<script src="stages.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body>
 </html>
