@@ -47,6 +47,27 @@ const LOOK = {
     T: 54, up: 28.5, fo: 28, th: 42, sh: 42, arm: [9, 8.4, 6.8], fore: [6.8, 6.8, 5], thigh: [15, 13.5, 11], shin: [10.5, 10.5, 9.5], fist: 6.2, head: .94,
     pal: ['#2f1814', '#5f2c20', '#8a4630', '#b86a48', '#d9607a', '#8a3040', '#1a1518', '#352b2d', '#a4aec6', '#d5dbe8']
   },
+  energex: { // electrical inspector: yellow and grey hi-vis, reflective tape, hard hat with a sun brim, leather gloves
+    name: 'ENERGEX', face: ['#f8cba4', '#e0a078', '#a5694a'], skin: ['#f8cba4', '#e0a078', '#a5694a'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
+    T: 56, up: 29.5, fo: 29, th: 42, sh: 42, arm: [11.4, 11, 9], fore: [9, 9, 7.6], thigh: [15.5, 14, 11.5], shin: [11, 11, 10], fist: 7.8, head: .97,
+    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#5a2a1a', '#8f4826', '#c06c38', '#c0505a', '#8a2f38', '#fff6ea', '#e07a66']
+  },
+  crew0: { crew: 1, name: 'CREW', skin: ['#e2a878', '#bd7f52', '#80512f'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
+    T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
+    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#1d1512', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+  },
+  crew1: { crew: 1, name: 'CREW', skin: ['#f8cfa8', '#e0a47c', '#a56c4c'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
+    T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
+    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#a8622c', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+  },
+  crew2: { crew: 1, name: 'CREW', skin: ['#a8714a', '#7d4d30', '#52301d'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
+    T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
+    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#17100e', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+  },
+  crew3: { crew: 1, name: 'CREW', skin: ['#f3c49c', '#d59a70', '#96633f'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
+    T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
+    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#8d8f96', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+  },
   arbess: { // white knitted polo, grey-green chinos, black boots and a sports watch
     name: 'ARBESS', skin: ['#ebb181', '#d19663', '#925c3a'], top: ['#ffffff', '#e9e6df', '#b9b6b4'], leg: ['#8f8d80', '#6b6a60', '#44443e'],
     T: 59, up: 30.5, fo: 30, th: 42, sh: 42, arm: [13, 12.6, 9.4], fore: [9.4, 10.4, 7], thigh: [16, 15, 12.5], shin: [12, 11.6, 9.6], fist: 8.4, head: 1.02,
@@ -649,6 +670,58 @@ Object.assign(ITEMS, {
   deadline: { l: 'DEADLINE!', s: 'slam', c: ['#ff3b2e', '#ffffff', '#24365e'], d(g) { RB(g, INK, 0, -24, 46, 48); RB(g, '#ffffff', 2, -22, 42, 44); RB(g, '#d92a2a', 2, -22, 42, 12); for (const x of [10, 32]) RB(g, INK, x, -28, 4, 9); for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) RB(g, '#b9c2d4', 6 + x * 7.6, -5 + y * 8.4, 4.6, 4.6); g.strokeStyle = '#ff3b2e'; g.lineWidth = 3.4; g.beginPath(); g.ellipse(31, 6, 8.4, 7.4, 0, 0, 7); g.stroke(); } }
 });
 const POCKET = { arbess: ['latte', 'plans', 'hardhat', 'ream', 'phone', 'keyboard', 'daypack'], dan: ['driver', 'pliers', 'breaker', 'meter', 'tape', 'torch', 'battery'], clem: ['clip', 'bag', 'paddle', 'drone', 'vacuum', 'battery', 'noodles'], ricky: ['steak', 'drumstick', 'noodles', 'seccam', 'latte', 'torch', 'battery', 'pizza'], song: ['bank', 'phone', 'bidon', 'helmet', 'minipanel', 'torch', 'battery'], james: ['binder', 'canteen', 'boot', 'spanner', 'curry', 'torch', 'battery'], terry: ['whisky', 'keyboard', 'pho', 'camera', 'golf', 'portafilter', 'wine', 'pizza'] };
+// ---------- Energex: the electrical inspector, and the crew who turn up when she calls ----------
+const YEL = '#f7b718', TAPE = ['#eef0ea', '#c9ccc4', '#8f938c'], GLV = ['#f3ead6', '#d3c6a8', '#94866a'];
+function hardHat(g, flap, wide = 1) { // white hard hat with a wide sun brim and a cloth flap down the back
+  if (flap) { const b = [[-20, -14], [-34, -8], [-31, 12], [-25, 27], [-13, 26], [-9, 8], [-10, -12]]; ob(g, b, 2.4); fb(g, flap[1], b); fb(g, flap[0], [[-19, -12], [-30, -6], [-28, 9], [-23, 21], [-17, 20], [-15, 0]]); ln(g, INK, 1.1, -22, -6, -21, 20); }
+}
+function hatTop(g, brim) {
+  const r = [[-37, -11], [-24, -20], [0, -23], [22, -20], [37, -11], [30, -8], [16, -13.6], [0, -15], [-18, -12.6], [-30, -7]]; ob(g, r, 2.4); fb(g, brim[1], r); fb(g, brim[0], [[-32, -12], [-20, -18.6], [0, -21], [20, -18.6], [32, -12], [16, -16], [0, -17.6], [-18, -15.6]]);
+  const d = [[-20, -18], [-20, -30], [-12, -40], [2, -43], [15, -38], [21, -28], [21, -18], [0, -20.4]]; ob(g, d, 2.4); fb(g, '#c6ccd8', d); fb(g, '#ffffff', [[-15, -21], [-15, -30], [-8, -38], [3, -40.6], [13, -36], [18, -27], [18, -21], [2, -22.6]]); fb(g, '#e4e8f0', [[-19, -20], [-18, -30], [-11, -38], [-13, -28], [-13, -21]]); ln(g, '#c6ccd8', 2, 1, -41, 5, -30, 6, -23); ln(g, '#ffffff', 2.4, -7, -36, -2, -39);
+}
+function headEnergex(g, f, D = 0) {
+  const [l, m, d] = LOOK.energex.face, H = '#5a2a1a', H2 = '#8f4826', H3 = '#c06c38';
+  hardHat(g, ['#2f7a5c', '#1b4c3a']); // plait over the shoulder
+  for (const [i, x, y] of [[0, -10, 17], [1, -8, 27], [2, -4, 37], [3, 0, 46]]) { el(g, INK, x, y, 7.4 - i * .6, 7.4); el(g, H, x, y, 5.8 - i * .6, 6); el(g, H2, x + 1, y - 1, 3.6, 3.4); ln(g, H3, 1.2, x - 2, y - 3, x + 3, y + 1); } RB(g, '#2f7a5c', -3, 51, 8, 4); fb(g, H, [[-3, 55], [5, 55], [3, 63]]);
+  const face = [[-13.5, -16], [-14.6, 2], [-11.4, 14], [-3.4, 23], [5.6, 25.4], [12.8, 19], [16.6, 5], [15.8, -14], [0, -20]]; ob(g, face, 2.2); fb(g, d, face); fb(g, m, [[-9, -16], [-9.8, 2], [-6.6, 13], [-.4, 21.6], [6.2, 23.8], [12.2, 18], [15.8, 5], [15, -14], [3, -20]]); fb(g, l, [[-4, -8], [-4.6, 5], [1, 10], [6, 6], [9, -8]]); el(g, l, 6, 20.4, 3, 1.6);
+  fb(g, H, [[-14, -16], [-14.6, 4], [-10, 1], [-7.6, -13]]); fb(g, H2, [[-13, -14], [-13, 0], [-10.6, -2], [-9, -12]]); // hair in front of the ear
+  g.globalAlpha *= .45; el(g, '#e07a66', -4, 9, 3.4, 2); el(g, '#e07a66', 13.6, 9, 2, 1.8); g.globalAlpha /= .45; for (const [x, y] of [[-3, 7], [0, 8.6], [12.6, 7.4]]) RB(g, d, x, y, 1.1, 1.1);
+  if (f === 1) { el(g, INK, 7, 15.8, 6, 5); el(g, '#8a2f38', 7, 17.2, 4.6, 3); fb(g, '#ffffff', [[2, 12.4], [3, 14.8], [11, 14.8], [12.4, 12.4]]); } else if (f === 2) { fb(g, INK, [[2, 16], [6.6, 13.4], [12, 15.4], [11, 18.4], [3, 18.8]]); fb(g, '#ffffff', [[3.6, 15.8], [7, 14.8], [10.8, 16], [10, 17], [4.4, 17.2]]); } else if (f === 4) { fb(g, '#c0505a', [[0, 12.6], [4, 17], [8.4, 18.2], [12.6, 16.2], [14.2, 11.8]]); fb(g, '#ffffff', [[2, 13.2], [5, 15.8], [8.4, 16.4], [11.6, 15], [12.8, 12.8]]); } else { fb(g, '#a8434c', [[1.4, 15], [5.6, 13.4], [7.4, 14.2], [9.4, 13.2], [13, 14], [8, 18.6]]); ln(g, '#8a2f38', 1.2, 2, 15.2, 7.2, 15.8, 12.6, 14.4); }
+  el(g, d, 9.6, 8.4, 3, 1.5); el(g, m, 9.6, 7.2, 2.6, 1.9); el(g, l, 10, 5, 1.3, 2.4);
+  const s = [[-9, -5.4], [-4, -6.6], [7, -6], [16.6, -6.4], [17.4, -2], [14.6, 3], [9.6, 2.4], [7.6, -1.4], [5, 3], [-2, 3.8], [-6.4, .4]]; ob(g, s, 1.8); fb(g, '#15161d', s); ln(g, '#4c5468', 1.8, -3.4, -3.6, 1.6, -4); ln(g, '#8c98b4', 1.4, 10.4, -3.8, 13.6, -4); ln(g, INK, 2, -9, -4, -14, -5);
+  const up = f === 1 || f === 0 ? 1.2 : f === 2 ? -1.6 : 0; ln(g, H, 2.4, -3.6, -9.4 + up, 1.6, -10.4, 5.4, -8.6 + up); ln(g, H, 2.2, 10.4, -8.6 + up, 13.6, -10.2, 16, -9.4 + up); if (D > 1) { ln(g, '#a8434c', 1.6, -6, 8, -2, 11); RB(g, '#fff6ea', 9, 10, 6, 3); }
+  hatTop(g, ['#ffffff', '#cfd4de']);
+}
+const CREWV = [{ s: ['#e2a878', '#bd7f52', '#80512f'], h: '#1d1512', b: 1 }, { s: ['#f8cfa8', '#e0a47c', '#a56c4c'], h: '#a8622c', b: 2 }, { s: ['#a8714a', '#7d4d30', '#52301d'], h: '#17100e', b: 0 }, { s: ['#f3c49c', '#d59a70', '#96633f'], h: '#8d8f96', b: 3 }];
+function headCrew(g, f, n) { // four made-up faces: beard, moustache, clean shaven, grey stubble
+  const V = CREWV[n], [l, m, d] = V.s; hardHat(g, n % 2 ? ['#3b4258', '#23283a'] : ['#2f7a5c', '#1b4c3a']);
+  const face = [[-16, -16], [-17, 4], [-13.6, 17], [-4, 25.6], [8, 26], [16.4, 18], [18.6, 4], [17.2, -14], [0, -20]]; ob(g, face, 2.4); fb(g, d, face); fb(g, m, [[-11, -16], [-12, 3], [-9, 15], [-1, 23.6], [8, 24.4], [15, 17], [17.6, 4], [16.4, -14], [3, -20]]); fb(g, l, [[-5, -8], [-5.4, 5], [1, 10], [7, 6], [10, -8]]); fb(g, V.h, [[-16, -16], [-16.6, 2], [-12, 0], [-10, -14]]);
+  if (V.b === 1) { fb(g, V.h, [[-14.6, 4], [-12, 18], [-3, 26], [8, 26.4], [16, 18], [18, 6], [13, 11], [2, 9.6], [-8, 12]]); } if (V.b === 3) { g.globalAlpha *= .5; fb(g, V.h, [[-14, 8], [-11, 18], [-3, 25], [8, 25], [15, 17], [17, 9], [8, 13], [-6, 13]]); g.globalAlpha /= .5; } if (V.b === 2) fb(g, V.h, [[-1, 12.6], [7, 9.6], [15.6, 12], [14, 15.4], [7, 13.4], [1, 15.6]]);
+  if (f === 1) { el(g, INK, 7, 17.4, 6, 4.4); fb(g, '#ffffff', [[2, 14.6], [3, 16.8], [11, 16.8], [12, 14.6]]); } else ln(g, INK, 2.2, 1.6, 17.4, 7, 18.2, 12.6, 16.4); el(g, d, 10.6, 8, 3.6, 2); el(g, m, 10.4, 6.6, 3, 2.2);
+  const s = [[-10, -5.6], [-4, -7], [8, -6.4], [18, -6.8], [18.8, -2], [15.6, 3.4], [10, 2.6], [8, -1.4], [5, 3.4], [-3, 4], [-7, .4]]; ob(g, s, 1.8); fb(g, '#15161d', s); ln(g, '#58627c', 1.8, -4, -3.8, 1.6, -4.2); ln(g, '#8c98b4', 1.4, 11, -4, 14.6, -4.2); ln(g, V.h, 2.8, -4.6, -9.4, 5, -9); ln(g, V.h, 2.6, 10.6, -9, 17, -9.8);
+  hatTop(g, n % 2 ? ['#d8c49a', '#a8925f'] : ['#ffffff', '#cfd4de']);
+}
+Object.assign(ITEMS, {
+  notice: { l: 'DEFECT NOTICE!', s: 'clack', c: ['#ffffff', '#d92a2a', '#d5dbe8'], d(g) { noticeArt(g, 0); } },
+  finebook: { l: 'ON THE SPOT FINE!', s: 'clack', c: ['#ffe14a', '#ffffff', '#d92a2a'], d(g) { noticeArt(g, 1); } },
+  tagout: { l: 'TAGGED OUT!', s: 'clang', c: ['#d92a2a', '#ffffff', '#ffd23f'], d(g) { fb(g, INK, [[-4, -3], [8, -16], [52, -16], [52, 16], [8, 16]]); fb(g, '#d92a2a', [[0, 0], [9, -13], [49, -13], [49, 13], [9, 13]]); el(g, INK, 9, 0, 4, 4); el(g, '#ffffff', 9, 0, 2, 2); RB(g, '#ffffff', 17, -9, 28, 18); RB(g, INK, 20, -6, 22, 4); RB(g, '#d92a2a', 20, 1, 16, 3); } },
+  hotstick: { l: 'VOLT STICK!', s: 'zap', c: ['#ffd23f', '#58c8ff', '#ffffff'], d(g) { ln(g, INK, 11, -22, 0, 66, 0); ln(g, '#f7b718', 6.4, -22, 0, 60, 0); ln(g, '#ffe58a', 2, -20, -1.6, 58, -1.6); for (const x of [-10, 14, 38]) RB(g, INK, x, -5, 4, 10); RB(g, INK, 58, -8, 15, 16); RB(g, '#d92a2a', 60, -6, 10, 12); el(g, '#dff6ff', 76, 0, 4.6, 4.6); } },
+  smartmeter: { l: 'METER READING!', s: 'beeps', c: ['#e8ecf4', '#3ddc84', '#58c8ff'], d(g) { RB(g, INK, 0, -23, 40, 46); RB(g, '#aab4c6', 2, -21, 36, 42); RB(g, '#e8ecf4', 2, -21, 36, 7); RB(g, INK, 6, -12, 28, 14); RB(g, '#bfe8b0', 8, -10, 24, 10); for (const x of [11, 17, 23]) RB(g, INK, x, -8, 3.6, 6); el(g, '#ff3b2e', 11, 11, 3, 3); el(g, '#3ddc84', 21, 11, 3, 3); RB(g, INK, 28, 8, 6, 7); } }
+});
+function noticeArt(g, k) { // paperwork nobody wants: 0 a defect notice, 1 a fine
+  RB(g, INK, 0, -21, 48, 42); RB(g, k ? '#ffe14a' : '#ffffff', 2, -19, 44, 38); RB(g, '#d92a2a', 2, -19, 44, 12); g.fillStyle = '#ffffff'; g.font = '900 10px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k ? 'FINE' : 'DEFECT', 24, -12.6);
+  if (k) { g.fillStyle = INK; g.font = '900 17px Impact, "Arial Black", sans-serif'; g.fillText('$$$', 24, 6); } else { for (let i = 0; i < 3; i++) RB(g, '#8a94a8', 7, -3 + i * 6, 24 - i * 5, 2.6); ln(g, '#d92a2a', 3.4, 32, 4, 42, 14); ln(g, '#d92a2a', 3.4, 42, 4, 32, 14); }
+}
+function fenceArt(g) { // a crowd barrier with a danger board, feet on 0
+  for (const x of [-34, 34]) { RB(g, INK, x - 5, -92, 10, 92); RB(g, '#aab4c6', x - 3, -90, 6, 88); RB(g, INK, x - 16, -8, 32, 9); RB(g, '#5f6779', x - 14, -6, 28, 5); }
+  RB(g, INK, -44, -92, 88, 26); g.save(); g.beginPath(); g.rect(-41, -89, 82, 20); g.clip(); RB(g, '#ffffff', -41, -89, 82, 20); for (let i = -3; i < 5; i++) fb(g, '#d92a2a', [[i * 24 - 8, -69], [i * 24 + 4, -69], [i * 24 + 16, -89], [i * 24 + 4, -89]]); g.restore();
+  RB(g, INK, -40, -60, 80, 34); RB(g, '#ffd23f', -37, -57, 74, 28); fb(g, INK, [[-24, -54], [-13, -34], [-35, -34]]); fb(g, '#ffd23f', [[-23, -49], [-26, -42], [-23.6, -42], [-25.6, -36], [-20, -44], [-22.6, -44]]); g.fillStyle = INK; g.font = '900 13px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KEEP OUT', 12, -42);
+}
+function lockArt(g) { // a safety padlock the size of a letterbox, held by the shackle at 0,0
+  for (const [w, c] of [[17, INK], [11, '#c3cbd6'], [3, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); g.moveTo(-19, 30); g.lineTo(-19, 12); g.arc(0, 12, 19, Math.PI, 0); g.lineTo(19, 30); g.stroke(); }
+  RB(g, INK, -37, 24, 74, 58); RB(g, '#a81a1a', -34, 27, 68, 52); RB(g, '#d92a2a', -34, 27, 68, 42); RB(g, '#ff6a5c', -34, 27, 68, 7); RB(g, '#ffffff', -27, 38, 54, 17); g.fillStyle = INK; g.font = '900 12px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LOCKED', 0, 47); el(g, INK, 0, 64, 5, 5); RB(g, INK, -2, 64, 4, 11);
+}
+POCKET.energex = ['notice', 'finebook', 'tagout', 'smartmeter', 'torch', 'meter', 'clipboard'];
 function cupArt(g, full) { fb(g, INK, [[-9, -8], [9, -8], [8, 5], [0, 9], [-8, 5]]); fb(g, '#ffffff', [[-7.5, -7], [7.5, -7], [6.5, 4], [0, 7], [-6.5, 4]]); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(8, -1, 4, -1.4, 1.6); g.stroke(); el(g, INK, 0, -7, 8, 2.8); el(g, full ? '#8a5a34' : '#d5dbe8', 0, -7, 6.8, 2); if (full) el(g, '#ffffff', 0, -7, 2.6, .9); }
 function laptopArt(g, busted) {
   const q = (c, p) => { g.beginPath(); p.forEach(a => g.lineTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -683,7 +756,7 @@ function P(o, b) {
 function lerpPose(a, b, t) { const q = { f: t > .4 ? b.f : a.f, op: t > .4 ? b.op : a.op }; for (const k of KEYS) q[k] = a[k] + (b[k] - a[k]) * t; return q; }
 
 function drawFigure(g, L, p, cloth) {
-  const R = L.id === 'ricky', A = L.id === 'allan', J = L.id === 'james', SG = L.id === 'sergie', N = L.id === 'dan' || SG, BK = !!L.bulk, AR = L.id === 'arbess' || BK, TR = L.id === 'trang', S = L.id === 'song', BU = L.id === 'budhi', K = L.id === 'songkit' || BU, C = L.id === 'clem', D = cloth.d || 0;
+  const R = L.id === 'ricky', A = L.id === 'allan', J = L.id === 'james', SG = L.id === 'sergie', N = L.id === 'dan' || SG, BK = !!L.bulk, AR = L.id === 'arbess' || BK, TR = L.id === 'trang', S = L.id === 'song', BU = L.id === 'budhi', K = L.id === 'songkit' || BU, C = L.id === 'clem', EX = L.id === 'energex' || !!L.crew, GL = L.glove || L.skin, D = cloth.d || 0;
   g.save(); g.lineJoin = 'round';
   g.translate(0, p.dy);
   const hip = [p.x, -p.h];
@@ -700,7 +773,8 @@ function drawFigure(g, L, p, cloth) {
     let sx = a[0] - k[0], sy = a[1] - k[1], q = Math.atan2(-sx, sy); if (fy > -14) q *= Math.max(0, Math.min(1, -fy / 14));
     const foot = () => {
       g.save(); g.translate(a[0], a[1]); g.rotate(q);
-      if (J) { // laced hiking boots
+      if (EX) { const o = [[-10, -14], [-11, 9], [2, 10.5], [20, 10.5], [24, 6], [16, -1], [8, -5], [8, -14]]; ob(g, o, 2.2); fb(g, '#7a4a26', o); fb(g, '#a86c3c', [[-6, -12], [5, -12], [6, -3], [14, 1], [19, 5], [4, 5], [-6, 3]]); ln(g, '#50301a', 3, -9, 9, 21, 9); for (const [x, y] of [[4, -9], [6, -4], [10, -1]]) ln(g, '#ffffff', 1.3, x - 2, y + 1, x + 3, y - 1); }
+      else if (J) { // laced hiking boots
         const o = [[-10, -13], [-11, 9], [2, 10.5], [20, 10.5], [24, 6], [16, -1], [8, -5], [8, -13]]; ob(g, o, 2.2); fb(g, '#2f2e33', o); fb(g, '#5f626b', [[-6, -10], [5, -10], [6, -3], [14, 1], [18, 5], [4, 5], [-6, 3]]); ln(g, '#17181c', 3, -9, 9, 21, 9); for (const [x, y] of [[4, -8], [6, -4], [10, -1]]) ln(g, '#d5dbe8', 1.3, x - 2, y + 1, x + 3, y - 1);
       } else if (SG) { // tan lace-up work boots
         const o = [[-10, -14], [-11, 9], [2, 10.5], [20, 10.5], [24, 6], [16, -1], [8, -5], [8, -14]]; ob(g, o, 2.2); fb(g, '#8a5a2c', o); fb(g, '#c08a4c', [[-6, -12], [5, -12], [6, -3], [14, 1], [19, 5], [4, 5], [-6, 3]]); ln(g, '#5a3a1c', 3, -9, 9, 21, 9); for (const [x, y] of [[4, -9], [6, -4], [10, -1]]) ln(g, '#ffffff', 1.3, x - 2, y + 1, x + 3, y - 1);
@@ -722,6 +796,7 @@ function drawFigure(g, L, p, cloth) {
     } else {
       foot(); capInk(g, h, k, L.thigh); capInk(g, k, a, L.shin); capTone(g, k, a, L.shin, L.leg); capTone(g, h, k, L.thigh, L.leg);
       ln(g, L.leg[0], 1, k[0] + 3, k[1] + 3, a[0] + 4, a[1] - 2);
+      if (EX) { for (const t of [.42, .66]) { const u = mix(k, a, t), v = Math.atan2(a[1] - k[1], a[0] - k[0]); g.save(); g.translate(u[0], u[1]); g.rotate(v); RB(g, '#8f938c', -3, -12, 6, 24); RB(g, '#eef0ea', -2.6, -12, 5, 17); g.restore(); } const u = mix(h, k, .62), v = Math.atan2(k[1] - h[1], k[0] - h[0]); g.save(); g.translate(u[0], u[1]); g.rotate(v); RB(g, L.leg[2], -10, 0, 20, 12); RB(g, L.leg[1], -8.6, 1.4, 17, 9.4); fb(g, L.top[1], [[-12, 6], [9, 9], [9, 12.6], [-12, 11]]); g.restore(); }
       if (J) { const u = mix(h, k, .72), v = Math.atan2(k[1] - h[1], k[0] - h[0]); g.save(); g.translate(u[0] - Math.sin(v) * -3, u[1]); g.rotate(v); g.fillStyle = L.leg[2]; g.fillRect(-9, -8, 19, 16); g.fillStyle = L.leg[1]; g.fillRect(-7.6, -6.6, 16.2, 13.2); g.fillStyle = L.leg[0]; g.fillRect(-7.6, -6.6, 5, 13.2); g.fillStyle = INK; g.fillRect(-2.4, -6.6, 1.2, 13.2); g.restore(); if (D > 1) ln(g, '#d5dbe8', 1.4, k[0] - 3, k[1], k[0] + 4, k[1] + 2); }
     }
   };
@@ -731,12 +806,12 @@ function drawFigure(g, L, p, cloth) {
       g.save(); g.translate(w[0] + Math.cos(q) * F * .7, w[1] + Math.sin(q) * F * .7); g.rotate(q);
       if (p.op) {
         for (const a of [-.6, -.2, .2, .6]) { capInk(g, [0, 0], [Math.cos(a) * F * 1.7, Math.sin(a) * F * 1.7], [2.6, 2.4, 2]); }
-        el(g, INK, 0, 0, F + 1, F); el(g, L.skin[1], 0, 0, F, F * .9);
-        for (const a of [-.6, -.2, .2, .6]) capTone(g, [0, 0], [Math.cos(a) * F * 1.7, Math.sin(a) * F * 1.7], [2.6, 2.4, 2], L.skin);
+        el(g, INK, 0, 0, F + 1, F); el(g, GL[1], 0, 0, F, F * .9);
+        for (const a of [-.6, -.2, .2, .6]) capTone(g, [0, 0], [Math.cos(a) * F * 1.7, Math.sin(a) * F * 1.7], [2.6, 2.4, 2], GL);
       } else {
-        const o = [[-F, -F * .8], [F * .7, -F], [F * 1.15, 0], [F * .7, F], [-F, F * .8]]; ob(g, o, 2.2); fb(g, L.skin[2], o);
-        fb(g, L.skin[1], [[-F, -F * .8], [F * .7, -F], [F * 1.1, 0], [F * .4, F * .5], [-F, F * .4]]); fb(g, L.skin[0], [[-2, -F * .8], [F * .8, -F * .9], [F * .7, -F * .2], [0, -F * .2]]);
-        ln(g, L.skin[2], 1.1, F * .1, F * .1, F * .8, F * .1); ln(g, L.skin[2], 1, F * .3, F * .5, F * .8, F * .5);
+        const o = [[-F, -F * .8], [F * .7, -F], [F * 1.15, 0], [F * .7, F], [-F, F * .8]]; ob(g, o, 2.2); fb(g, GL[2], o);
+        fb(g, GL[1], [[-F, -F * .8], [F * .7, -F], [F * 1.1, 0], [F * .4, F * .5], [-F, F * .4]]); fb(g, GL[0], [[-2, -F * .8], [F * .8, -F * .9], [F * .7, -F * .2], [0, -F * .2]]);
+        ln(g, GL[2], 1.1, F * .1, F * .1, F * .8, F * .1); ln(g, GL[2], 1, F * .3, F * .5, F * .8, F * .5);
       }
       g.restore();
     };
@@ -747,7 +822,8 @@ function drawFigure(g, L, p, cloth) {
       const t = [v(sh, e, -.1, -17), v(sh, e, .2, -19), v(sh, e, .34, -8), v(sh, e, .16, 0), v(sh, e, .36, 8), v(sh, e, .14, 17), v(sh, e, -.12, 14)]; ob(g, t, 2); fb(g, L.top[1], t); fb(g, L.top[0], t.map(q => mix(q, sh, .32)));
       if (far) { const b = mix(e, w, .9); el(g, INK, b[0], b[1], 11, 11); el(g, '#4c4854', b[0], b[1], 7, 7); } return;
     }
-    if (C) { // delivery jacket: dark sleeve, bright shoulder, grey reflective band, lettering, elastic cuff, steel watch
+    if (EX) { const v = Math.atan2(e[1] - sh[1], e[0] - sh[0]); capTone(g, e, w, L.fore, L.leg); capTone(g, sh, e, L.arm, L.leg); capTone(g, sh, mix(sh, e, .7), [L.arm[0], L.arm[1], L.arm[1]], L.top); const b = mix(sh, e, .74); g.save(); g.translate(b[0], b[1]); g.rotate(v); RB(g, '#8f938c', -3.6, -L.arm[1], 7.2, L.arm[1] * 2); RB(g, '#eef0ea', -3, -L.arm[1], 6, L.arm[1] * 1.4); g.restore(); capTone(g, mix(e, w, .7), mix(e, w, .8), [L.fore[2] + 1.4, L.fore[2] + 1.4, L.fore[2] + 1.4], L.crew ? L.glove : ['#d92a2a', '#a83238', '#50301a']); }
+    else if (C) { // delivery jacket: dark sleeve, bright shoulder, grey reflective band, lettering, elastic cuff, steel watch
       const D3 = [L.top[1], '#0e6b3c', L.top[2]], n = Math.atan2(e[1] - sh[1], e[0] - sh[0]); capTone(g, sh, e, L.arm, D3); capTone(g, sh, mix(sh, e, .3), [13.6, 13.4, 13], L.top); capTone(g, e, mix(e, w, .86), L.fore, D3);
       const b = mix(sh, e, .52); g.save(); g.translate(b[0], b[1]); g.rotate(n); RB(g, '#a4aec6', -2.6, -12.6, 5.2, 25); RB(g, '#d5dbe8', -2.6, -12.6, 5.2, 9); g.restore(); if (!far) { const t = mix(sh, e, .1); g.save(); g.translate(t[0] - 3, t[1] + 1); g.rotate(n - 1.57); RB(g, '#d92a2a', -4.4, -3, 8.8, 6); el(g, '#ffd23f', 0, 0, 1.5, 1.5); g.restore(); }
       capTone(g, mix(e, w, .82), mix(e, w, .96), [8.8, 8.8, 8.4], [L.top[1], '#0e6b3c', L.top[2]]); if (far) { const q = mix(e, w, 1); el(g, INK, q[0], q[1], 6.6, 6.6); el(g, '#d5dbe8', q[0], q[1], 5.2, 5.2); el(g, '#565260', q[0], q[1], 3.2, 3.2); }
@@ -785,6 +861,12 @@ function drawFigure(g, L, p, cloth) {
     const rag = [[-30, -T + 4], [-18, -T - 4], [-6, -T - 5], [-10, -T + 12], [-16, -T + 26], [-12, -26], [-20, -18], [-15, -4], [-22, 6], [-24, -10], [-29, -30], [-35, -T + 20]]; ob(g, rag, 2); fb(g, L.top[2], rag); fb(g, L.top[0], [[-24, -T + 4], [-14, -T - 1], [-14, -T + 12], [-22, -T + 26], [-19, -30], [-25, -34]]);
     const r2 = [[16, -T - 3], [27, -T + 5], [34, -T + 19], [29, -34], [24, -20], [27, -T + 20], [20, -T + 8]]; ob(g, r2, 2); fb(g, L.top[1], r2);
     ln(g, INK, 7, -20, 6, 0, 9, 21, 6); ln(g, L.leg[2], 4.6, -20, 6, 0, 9, 21, 6); el(g, '#a4aec6', 4, 8, 3, 2.6);
+  } else if (EX) { // hi-vis work shirt: yellow over grey, two rows of tape, chest pockets, grey collar
+    const k = L.crew ? 3 : 0, o = [[-19 - k, -T + 2], [-8, -T - 4], [8, -T - 4], [17 + k, -T + 3], [21 + k, -T + 15], [18 + k, -27], [19 + k * .7, -8], [21 + k * .5 + sw * .15, 9], [2, 12], [-19 - k * .5 - sw * .15, 10], [-18 - k * .7, -8], [-16 - k, -27], [-23 - k, -T + 15]];
+    ob(g, o, 2.4); g.save(); g.beginPath(); o.forEach(p => g.lineTo(...p)); g.closePath(); g.clip(); RB(g, L.top[2], -40, -90, 90, 120); fb(g, L.top[1], [[-13 - k, -T - 6], [40, -T - 6], [40, 20], [-10 - k, 20], [-11 - k, -20], [-16 - k, -T + 12]]); fb(g, L.top[0], [[3, -T + 6], [18, -T + 6], [20, -30], [14, -26], [4, -30]]); RB(g, L.leg[2], -40, -9, 90, 40); RB(g, L.leg[1], -12 - k, -9, 70, 40); RB(g, L.leg[0], 4, -7, 9, 14);
+    for (const y of [-T + 25, -15]) { RB(g, '#8f938c', -40, y - 1.2, 90, 9.4); RB(g, '#c9ccc4', -40, y, 90, 7); RB(g, '#eef0ea', -10, y, 60, 7); } g.restore();
+    ln(g, L.top[2], 1.3, 6, -T + 6, 7, -9); for (const x of [-10, 11]) { RB(g, L.top[2], x - .8, -T + 13, 12, 11); RB(g, L.top[1], x + .4, -T + 14.4, 9.6, 8.6); RB(g, L.top[0], x + .4, -T + 13.6, 9.6, 3); } RB(g, INK, 13, -T + 8, 2.4, 8); RB(g, '#ffffff', 16.6, -T + 9, 1.6, 6);
+    if (D > 0) { ln(g, L.leg[2], 3, -9, -30, -3, -34); } if (D > 1) { fb(g, L.leg[2], [[8, -26], [16, -29], [18, -24], [11, -21]]); ln(g, L.leg[2], 2, -12, -4, -5, -6); } if (D > 2) { fb(g, L.leg[2], [[-14, -T + 20], [-6, -T + 17], [-4, -T + 24], [-11, -T + 26]]); }
   } else if (AR) { // white textured knit polo with a short zip and ribbed hem
     const o = [[-22, -T + 1], [-8, -T - 4], [8, -T - 4], [19, -T + 2], [25, -T + 14], [23, -28], [22, -10], [23 + sw * .15, 8], [2, 11], [-20 - sw * .15, 9], [-21, -10], [-21, -30], [-27, -T + 14]];
     ob(g, o, 2.4); fb(g, L.top[2], o); fb(g, L.top[1], [[-15, -T + 2], [6, -T - 3], [18, -T + 3], [23, -T + 15], [21, -28], [20, -10], [20, 5], [0, 8], [-13, 4], [-15, -14], [-15, -38]]); fb(g, L.top[0], [[2, -T + 6], [16, -T + 6], [20, -T + 18], [18, -24], [16, -6], [4, -4], [2, -28]]); fb(g, L.top[0], [[-13, -T + 8], [-6, -T + 6], [-4, -28], [-8, -8], [-13, -14]]);
@@ -862,7 +944,7 @@ function drawFigure(g, L, p, cloth) {
   g.restore();
 
   // neck and head
-  const hc = at(R ? 5 : 5, -L.T - (R ? 21 : J || N || S || K || C ? 22.5 : 24));
+  const hc = at(R ? 5 : 5, -L.T - (R ? 21 : J || N || S || K || C || EX ? 22.5 : 24));
   if (A) { // hood bunched behind the neck, drawstrings in front
     const hd = [at(-17, -T - 2), at(-15, -T - 13), at(-3, -T - 14), at(12, -T - 8), at(14, -T + 1), at(5, -T + 7), at(-9, -T + 6)]; ob(g, hd, 2.2); fb(g, L.top[1], hd); fb(g, L.top[2], [at(-9, -T - 8), at(9, -T - 7), at(10, -T + 1), at(3, -T + 4), at(-7, -T + 2)]);
     capTone(g, at(2, -T - 3), [hc[0] - 3, hc[1] + 10], [8, 8, 8], L.skin); ln(g, '#ffffff', 1.2, ...at(1, -T + 5), ...at(0, -T + 17)); ln(g, '#ffffff', 1.2, ...at(8, -T + 4), ...at(9, -T + 15));
@@ -870,6 +952,7 @@ function drawFigure(g, L, p, cloth) {
     capInk(g, at(2, -T + 3), [hc[0] - 2, hc[1] + 12], [12, 12, 12]); capTone(g, at(2, -T + 2), [hc[0] - 2, hc[1] + 12], [12, 12, 12], L.skin); ln(g, '#2c3260', 3, ...at(3, -T + 1), ...at(10, -T + 5), ...at(16, -T + 1)); const b = [at(-15, -T + 3), at(-15, -T - 10), at(-8, -T - 13), at(-1, -T - 6), at(6, -T + 6), at(0, -T + 8)]; ob(g, b, 2.2); fb(g, L.top[1], b); fb(g, L.top[0], [at(-12, -T - 1), at(-11, -T - 8), at(-6, -T - 9), at(-1, -T - 1), at(-3, -T + 4)]); const q = [at(16, -T + 4), at(16, -T - 5), at(20, -T - 5), at(22, -T + 4)]; ob(g, q, 2); fb(g, L.top[1], q);
   } else if (BK) { capInk(g, at(0, -T + 4), [hc[0] - 3, hc[1] + 12], [19, 16, 13]); capTone(g, at(0, -T + 3), [hc[0] - 3, hc[1] + 12], [19, 16, 13], L.skin); for (const x of [-7, 5]) ln(g, L.skin[2], 1.8, ...at(x * 1.5, -T + 3), hc[0] + x - 2, hc[1] + 20);
   } else if (AR) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [10.6, 10.6, 10.6]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [10.6, 10.6, 10.6], L.skin); const a = [at(-13, -T - 6), at(-4, -T - 4), at(6, -T + 4), at(2, -T + 10), at(-9, -T + 6)], b = [at(16, -T - 6), at(11, -T - 2), at(8, -T + 4), at(13, -T + 9), at(19, -T + 2)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.top[1], q); } fb(g, L.top[0], a.map(q => mix(q, a[2], .18)));
+  } else if (EX) { const w = L.crew ? 9.6 : 7.4; capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [w, w, w]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [w, w, w], L.skin); const a = [at(-12, -T - 7), at(-3, -T - 5), at(6, -T + 4), at(1, -T + 9), at(-9, -T + 5)], b = [at(15, -T - 7), at(11, -T - 3), at(8, -T + 4), at(12, -T + 8), at(18, -T + 1)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.leg[1], q); } fb(g, L.leg[0], a.map(q => mix(q, a[2], .3)));
   } else if (TR) { capInk(g, at(1, -T + 2), [hc[0] - 2, hc[1] + 10], [7, 6.6, 6.6]); capTone(g, at(1, -T + 1), [hc[0] - 2, hc[1] + 10], [7, 6.6, 6.6], L.skin);
   } else if (J || N || S || K) { const w = J ? 10.5 : 10; capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [w, w, w]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [w, w, w], L.skin); if (!N) ln(g, L.top[0], 2, ...at(-9, -T + 1), ...at(4, -T + 8), ...at(14, -T + 1)); else { fb(g, L.top[0], [at(-12, -T - 6), at(-3, -T - 3), at(2, -T + 6), at(-6, -T + 7)]); fb(g, L.top[0], [at(15, -T - 5), at(11, -T - 2), at(11, -T + 6), at(17, -T + 4)]); }
   } else if (R) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [11, 11, 11]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [11, 11, 11], L.skin); ln(g, L.top[0], 2, ...at(-9, -T + 1), ...at(3, -T + 8), ...at(14, -T + 1)); }
@@ -883,4 +966,4 @@ function drawFigure(g, L, p, cloth) {
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; };
 const STAGE_W = 960, FLOOR = 322;
-const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem, devil: headDevil, budhi: headBudhi, sergie: headSergie, trang: headTrang, arbess: headArbess, arbrage: headArbRage };
+const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem, devil: headDevil, budhi: headBudhi, sergie: headSergie, trang: headTrang, arbess: headArbess, arbrage: headArbRage, energex: headEnergex, crew0: (g, f) => headCrew(g, f, 0), crew1: (g, f) => headCrew(g, f, 1), crew2: (g, f) => headCrew(g, f, 2), crew3: (g, f) => headCrew(g, f, 3) };

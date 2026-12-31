@@ -120,6 +120,7 @@ const Snd = (() => {
     ann: t => { osc('sine', 120, 30, t, .6, .55, sfx); hiss(t, .25, .25, 'lowpass', 1600, 160, .7, sfx); },
     zap: t => { for (let i = 0; i < 6; i++) { hiss(t + i * .022, .03, .75, 'bandpass', 2600 + (i * 911) % 2600, 1800, 2.5, sfx); osc('square', 1500 - i * 170 + (i % 2) * 420, 160, t + i * .022, .035, .13, sfx); } osc('sawtooth', 118, 58, t, .2, .24, sfx); }, volt: t => { osc('sawtooth', 90, 1500, t, .09, .24, sfx); hiss(t + .05, .32, .9, 'highpass', 1900, 5200, .7, sfx); osc('square', 1900, 70, t + .07, .3, .2, sfx); osc('sine', 160, 36, t + .06, .4, .8, sfx); }, slick: t => { hiss(t, .15, .5, 'bandpass', 700, 2600, 1.2, sfx); }, laser: t => { osc('sawtooth', 1250, 330, t, .42, .17, sfx); osc('square', 1262, 338, t, .42, .1, sfx); hiss(t, .45, .4, 'bandpass', 3800, 1200, 1.5, sfx); },
     vA: t => shout(t, 140, OH, AH, .2, .95), VA: t => { shout(t, 128, UH, OH, .22, 1); shout(t + .24, 150, AH, OH, .5, 1.1); }, oA: t => shout(t, 150, OH, UH, .19, .85), dA: t => cry(t, 142),
+    vE: t => shout(t, 232, AH, EE, .19, .9), VE: t => { shout(t, 214, OH, EE, .2, 1); shout(t + .22, 262, AH, AH, .44, 1); }, oE: t => shout(t, 250, AH, UH, .18, .85), dE: t => cry(t, 236),
     vD: t => shout(t, 156, AH, EE, .2, .95), VD: t => { shout(t, 146, OH, EE, .22, 1); shout(t + .24, 176, AH, AH, .48, 1.05); }, oD: t => shout(t, 164, AH, UH, .19, .85), dD: t => cry(t, 170),
     thunder: t => { hiss(t, .09, 1, 'highpass', 2200, 5200, .7, sfx); hiss(t + .03, 1.1, 1, 'lowpass', 1500, 90, .8, sfx); osc('sine', 88, 24, t + .02, .9, 1, sfx); osc('sawtooth', 1900, 60, t, .16, .24, sfx); }, zip: t => { for (let i = 0; i < 11; i++) hiss(t + i * .016, .012, .7, 'bandpass', 2000 + i * 210, 2400 + i * 210, 4, sfx); osc('square', 240, 120, t + .18, .05, .3, sfx); },
     lever: t => { hiss(t, .05, 1, 'lowpass', 2600, 300, 1, sfx); osc('sine', 190, 50, t, .16, 1, sfx); osc('square', 95, 60, t + .02, .1, .3, sfx); }, hum: t => { osc('sawtooth', 100, 100, t, .7, .1, sfx); osc('sine', 200, 200, t, .7, .12, sfx); },
@@ -272,8 +273,10 @@ const Snd = (() => {
     const v = [...L].sort((p, q) => score(q) - score(p))[0], n = v.name + ' ' + (v.voiceURI || ''); voices = { n: L.length, v, man: MAN.test(n) && !WOMAN.test(n) }; return v;
   }
   try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { voices = null; }); } catch (e) {}
-  function say(txt, big) {
+  function her() { const L = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); return L.find(v => /en.AU/i.test(v.lang) && WOMAN.test(v.name)) || L.find(v => WOMAN.test(v.name)) || null; }
+  function say(txt, big, she) {
     if (!opt.sfx) return; // where a device won't say who's a man, the pitch drops further to make sure he sounds like one
+    if (she) { try { const u = new SpeechSynthesisUtterance(txt), v = her(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.pitch = v ? 1.05 : 1.5; u.rate = 1.12; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} return; }
     try { const u = new SpeechSynthesisUtterance(txt), v = voice(), man = v && voices.man; if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.volume = 1; u.pitch = big ? (man ? .62 : .35) : man ? .9 : .5; u.rate = big ? .75 : 1.05; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); if (big) play('ann'); } catch (e) {}
   }
   return {
