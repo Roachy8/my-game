@@ -14,7 +14,7 @@ const Net = (() => {
   const view = (v, txt) => { for (const s of document.querySelectorAll('#online [data-v]')) s.hidden = !s.dataset.v.split(' ').includes(v); $('#online').dataset.now = v; if (txt !== undefined) $('#onote').textContent = txt; say(''); };
   const say = t => { $('#owarn').textContent = t; $('#owarn').hidden = !t; };
   const at = v => $('#online').dataset.now === v;
-  function chips() { for (const b of document.querySelectorAll('#ofighters button')) b.setAttribute('aria-pressed', b.dataset.id === H.pick()); }
+  function chips() { const id = H.pick(), g = $('#oplay canvas').getContext('2d'); g.clearRect(0, 0, 52, 52); if (H.face(id)) g.drawImage(H.face(id), 0, 0); $('#oplay b').textContent = H.label(id); }
   function named() { const n = clean($('#oname').value); if (!n) { say('Type your name first.'); $('#oname').focus(); return false; } myName = n; try { localStorage.setItem('foxname', n); } catch (e) {} return true; }
   function drawList() {
     if (!loaded) { $('#olist').textContent = ''; $('#olist').append(el('li', 'dim', 'Looking for games...')); return; }
@@ -53,7 +53,7 @@ const Net = (() => {
   const link = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('v', CFG.v); u.searchParams.set('join', room.id); return u.href; };
   async function share() { const url = link(), b = $('#oshare'); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Fox Fighters', text: myName + ' wants to fight you in Fox Fighters', url }); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Send link'; }, 2000); } catch (e) { if (e && e.name === 'AbortError') return; $('#olink').hidden = false; $('#olink').value = url; $('#olink').select(); } }
   // ---------- joining ----------
-  function ask(id, q) { if (!named()) return; if (q.fighter === H.pick()) { say(q.name + ' is already using ' + H.label(q.fighter) + '. Pick someone else, then join.'); return; } target = { id, q }; if (!q.locked) return join(''); $('#ojpw').value = ''; view('pw', q.name + "'s game is private. Enter the password to join."); $('#ojpw').focus(); }
+  function ask(id, q) { if (!named()) return; if (q.fighter === H.pick()) { say(q.name + ' is already using ' + H.label(q.fighter) + '. Tap Change to pick someone else.'); return; } target = { id, q }; if (!q.locked) return join(''); $('#ojpw').value = ''; view('pw', q.name + "'s game is private. Enter the password to join."); $('#ojpw').focus(); }
   async function join(pw) {
     if (busy || !target) return; busy = 1; const { id, q } = target; if (q.locked && !pw.trim()) { busy = 0; say('Enter the password.'); return; }
     const row = { uid: db.uid, name: myName, fighter: H.pick(), pw: q.locked ? await lockOf(id, pw.trim()) : '' };
@@ -126,13 +126,12 @@ const Net = (() => {
   const NEUTRAL = 1 | 1 << 2;
 
   function init(hooks) {
-    H = hooks; if (!CFG || !CFG.databaseURL) return; $('#net').hidden = false; $('#net').onclick = () => { Snd.init(); Snd.play('move'); open(); };
-    for (const id of H.ids) { const b = el('button'); b.dataset.id = id; b.append(H.face(id) ? (() => { const c = el('canvas'); c.width = c.height = 52; c.getContext('2d').drawImage(H.face(id), 0, 0); c.setAttribute('aria-hidden', 'true'); return c; })() : '', el('span', '', H.label(id))); b.onclick = () => { Snd.play('move'); H.setPick(id); chips(); say(''); }; $('#ofighters').append(b); }
+    H = hooks; if (!CFG || !CFG.databaseURL) return; $('#net').hidden = false; $('#net').onclick = () => { Snd.init(); Snd.play('move'); H.choose(); }; $('#ochange').onclick = () => { Snd.play('move'); H.choose(true); };
     const press = (a, b) => { a.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-pressed', 'false'); const on = a.id === 'opriv'; $('#opwrow').hidden = !on; if (on) $('#opw').focus(); say(''); };
     $('#opub').onclick = () => press($('#opub'), $('#opriv')); $('#opriv').onclick = () => press($('#opriv'), $('#opub')); $('#onew').onclick = () => { if (named()) { view('create'); for (const b of document.querySelectorAll('#ostages button')) b.setAttribute('aria-pressed', b.dataset.g === H.arena()); } };
     for (const [id, name] of H.stages) { const b = el('button', '', name); b.dataset.g = id; b.onclick = () => { H.setArena(id); for (const c of document.querySelectorAll('#ostages button')) c.setAttribute('aria-pressed', c === b); }; $('#ostages').append(b); }
     $('#ocreate').onsubmit = e => { e.preventDefault(); create(); }; $('#ojoin').onsubmit = e => { e.preventDefault(); join($('#ojpw').value); }; $('#oshare').onclick = share; $('#ohome').onclick = () => { drop(); if (listOff) { listOff(); listOff = null; } H.home(); }; for (const b of document.querySelectorAll('#online .oback')) b.onclick = () => { drop(); if (db) lobby(); else open(); };
-    addEventListener('pagehide', () => { if (S) S.bye(); }); if (invite) H.onEnter(open);
+    addEventListener('pagehide', () => { if (S) S.bye(); }); if (invite) H.onEnter(H.choose);
   }
-  return { init, leave, get on() { return S; }, _s: () => S && S.info() };
+  return { init, leave, open, get on() { return S; }, _s: () => S && S.info() };
 })();

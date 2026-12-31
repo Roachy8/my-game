@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Fox Fighters</title>
 <script>/* phones hold on to old copies, so ask what the newest build is and swap to it before anyone starts playing */
-(function(){var B=35;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+(function(){var B=36;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard or Erathema Pl with nowhere to park, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,13 +27,13 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #menu .card[aria-pressed=true]{box-shadow:0 0 0 3px #150b1c,0 0 34px 6px #ff8a1f99}#menu #keys,#menu .row span{text-shadow:0 1px 0 #0d0713,0 0 8px #0d0713,0 0 3px #0d0713}#menu .row button,#menu #go{box-shadow:0 0 0 3px #150b1c}
 h1{font:400 clamp(34px,8vw,84px)/.92 Bungee,Impact,sans-serif;margin:0;text-align:center;color:var(--sun);text-shadow:0 .06em 0 var(--hot),0 .12em 0 var(--ink)}
 h2{font:400 clamp(28px,6vw,52px)/1 Bungee,Impact,sans-serif;margin:0;color:var(--sun)}
-#cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;width:min(1240px,100%)}
-.card{position:relative;padding:0;background:var(--hot);border:5px solid var(--ink);overflow:hidden;text-align:left;filter:saturate(.45) brightness(.72)}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.card{position:relative;padding:0;background:var(--hot);border:5px solid var(--ink);overflow:hidden;text-align:left}
 .card[data-id=terry]{background:var(--sky)}.card[data-id=james]{background:#6f8a3a}.card[data-id=song]{background:#2a9d78}.card[data-id=clem]{background:#7d55c0}.card[data-id=arbess]{background:#a83a3c}.card[data-id=dan]{background:#c4861f}.card.cpu{filter:none}.card i:empty{display:none}
 .card{transition:transform .14s,filter .14s}.card:focus-visible{filter:none;transform:translateY(-6px)}@media(hover:hover){.card:hover{filter:none;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.card{transition:none;transform:none!important}}
 .card[aria-pressed=true]{filter:none;border-color:var(--sun)}
 .card.soon{background:#565560;cursor:not-allowed;filter:none!important;transform:none!important}.card.soon canvas{filter:grayscale(1) brightness(.62)}.card.soon b{color:#9a97a3}.card.soon em{position:absolute;left:0;right:0;top:0;padding:3px 2px;background:var(--ink);color:#d6d3dc;font-style:normal;font-weight:700;font-size:13px;line-height:1.3;text-align:center}.card.soon em::first-letter{text-transform:uppercase}
-.card canvas{display:block;width:100%;height:clamp(130px,27vh,250px);object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
+.card canvas{display:block;width:100%;height:clamp(84px,calc((100vh - 170px)/2 - 44px),270px);object-fit:cover;object-position:50% 18%;image-rendering:pixelated}
 .card b{position:absolute;left:0;right:0;bottom:0;padding:6px 12px;background:var(--ink);font:400 22px/1.2 Bungee,Impact,sans-serif}
 .card i{position:absolute;right:0;top:0;padding:2px 12px;background:var(--ink);font-style:normal;font-weight:700}
 .card[aria-pressed=true] i{background:var(--sun);color:var(--ink)}
@@ -79,32 +79,32 @@ body.playing{touch-action:none;user-select:none;-webkit-user-select:none}
  .touch.playing #turn{display:block;position:absolute;left:16px;right:16px;top:calc(60px + 56.25vw + env(safe-area-inset-top));margin:0;text-align:center;font-weight:700;color:var(--sun)}
 }
 @media (max-height:520px){.panel{gap:8px;padding-top:8px;padding-bottom:8px}#moves{font-size:14px}#moves dl{gap:1px 12px}#moves h3{font-size:16px;margin:0}.main{min-height:46px}#pause h2{font-size:24px}}
-@media (max-height:520px) and (orientation:landscape){
- #menu{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:repeat(6,auto);gap:5px 18px;align-items:center}
- #menu h1{grid-area:1/1/2/3;font-size:30px}#cards{grid-area:2/1/7/2;gap:6px}.card canvas{height:min(48vh,210px);object-position:50% 20%}
- #menu>:not(h1):not(#cards):not(#fire):not(#start){grid-column:2}#keys{font-size:14px}.row{gap:6px}.row button{padding:6px 12px;min-height:40px}
-}
-@media(max-width:480px){.card b{font-size:12px;padding:5px 4px}.card canvas{height:112px}#cards{gap:5px}.card{border-width:3px}.card i{padding:1px 6px;font-size:13px}#foes span{width:100%;text-align:center}}
-@media (max-height:520px) and (orientation:landscape){.card b{font-size:13px;padding:4px 5px}#foes span{display:none}.row button{padding:4px 10px;min-height:38px}}
-#stages button{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border:3px solid #150b1c}#stages button[aria-pressed=true]{border-color:var(--sun)}#stages canvas{display:block;width:96px;height:42px}
-@media (max-height:520px) and (orientation:landscape){#menu{grid-template-rows:repeat(7,auto)}#cards{grid-area:2/1/8/2}#stages span{display:none}#stages canvas{width:64px;height:28px}#stages button{padding:2px 8px 2px 2px;gap:6px}}@media (max-height:520px) and (orientation:landscape) and (max-width:760px){.row{gap:4px}.row button{padding:4px 7px;font-size:14px;min-height:36px}#stages canvas{width:44px;height:19px}#stages button{font-size:13px;padding:2px 6px 2px 2px}#keys{display:none}}
-@media(max-width:480px){#stages span{width:100%;text-align:center}#stages canvas{width:60px;height:26px}#stages button{padding:3px 8px 3px 3px;gap:6px;font-size:14px}}
-@media (max-height:520px) and (orientation:landscape){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card canvas{height:min(30vh,130px)}.card{border-width:3px}.row{gap:4px}.row button{padding:4px 7px;font-size:14px;min-height:36px}#stages canvas{width:44px;height:19px}#stages button{font-size:13px;padding:2px 6px 2px 2px}#keys{display:none}}@media (max-width:640px) and (orientation:portrait){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card canvas{height:96px}}
-@media (max-height:520px) and (orientation:landscape){#stages canvas{display:none}#stages button{padding:4px 8px}#stages{flex-wrap:nowrap;white-space:nowrap}}@media (max-height:520px) and (orientation:landscape) and (max-width:700px){#stages button{padding:4px 5px;font-size:12px}}
+@media (max-height:520px) and (orientation:landscape){.card b{font-size:13px;padding:4px 5px}.row button{padding:4px 10px;min-height:38px}}
 h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 @media (max-width:640px),(max-height:520px) and (orientation:landscape){.card.soon em{left:auto;padding:1px 6px}.card.soon em span{display:none}}
-#gorow{gap:12px}#net{background:#2f78c2!important;color:#fff;font-size:20px!important;padding:8px 24px}#again:disabled{opacity:.5}#livenote{margin:0}
+#net{background:#2f78c2!important;color:#fff}#again:disabled{opacity:.5}#livenote{margin:0}
 #online{background:#150b1cee;align-content:safe center}#online h2{margin:0;font:400 28px/1.1 Bungee,Impact,sans-serif;color:var(--sun)}#online h3{margin:0;font:700 17px/1.2 Barlow,sans-serif}
 .oblock{width:min(620px,100%);display:grid;gap:6px}.oblock label,.oblock>span,#ocreate>span{font-weight:700}.mid{justify-items:center;text-align:center}.mid p{margin:0}.big{font:700 21px/1.3 Barlow,sans-serif;margin:0;text-align:center;max-width:560px}
 #online input{width:100%;box-sizing:border-box;min-height:46px;padding:8px 14px;border:3px solid #5b4a68;background:#0d0713;color:var(--cream);font:600 18px/1.2 Barlow,sans-serif;border-radius:0}#online input:focus{outline:none;border-color:var(--sun)}#online small{font-size:14px;color:#c9b6d8}
-#ofighters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#ofighters button{display:grid;justify-items:center;gap:2px;padding:5px 2px;min-height:44px;background:#2a1c33;border:3px solid transparent;font-weight:700;font-size:14px}#ofighters button[aria-pressed=true]{border-color:var(--sun);background:#4a2f1c}#ofighters canvas{width:44px;height:44px;image-rendering:pixelated}
 #owarn{margin:0;padding:8px 14px;background:#7d1f1c;font-weight:700;width:min(620px,100%);box-sizing:border-box}.ohead{display:flex;justify-content:space-between;align-items:center;gap:10px}.btn.go{background:var(--sun);color:var(--ink)}
 #olist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:42vh;overflow:auto}#olist li{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#2a1c33}#olist li.inv{outline:3px solid var(--sun);outline-offset:-3px}#olist li div{flex:1;min-width:0;display:grid}#olist b{font-size:18px;overflow-wrap:anywhere}#olist li span{font-size:14px;color:#c9b6d8}#olist canvas{width:40px;height:40px;image-rendering:pixelated}#olist .btn{background:#2f78c2}#olist .dim{color:#c9b6d8;padding:14px}
 .row.left{justify-content:flex-start}#online .row button{background:#2a1c33}#online .row button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#ocreate .main{justify-self:center;margin-top:6px}#opwrow{display:grid;gap:4px}
 .dots::after{content:'...';animation:dots 1.4s steps(4) infinite;display:inline-block;width:1.2em;text-align:left;overflow:hidden;vertical-align:bottom;white-space:nowrap;font-style:normal}@keyframes dots{from{width:0}to{width:1.2em}}
 #stall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 26px;background:#150b1ce8;font:700 21px/1.3 Barlow,sans-serif;text-align:center;pointer-events:none}
-@media (max-width:480px){#ofighters{grid-template-columns:repeat(4,minmax(0,1fr))}#net{font-size:17px!important;padding:8px 16px}}
-@media (max-height:520px) and (orientation:landscape){#gorow{flex-wrap:nowrap}#gorow .main{min-height:40px;padding:4px 16px;font-size:18px!important}#online h2{font-size:20px}#ofighters canvas{width:30px;height:30px}#ofighters button{min-height:40px;font-size:13px;padding:2px}}
+@media (max-height:520px) and (orientation:landscape){#online h2{font-size:20px}}
+.step{display:grid;gap:12px;justify-items:center;width:100%}.step[data-step=home]{width:min(360px,86vw);gap:12px;margin-top:clamp(4px,3vh,30px)}.step .main,.step .sback,#any,#cog{box-shadow:0 0 0 3px #150b1c}
+.step[data-step=home] .main{width:100%;min-height:58px;font-size:22px!important}#quick{display:grid;gap:3px;justify-items:center;padding:10px 16px;min-height:78px!important;font-size:27px!important}#quick small{font:700 15px/1.2 Barlow,sans-serif}.main.alt{background:#3a2447!important;color:var(--cream)}
+#menu>#cog{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:3;width:52px;height:52px;display:grid;place-items:center;background:var(--ink);color:var(--cream)}
+.shead{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) minmax(92px,auto);align-items:center;gap:10px;width:100%}.shead h2{font-size:clamp(17px,3.4vw,34px);line-height:1.1;text-align:center;text-shadow:0 2px 0 #150b1c,0 0 12px #0d0713}.shead button{min-height:46px;padding:6px 14px;background:var(--ink);font-weight:700}.sback span{font-size:22px;line-height:0;vertical-align:-1px}#any{background:#3a2447!important}
+.step[data-step=pick]{width:min(1080px,100%)}.step[data-step=set]{width:min(980px,100%)}.step[data-step=opts]{width:min(640px,100%);gap:20px}.step[data-step=opts] #keys{line-height:1.9}
+.card.me{border-color:var(--sun);opacity:.78}.card.me i{background:var(--sun);color:var(--ink)}.card:active{border-color:var(--cream)}
+#setup{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;width:100%;align-items:center}#vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}#vs strong{font:400 clamp(20px,3vw,34px)/1 Bungee,Impact,sans-serif;color:var(--sun);text-shadow:0 2px 0 #150b1c}
+.vcard{border:5px solid var(--ink);overflow:hidden;background:#565560}.vcard canvas{display:block;width:100%;height:clamp(110px,calc(100vh - 190px),300px);object-fit:cover;object-position:50% 20%;image-rendering:pixelated}.vcard b{display:block;padding:6px 10px;background:var(--ink);font:400 18px/1.2 Bungee,Impact,sans-serif;text-align:center}#vfoe{transform:scaleX(-1)}.vcard.any #vfoe{transform:none}
+#setr{display:grid;gap:12px}.stepper{display:grid;grid-template-columns:54px auto minmax(0,1fr) 54px;align-items:center;background:var(--ink);min-height:60px;box-shadow:0 0 0 3px #150b1c}#stlevel{grid-template-columns:54px minmax(0,1fr) 54px}.stepper button{height:100%;min-height:60px;background:#3a2447;font:700 32px/1 Barlow,sans-serif}.stepper canvas{width:96px;height:42px;margin-left:10px}.mid0{text-align:center;padding:4px 6px;cursor:pointer;min-width:0}.mid0 small{display:block;font-size:13px;color:#c9b6d8}.mid0 b{font-size:19px;line-height:1.2}#go{width:100%;min-height:66px;font-size:32px!important}
+#oplay{display:flex;align-items:center;gap:12px;background:#2a1c33;padding:6px 10px}#oplay canvas{width:52px;height:52px;image-rendering:pixelated}#oplay div{flex:1;display:grid}#oplay b{font-size:20px;line-height:1.2}#oplay .btn{background:#4a3458}
+@media (orientation:portrait){.card canvas{height:clamp(84px,calc((100dvh - 100px)/4 - 44px),230px);object-position:50% 26%}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#setup{grid-template-columns:minmax(0,1fr)}.vcard canvas{height:clamp(130px,28vh,300px)}}
+@media (max-width:640px){.card b,.vcard b{font-size:16px;padding:5px 8px}.card,.vcard{border-width:4px}.shead{grid-template-columns:minmax(78px,auto) minmax(0,1fr) minmax(78px,auto);gap:6px}.shead button{padding:6px 10px}#cards{gap:7px}}
+@media (max-height:520px) and (orientation:landscape){.step{gap:8px}.step[data-step=home]{grid-template-columns:repeat(3,minmax(0,1fr));width:min(660px,88vw);margin-top:6px}.step[data-step=home] .main{min-height:56px;padding:6px 8px;font-size:17px!important}#quick{min-height:72px!important;font-size:22px!important;grid-column:1/-1}#menu h1{font-size:44px}.shead h2{font-size:20px}.shead button{min-height:42px}#cards{gap:7px}.card,.vcard{border-width:3px}.card canvas{height:clamp(80px,calc((100dvh - 78px)/2 - 34px),200px)}.card b,.vcard b{font-size:14px;padding:4px 8px}.vcard canvas{height:clamp(110px,calc(100dvh - 130px),260px)}.stepper,.stepper button{min-height:54px}#go{min-height:58px;font-size:26px!important}#setr{gap:9px}#setup{gap:16px}#stage .row button{padding:4px 10px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -116,7 +116,9 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <div id="btns"><button data-t="T" class="g">Throw</button><button data-t="S" class="sp">Special</button><button data-t="X" class="sx big">Charge</button><button data-t="B" class="g">Block</button><button data-t="P" class="big">Punch</button><button data-t="K" class="k big">Kick</button></div></div>
 <section id="menu" class="panel gate"><canvas id="fire" aria-hidden="true"></canvas><button id="start"><span class="kb">Click or press any key</span><span class="tc">Tap to start</span></button>
 <h1><svg viewBox="0 0 64 60" aria-hidden="true"><g stroke="#150b1c" stroke-width="4" stroke-linejoin="round"><path d="M6 4 24 16 40 16 58 4 60 30 48 46 32 57 16 46 4 30Z" fill="#f0742e"/><path d="M4 30 20 32 32 57 16 46ZM60 30 44 32 32 57 48 46Z" fill="#fff3e4"/><path d="M11 12 20 18 12 25ZM53 12 44 18 52 25Z" fill="#7a2340" stroke-width="2.5"/></g><path d="M15 28 27 33 24 37 18 35ZM49 28 37 33 40 37 46 35Z" fill="#150b1c"/><path d="M27 50h10l-5 7z" fill="#150b1c"/></svg>Fox Fighters</h1>
-<div id="cards">
+<button id="cog" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg></button>
+<div class="step" data-step="home"><button id="quick" class="main"><span>Quick fight</span><small></small></button><button id="cpu" class="main alt">Fight the CPU</button><button id="net" class="main" hidden>Play online</button><button id="train" class="main alt">Training</button></div>
+<div class="step" data-step="pick" hidden><div class="shead"><button class="sback"><span aria-hidden="true">‹</span> Back</button><h2 id="ask" aria-live="polite">Pick your fighter</h2><button id="any">Random</button></div><div id="cards">
 <button class="card" data-id="ricky"><canvas id="bust-ricky" width="230" height="230"></canvas><b>Ricky</b><i></i></button>
 <button class="card" data-id="terry"><canvas id="bust-terry" width="230" height="230"></canvas><b>Terry</b><i></i></button>
 <button class="card" data-id="james"><canvas id="bust-james" width="230" height="230"></canvas><b>James</b><i></i></button>
@@ -125,19 +127,15 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <button class="card" data-id="arbess"><canvas id="bust-arbess" width="230" height="230"></canvas><b>Arbess</b><i></i></button>
 <button class="card" data-id="dan"><canvas id="bust-dan" width="230" height="230"></canvas><b>Dan</b><i></i></button>
 <div class="card soon" role="img" aria-label="Allan, coming soon"><canvas id="bust-allan" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Allan</b><em aria-hidden="true"><span>Coming </span>soon</em></div>
-</div>
-<div class="row" id="foes"><span>Fight against</span><button data-f="ricky">Ricky</button><button data-f="terry">Terry</button><button data-f="james">James</button><button data-f="song">Song</button><button data-f="clem">Clem</button><button data-f="arbess">Arbess</button><button data-f="dan">Dan</button><button data-f="any">Random</button></div>
-<div class="row" id="stages"><span>Stage</span><button data-g="shed"><canvas width="160" height="70" aria-hidden="true"></canvas>Allan's Shed</button><button data-g="yard"><canvas width="160" height="70" aria-hidden="true"></canvas>Clem's Backyard</button><button data-g="street"><canvas width="160" height="70" aria-hidden="true"></canvas>Erathema Pl</button></div>
-<div class="row" id="levels"><button data-l="-1">Training</button><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
-<div class="row" id="gorow"><button id="go" class="main">Fight</button><button id="net" class="main" hidden>Play online</button></div>
-<p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p>
-<div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div>
+</div></div>
+<div class="step" data-step="set" hidden><div class="shead"><button class="sback"><span aria-hidden="true">‹</span> Back</button><h2>Ready?</h2><span></span></div><div id="setup"><div id="vs"><div class="vcard"><canvas id="vme" width="230" height="230" aria-hidden="true"></canvas><b></b></div><strong>VS</strong><div class="vcard"><canvas id="vfoe" width="230" height="230" aria-hidden="true"></canvas><b></b></div></div><div id="setr"><div class="stepper" id="ststage"><button data-d="-1" aria-label="Previous stage">‹</button><canvas width="160" height="70" aria-hidden="true"></canvas><div class="mid0"><small>Stage</small><b aria-live="polite"></b></div><button data-d="1" aria-label="Next stage">›</button></div><div class="stepper" id="stlevel"><button data-d="-1" aria-label="Previous difficulty">‹</button><div class="mid0"><small>Difficulty</small><b aria-live="polite"></b></div><button data-d="1" aria-label="Next difficulty">›</button></div><button id="go" class="main">Fight</button></div></div></div>
+<div class="step" data-step="opts" hidden><div class="shead"><button class="sback"><span aria-hidden="true">‹</span> Back</button><h2>Settings</h2><span></span></div><div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div><p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p></div>
 </section>
 <section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><p id="livenote" hidden>The fight keeps going while this is open.</p><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
 <section id="online" class="panel" hidden data-now="home"><h2>Play online</h2>
 <p id="onote" data-v="busy note pw" class="big" hidden></p>
 <div data-v="home create" class="oblock"><label for="oname">Your name</label><input id="oname" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
-<div data-v="home create" class="oblock"><span id="ofl">Your fighter</span><div id="ofighters" role="group" aria-labelledby="ofl"></div></div>
+<div data-v="home" class="oblock"><div id="oplay"><canvas width="52" height="52" aria-hidden="true"></canvas><div><small>Playing as</small><b></b></div><button id="ochange" class="btn">Change</button></div></div>
 <p id="owarn" role="alert" hidden></p>
 <div data-v="home" class="oblock"><div class="ohead"><h3>Open games</h3><button id="onew" class="btn go">Create game</button></div><ul id="olist" aria-live="polite"></ul></div>
 <form data-v="create" id="ocreate" class="oblock" hidden><span id="osl">Stage</span><div class="row left" id="ostages" role="group" aria-labelledby="osl"></div><span id="owl">Who can join?</span><div class="row left" role="group" aria-labelledby="owl"><button type="button" id="opub" aria-pressed="true">Anyone</button><button type="button" id="opriv" aria-pressed="false">Only with a password</button></div><small>Players connect directly to each other, so use a password if you only want mates.</small>
@@ -148,11 +146,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <div id="stall" role="status" hidden></div>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div><p id="onlinenote" role="status" hidden></p></section>
 </div>
-<script src="audio.js?v=35"></script>
-<script src="art.js?v=35"></script>
-<script src="stages.js?v=35"></script>
-<script src="online-config.js?v=35"></script>
-<script src="net.js?v=35"></script>
-<script src="game.js?v=35"></script>
+<script src="audio.js?v=36"></script>
+<script src="art.js?v=36"></script>
+<script src="stages.js?v=36"></script>
+<script src="online-config.js?v=36"></script>
+<script src="net.js?v=36"></script>
+<script src="game.js?v=36"></script>
 </body>
 </html>
