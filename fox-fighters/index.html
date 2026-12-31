@@ -91,6 +91,18 @@ body.playing{touch-action:none;user-select:none;-webkit-user-select:none}
 @media (max-height:520px) and (orientation:landscape){#stages canvas{display:none}#stages button{padding:4px 8px}#stages{flex-wrap:nowrap;white-space:nowrap}}@media (max-height:520px) and (orientation:landscape) and (max-width:700px){#stages button{padding:4px 5px;font-size:12px}}
 h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 @media (max-width:640px),(max-height:520px) and (orientation:landscape){.card.soon em{left:auto;padding:1px 6px}.card.soon em span{display:none}}
+#gorow{gap:12px}#net{background:#2f78c2!important;color:#fff;font-size:20px!important;padding:8px 24px}#again:disabled{opacity:.5}#livenote{margin:0}
+#online{background:#150b1cee;align-content:safe center}#online h2{margin:0;font:400 28px/1.1 Bungee,Impact,sans-serif;color:var(--sun)}#online h3{margin:0;font:700 17px/1.2 Barlow,sans-serif}
+.oblock{width:min(620px,100%);display:grid;gap:6px}.oblock label,.oblock>span,#ocreate>span{font-weight:700}.mid{justify-items:center;text-align:center}.mid p{margin:0}.big{font:700 21px/1.3 Barlow,sans-serif;margin:0;text-align:center;max-width:560px}
+#online input{width:100%;box-sizing:border-box;min-height:46px;padding:8px 14px;border:3px solid #5b4a68;background:#0d0713;color:var(--cream);font:600 18px/1.2 Barlow,sans-serif;border-radius:0}#online input:focus{outline:none;border-color:var(--sun)}#online small{font-size:14px;color:#c9b6d8}
+#ofighters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#ofighters button{display:grid;justify-items:center;gap:2px;padding:5px 2px;min-height:44px;background:#2a1c33;border:3px solid transparent;font-weight:700;font-size:14px}#ofighters button[aria-pressed=true]{border-color:var(--sun);background:#4a2f1c}#ofighters canvas{width:44px;height:44px;image-rendering:pixelated}
+#owarn{margin:0;padding:8px 14px;background:#7d1f1c;font-weight:700;width:min(620px,100%);box-sizing:border-box}.ohead{display:flex;justify-content:space-between;align-items:center;gap:10px}.btn.go{background:var(--sun);color:var(--ink)}
+#olist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:42vh;overflow:auto}#olist li{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#2a1c33}#olist li.inv{outline:3px solid var(--sun);outline-offset:-3px}#olist li div{flex:1;min-width:0;display:grid}#olist b{font-size:18px;overflow-wrap:anywhere}#olist li span{font-size:14px;color:#c9b6d8}#olist canvas{width:40px;height:40px;image-rendering:pixelated}#olist .btn{background:#2f78c2}#olist .dim{color:#c9b6d8;padding:14px}
+.row.left{justify-content:flex-start}#online .row button{background:#2a1c33}#online .row button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#ocreate .main{justify-self:center;margin-top:6px}#opwrow{display:grid;gap:4px}
+.dots::after{content:'...';animation:dots 1.4s steps(4) infinite;display:inline-block;width:1.2em;text-align:left;overflow:hidden;vertical-align:bottom;white-space:nowrap;font-style:normal}@keyframes dots{from{width:0}to{width:1.2em}}
+#stall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 26px;background:#150b1ce8;font:700 21px/1.3 Barlow,sans-serif;text-align:center;pointer-events:none}
+@media (max-width:480px){#ofighters{grid-template-columns:repeat(4,minmax(0,1fr))}#net{font-size:17px!important;padding:8px 16px}}
+@media (max-height:520px) and (orientation:landscape){#gorow{flex-wrap:nowrap}#gorow .main{min-height:40px;padding:4px 16px;font-size:18px!important}#online h2{font-size:20px}#ofighters canvas{width:30px;height:30px}#ofighters button{min-height:40px;font-size:13px;padding:2px}}
 </style>
 </head>
 <body>
@@ -115,16 +127,30 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <div class="row" id="foes"><span>Fight against</span><button data-f="ricky">Ricky</button><button data-f="terry">Terry</button><button data-f="james">James</button><button data-f="song">Song</button><button data-f="clem">Clem</button><button data-f="arbess">Arbess</button><button data-f="dan">Dan</button><button data-f="any">Random</button></div>
 <div class="row" id="stages"><span>Stage</span><button data-g="shed"><canvas width="160" height="70" aria-hidden="true"></canvas>Allan's Shed</button><button data-g="yard"><canvas width="160" height="70" aria-hidden="true"></canvas>Clem's Backyard</button><button data-g="street"><canvas width="160" height="70" aria-hidden="true"></canvas>Erathema Pl</button></div>
 <div class="row" id="levels"><button data-l="-1">Training</button><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
-<button id="go" class="main">Fight</button>
+<div class="row" id="gorow"><button id="go" class="main">Fight</button><button id="net" class="main" hidden>Play online</button></div>
 <p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> throw, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p>
 <div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div>
 </section>
-<section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
-<section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div></section>
+<section id="pause" class="panel" hidden><h2>Move list</h2><div class="row"><button id="resume" class="main">Resume</button><button data-snd="music"></button><button data-snd="sfx"></button><button class="home">Quit to menu</button></div><p id="livenote" hidden>The fight keeps going while this is open.</p><div id="moves"></div><p style="margin:0">Hold the arrow, then tap the button. Arrows assume you face right.</p></section>
+<section id="online" class="panel" hidden data-now="home"><h2>Play online</h2>
+<p id="onote" data-v="busy note pw" class="big" hidden></p>
+<div data-v="home create" class="oblock"><label for="oname">Your name</label><input id="oname" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+<div data-v="home create" class="oblock"><span id="ofl">Your fighter</span><div id="ofighters" role="group" aria-labelledby="ofl"></div></div>
+<p id="owarn" role="alert" hidden></p>
+<div data-v="home" class="oblock"><div class="ohead"><h3>Open games</h3><button id="onew" class="btn go">Create game</button></div><ul id="olist" aria-live="polite"></ul></div>
+<form data-v="create" id="ocreate" class="oblock" hidden><span id="osl">Stage</span><div class="row left" id="ostages" role="group" aria-labelledby="osl"></div><span id="owl">Who can join?</span><div class="row left" role="group" aria-labelledby="owl"><button type="button" id="opub" aria-pressed="true">Anyone</button><button type="button" id="opriv" aria-pressed="false">Only with a password</button></div><small>Players connect directly to each other, so use a password if you only want mates.</small>
+<div id="opwrow" hidden><label for="opw">Game password</label><input id="opw" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true"><small>Make up a new one for this game. Don't reuse a real password.</small></div><button class="main">Create game</button></form>
+<div data-v="wait" class="oblock mid" hidden><p class="big">Waiting for someone to join<i class="dots"></i></p><p id="owait"></p><button id="oshare" class="main">Send link</button><input id="olink" readonly hidden aria-label="Game link"><small>Keep this screen open. If you switch apps to send the link, come straight back.</small></div>
+<form data-v="pw" id="ojoin" class="oblock mid" hidden><label for="ojpw">Game password</label><input id="ojpw" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true"><button class="main">Join game</button></form>
+<div class="row"><button class="oback" data-v="create wait pw busy note">Back</button><button id="ohome" data-v="home note">Main menu</button></div></section>
+<div id="stall" role="status" hidden></div>
+<section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div><p id="onlinenote" role="status" hidden></p></section>
 </div>
-<script src="audio.js?v=32"></script>
-<script src="art.js?v=32"></script>
-<script src="stages.js?v=32"></script>
-<script src="game.js?v=32"></script>
+<script src="audio.js?v=33"></script>
+<script src="art.js?v=33"></script>
+<script src="stages.js?v=33"></script>
+<script src="online-config.js?v=33"></script>
+<script src="net.js?v=33"></script>
+<script src="game.js?v=33"></script>
 </body>
 </html>
