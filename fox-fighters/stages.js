@@ -242,5 +242,5 @@ let G = null, F = []; // the match as it stands, handed over every frame so the 
   })();
 
   const ALL = { shed: { name: "Allan's Shed", ...shed }, yard: { name: "Clem's Backyard", ...yard }, street: { name: 'Erathema Pl', ...street } };
-  return { ALL, id: 'shed', see(g, f) { G = g; F = f; }, draw(g, cam, t) { ALL[this.id].draw(g, cam, t); }, thumb(c, id) { const [a, g] = mk(640, 360); ALL[id].draw(g, { shed: 200, yard: 110, street: 150 }[id], 60); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(a, 0, 30, 640, 280, 0, 0, c.width, c.height); } };
+  return { ALL, id: 'shed', see(g, f) { G = g; F = f; }, draw(g, cam, t) { ALL[this.id].draw(g, cam, t); }, thumb(c, id) { const [a, g] = mk(640, 360); ALL[id].draw(g, { shed: 200, yard: 110, street: 150 }[id], 60); const q = c.getContext('2d'); q.clearRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, 0, 30, 640, 280, 0, 0, c.width, c.height); } };
 })();
