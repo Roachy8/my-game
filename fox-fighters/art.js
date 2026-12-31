@@ -50,23 +50,23 @@ const LOOK = {
   energex: { // electrical inspector: yellow and grey hi-vis, reflective tape, hard hat with a sun brim, leather gloves
     name: 'ENERGEX', face: ['#f8cba4', '#e0a078', '#a5694a'], skin: ['#f8cba4', '#e0a078', '#a5694a'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
     T: 56, up: 29.5, fo: 29, th: 42, sh: 42, arm: [11.4, 11, 9], fore: [9, 9, 7.6], thigh: [15.5, 14, 11.5], shin: [11, 11, 10], fist: 7.8, head: .97,
-    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#5a2a1a', '#8f4826', '#c06c38', '#c0505a', '#8a2f38', '#fff6ea', '#e07a66']
+    pal: ['#14243f', '#ffd23f', '#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#5a2a1a', '#8f4826', '#c06c38', '#c0505a', '#8a2f38', '#fff6ea', '#e07a66']
   },
   crew0: { crew: 1, name: 'CREW', skin: ['#e2a878', '#bd7f52', '#80512f'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
     T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
-    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#1d1512', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+    pal: ['#14243f', '#ffd23f', '#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#1d1512', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
   },
   crew1: { crew: 1, name: 'CREW', skin: ['#f8cfa8', '#e0a47c', '#a56c4c'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
     T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
-    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#a8622c', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+    pal: ['#14243f', '#ffd23f', '#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#a8622c', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
   },
   crew2: { crew: 1, name: 'CREW', skin: ['#a8714a', '#7d4d30', '#52301d'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
     T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
-    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#17100e', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+    pal: ['#14243f', '#ffd23f', '#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#17100e', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
   },
   crew3: { crew: 1, name: 'CREW', skin: ['#f3c49c', '#d59a70', '#96633f'], top: ['#ffdc55', '#f7b718', '#b97f0c'], leg: ['#8b92a0', '#666d7b', '#404653'], glove: ['#f3ead6', '#d3c6a8', '#94866a'],
     T: 59, up: 30.5, fo: 30, th: 42.5, sh: 42.5, arm: [13, 12.6, 10], fore: [10, 10, 8.4], thigh: [16.5, 15, 12.5], shin: [12, 12, 10.6], fist: 8.6, head: 1,
-    pal: ['#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#8d8f96', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
+    pal: ['#14243f', '#ffd23f', '#eef0ea', '#c9ccc4', '#8f938c', '#8b92a0', '#666d7b', '#404653', '#ffffff', '#cfd4de', '#c6ccd8', '#e4e8f0', '#2f7a5c', '#1b4c3a', '#15161d', '#4c5468', '#8c98b4', '#a86c3c', '#7a4a26', '#50301a', '#d92a2a', '#a83238', '#8d8f96', '#d8c49a', '#a8925f', '#3b4258', '#23283a', '#58627c']
   },
   arbess: { // white knitted polo, grey-green chinos, black boots and a sports watch
     name: 'ARBESS', skin: ['#ebb181', '#d19663', '#925c3a'], top: ['#ffffff', '#e9e6df', '#b9b6b4'], leg: ['#8f8d80', '#6b6a60', '#44443e'],
@@ -675,9 +675,14 @@ const YEL = '#f7b718', TAPE = ['#eef0ea', '#c9ccc4', '#8f938c'], GLV = ['#f3ead6
 function hardHat(g, flap, wide = 1) { // white hard hat with a wide sun brim and a cloth flap down the back
   if (flap) { const b = [[-20, -14], [-34, -8], [-31, 12], [-25, 27], [-13, 26], [-9, 8], [-10, -12]]; ob(g, b, 2.4); fb(g, flap[1], b); fb(g, flap[0], [[-19, -12], [-30, -6], [-28, 9], [-23, 21], [-17, 20], [-15, 0]]); ln(g, INK, 1.1, -22, -6, -21, 20); }
 }
+function crewBadge(g, x, y, R) { // the inspectors' own badge: a padlock with a bolt on it, inside a hex nut. R is the nut's radius
+  g.save(); g.translate(x, y); g.scale(R / 50, R / 50); const hex = q => Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3) * q, Math.sin(i * Math.PI / 3) * q]);
+  const poly = (c, a) => { g.beginPath(); a.forEach(q => g.lineTo(...q)); g.closePath(); g.fillStyle = c; g.fill(); }; poly(INK, hex(56)); poly('#ffd23f', hex(50)); poly('#14243f', hex(40)); g.lineCap = 'butt'; g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.moveTo(-13, -3); g.lineTo(-13, -13); g.arc(0, -13, 13, Math.PI, 0); g.lineTo(13, -3); g.stroke();
+  RB(g, '#d92a2a', -22, -6, 44, 33); poly('#ffffff', [[5, -4], [-12, 13], [-2, 13], [-6, 26], [12, 8], [2, 8]]); g.restore();
+}
 function hatTop(g, brim) {
   const r = [[-37, -11], [-24, -20], [0, -23], [22, -20], [37, -11], [30, -8], [16, -13.6], [0, -15], [-18, -12.6], [-30, -7]]; ob(g, r, 2.4); fb(g, brim[1], r); fb(g, brim[0], [[-32, -12], [-20, -18.6], [0, -21], [20, -18.6], [32, -12], [16, -16], [0, -17.6], [-18, -15.6]]);
-  const d = [[-20, -18], [-20, -30], [-12, -40], [2, -43], [15, -38], [21, -28], [21, -18], [0, -20.4]]; ob(g, d, 2.4); fb(g, '#c6ccd8', d); fb(g, '#ffffff', [[-15, -21], [-15, -30], [-8, -38], [3, -40.6], [13, -36], [18, -27], [18, -21], [2, -22.6]]); fb(g, '#e4e8f0', [[-19, -20], [-18, -30], [-11, -38], [-13, -28], [-13, -21]]); ln(g, '#c6ccd8', 2, 1, -41, 5, -30, 6, -23); ln(g, '#ffffff', 2.4, -7, -36, -2, -39);
+  const d = [[-20, -18], [-20, -30], [-12, -40], [2, -43], [15, -38], [21, -28], [21, -18], [0, -20.4]]; ob(g, d, 2.4); fb(g, '#c6ccd8', d); fb(g, '#ffffff', [[-15, -21], [-15, -30], [-8, -38], [3, -40.6], [13, -36], [18, -27], [18, -21], [2, -22.6]]); fb(g, '#e4e8f0', [[-19, -20], [-18, -30], [-11, -38], [-13, -28], [-13, -21]]); ln(g, '#c6ccd8', 2, 1, -41, 5, -30, 6, -23); ln(g, '#ffffff', 2.4, -7, -36, -2, -39); crewBadge(g, 7, -29, 7.4);
 }
 function headEnergex(g, f, D = 0) {
   const [l, m, d] = LOOK.energex.face, H = '#5a2a1a', H2 = '#8f4826', H3 = '#c06c38';
@@ -865,7 +870,7 @@ function drawFigure(g, L, p, cloth) {
     const k = L.crew ? 3 : 0, o = [[-19 - k, -T + 2], [-8, -T - 4], [8, -T - 4], [17 + k, -T + 3], [21 + k, -T + 15], [18 + k, -27], [19 + k * .7, -8], [21 + k * .5 + sw * .15, 9], [2, 12], [-19 - k * .5 - sw * .15, 10], [-18 - k * .7, -8], [-16 - k, -27], [-23 - k, -T + 15]];
     ob(g, o, 2.4); g.save(); g.beginPath(); o.forEach(p => g.lineTo(...p)); g.closePath(); g.clip(); RB(g, L.top[2], -40, -90, 90, 120); fb(g, L.top[1], [[-13 - k, -T - 6], [40, -T - 6], [40, 20], [-10 - k, 20], [-11 - k, -20], [-16 - k, -T + 12]]); fb(g, L.top[0], [[3, -T + 6], [18, -T + 6], [20, -30], [14, -26], [4, -30]]); RB(g, L.leg[2], -40, -9, 90, 40); RB(g, L.leg[1], -12 - k, -9, 70, 40); RB(g, L.leg[0], 4, -7, 9, 14);
     for (const y of [-T + 25, -15]) { RB(g, '#8f938c', -40, y - 1.2, 90, 9.4); RB(g, '#c9ccc4', -40, y, 90, 7); RB(g, '#eef0ea', -10, y, 60, 7); } g.restore();
-    ln(g, L.top[2], 1.3, 6, -T + 6, 7, -9); for (const x of [-10, 11]) { RB(g, L.top[2], x - .8, -T + 13, 12, 11); RB(g, L.top[1], x + .4, -T + 14.4, 9.6, 8.6); RB(g, L.top[0], x + .4, -T + 13.6, 9.6, 3); } RB(g, INK, 13, -T + 8, 2.4, 8); RB(g, '#ffffff', 16.6, -T + 9, 1.6, 6);
+    ln(g, L.top[2], 1.3, 6, -T + 6, 7, -9); for (const x of [-10, 11]) { RB(g, L.top[2], x - .8, -T + 13, 12, 11); RB(g, L.top[1], x + .4, -T + 14.4, 9.6, 8.6); RB(g, L.top[0], x + .4, -T + 13.6, 9.6, 3); } RB(g, INK, 13, -T + 8, 2.4, 8); RB(g, '#ffffff', 16.6, -T + 9, 1.6, 6); crewBadge(g, 17, -T + 19.4, 5.6);
     if (D > 0) { ln(g, L.leg[2], 3, -9, -30, -3, -34); } if (D > 1) { fb(g, L.leg[2], [[8, -26], [16, -29], [18, -24], [11, -21]]); ln(g, L.leg[2], 2, -12, -4, -5, -6); } if (D > 2) { fb(g, L.leg[2], [[-14, -T + 20], [-6, -T + 17], [-4, -T + 24], [-11, -T + 26]]); }
   } else if (AR) { // white textured knit polo with a short zip and ribbed hem
     const o = [[-22, -T + 1], [-8, -T - 4], [8, -T - 4], [19, -T + 2], [25, -T + 14], [23, -28], [22, -10], [23 + sw * .15, 8], [2, 11], [-20 - sw * .15, 9], [-21, -10], [-21, -30], [-27, -T + 14]];
