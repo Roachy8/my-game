@@ -159,7 +159,7 @@ let G = null, F = []; // the match as it stands, handed over every frame so the 
     return { draw };
   })();
 
-  // ===== The Cul-de-Sac: a new estate, nowhere to park, and the whole street out to watch =====
+  // ===== Erathema Pl: a new estate, nowhere to park, and the whole street out to watch =====
   const street = (() => {
     const [sky, s] = mk(720, 230), [far, f] = mk(800, 230), [mid, m] = mk(960, 300), F1 = 284;
     { const q = s.createLinearGradient(0, 0, 0, 230); [[0, '#4f8fdc'], [.45, '#8dbcf0'], [.8, '#d6e8f6'], [1, '#fff3da']].forEach(p => q.addColorStop(...p)); s.fillStyle = q; s.fillRect(0, 0, 720, 230); for (const [r, a] of [[190, .16], [130, .22], [84, .34], [46, .8], [28, 1]]) { s.globalAlpha = a; el(s, '#fffdf0', 430, 74, r, r); } s.globalAlpha = 1; for (const [x, y, k] of [[120, 56, 1], [250, 100, .7], [620, 46, 1.1]]) for (const [a, b, r] of [[-30, 3, 13], [-10, -4, 18], [14, -5, 19], [36, 3, 12]]) el(s, '#ffffffd0', x + a * k, y + b * k, r * k * 1.3, r * .5 * k); }
@@ -241,6 +241,6 @@ let G = null, F = []; // the match as it stands, handed over every frame so the 
     return { draw };
   })();
 
-  const ALL = { shed: { name: "Allan's Shed", ...shed }, yard: { name: "Clem's Backyard", ...yard }, street: { name: 'The Cul-de-Sac', ...street } };
+  const ALL = { shed: { name: "Allan's Shed", ...shed }, yard: { name: "Clem's Backyard", ...yard }, street: { name: 'Erathema Pl', ...street } };
   return { ALL, id: 'shed', see(g, f) { G = g; F = f; }, draw(g, cam, t) { ALL[this.id].draw(g, cam, t); }, thumb(c, id) { const [a, g] = mk(640, 360); ALL[id].draw(g, { shed: 200, yard: 110, street: 150 }[id], 60); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(a, 0, 30, 640, 280, 0, 0, c.width, c.height); } };
 })();

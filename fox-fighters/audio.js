@@ -194,7 +194,7 @@ const Snd = (() => {
   const M2 = ['G5 - - - - - E5 - G5 - - - C6 - - -', 'A5 - - - - - F#5 - A5 - - - D6 - - -', 'B5 - - - - - G5 - E5 - - - G5 - B5 -', 'D6 - - - - - B5 - G5 - - - B5 - D6 -', 'E6 - - - D6 - C6 - G5 - - - C6 - E6 -', 'D6 - - - C6 - A5 - F#5 - - - A5 - D6 -', 'D#6 - - - - - B5 - F#5 - - - B5 - D#6 -', 'E6 - - - - - - - B5 - - - E6 - - -'], M2c = ['C', 'D', 'Em', 'G', 'C', 'D', 'B', 'Em'];
   const M3 = ['E4 - - - . . E4 F4 - - - - . . . .', 'E4 - - - . . E4 G4 - - - - . . F#4 F4', 'C5 - - - . . C5 D5 - - - - . . . .', 'B4 - - - D#5 - - - F#5 - - - B5 - - -'], M3c = ['Em', 'Em', 'C', 'B'];
   const steel = [...phrase(M0, M0c, 0), ...phrase(M1, M1c, 1), ...phrase(M0, M0c, 0), ...phrase(M2, M2c, 2), ...phrase(M3, M3c, 3), ...phrase(M1, M1c, 1), ...phrase(M2, M2c, 2, 2)];
-  // ---- the cul-de-sac: "No Standing Any Time", the same band on a different street, original, in A minor and quicker
+  // ---- Erathema Pl: "No Standing Any Time", the same band on a different street, original, in A minor and quicker
   Object.assign(MC, { F: [41, 4], Dm: [38, 3], E: [40, 4] });
   const S0 = ['A4 . A4 C5 . A4 E5 . D5 . C5 . A4 G4 A4 .', 'A4 . A4 C5 . A4 F5 . E5 . C5 . A4 C5 D5 .', 'B4 . B4 D5 . B4 G5 . F5 . D5 . B4 D5 E5 .', 'E5 - - - G#4 - B4 - E5 - - - D5 C5 B4 G#4'], S0c = ['Am', 'F', 'G', 'E'];
   const S1 = ['A5 - - - - - G5 - E5 - - - C5 - E5 -', 'F5 - - - - - E5 - C5 - - - A4 - C5 -', 'E5 - - - G5 - - - C6 - - - G5 - E5 -', 'D5 - - - - - B4 - D5 - - - G5 - - -', 'A5 - - - - - B5 - C6 - - - B5 - A5 -', 'A5 - - - F5 - - - C5 - - - F5 - A5 -', 'F5 - - - D5 - F5 - A5 - - - F5 - D5 -', 'E5 - - - - - - - G#5 - - - B5 - - -'], S1c = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E'];
