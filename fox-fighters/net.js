@@ -50,7 +50,7 @@ const Net = (() => {
     $('#owait').textContent = priv ? 'Private game. Send the link, and tell them the password: ' + pw.trim() : 'Your game is in the public list. You can send the link to a mate too.'; if (!S) view('wait');
     room.beat = setInterval(() => { if (room && !S) db.set('rooms/' + id + '/t', db.now).catch(() => {}); }, 60000);
   }
-  const link = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('join', room.id); return u.href; };
+  const link = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('v', CFG.v); u.searchParams.set('join', room.id); return u.href; };
   async function share() { const url = link(), b = $('#oshare'); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Fox Fighters', text: myName + ' wants to fight you in Fox Fighters', url }); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Send link'; }, 2000); } catch (e) { if (e && e.name === 'AbortError') return; $('#olink').hidden = false; $('#olink').value = url; $('#olink').select(); } }
   // ---------- joining ----------
   function ask(id, q) { if (!named()) return; if (q.fighter === H.pick()) { say(q.name + ' is already using ' + H.label(q.fighter) + '. Pick someone else, then join.'); return; } target = { id, q }; if (!q.locked) return join(''); $('#ojpw').value = ''; view('pw', q.name + "'s game is private. Enter the password to join."); $('#ojpw').focus(); }
