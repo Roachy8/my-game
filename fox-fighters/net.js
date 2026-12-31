@@ -6,7 +6,7 @@ const Net = (() => {
   const clean = s => s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const rid = () => { const a = crypto.getRandomValues(new Uint8Array(8)); return [...a].map(v => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join(''); };
   const lockOf = async (id, pw) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fox:' + id + ':' + pw)))].map(v => v.toString(16).padStart(2, '0')).join('');
-  let myName = '', invite = null, list = {}, skew = 0, listOff = null, target = null;
+  let loaded = false, myName = '', invite = null, list = {}, skew = 0, listOff = null, target = null;
   try { myName = clean(localStorage.getItem('foxname') || ''); } catch (e) {}
   try { const q = new URLSearchParams(location.search).get('join'); if (q && /^[a-z0-9]{8}$/.test(q)) invite = q; } catch (e) {}
 
@@ -17,6 +17,7 @@ const Net = (() => {
   function chips() { for (const b of document.querySelectorAll('#ofighters button')) b.setAttribute('aria-pressed', b.dataset.id === H.pick()); }
   function named() { const n = clean($('#oname').value); if (!n) { say('Type your name first.'); $('#oname').focus(); return false; } myName = n; try { localStorage.setItem('foxname', n); } catch (e) {} return true; }
   function drawList() {
+    if (!loaded) { $('#olist').textContent = ''; $('#olist').append(el('li', 'dim', 'Looking for games...')); return; }
     const box = $('#olist'), now = Date.now() + skew, all = Object.entries(list).filter(([id, q]) => q && q.open && q.uid !== db.uid && now - q.t < 200000).sort((a, b) => (b[0] === invite) - (a[0] === invite) || b[1].t - a[1].t); box.textContent = '';
     if (invite && !list[invite]) box.append(el('li', 'dim', "Your mate's game isn't open right now. It'll show up here when they're back on the game screen."));
     for (const [id, q] of all) {
@@ -34,7 +35,7 @@ const Net = (() => {
     try { await hello(); } catch (e) { console.warn(e); view('note', "Couldn't reach the online service. Check your connection and try again."); return; }
     if (!at('busy')) return; lobby();
   }
-  function lobby(msg) { H.show('online'); view('home'); if (msg) say(msg); chips(); drawList(); if (!listOff) listOff = db.rooms(Date.now() + skew - 3600000, v => { list = Object.fromEntries(Object.entries(v).filter(([id, q]) => /^[a-z0-9]{8}$/.test(id) && q && typeof q.name === 'string' && H.label(q.fighter) && H.stage(q.stage)).map(([id, q]) => [id, { ...q, name: clean(q.name) || 'Player' }])); if (at('home')) drawList(); }, () => say("Couldn't load the list of games.")); }
+  function lobby(msg) { H.show('online'); view('home'); if (msg) say(msg); chips(); drawList(); if (!listOff) listOff = db.rooms(Date.now() + skew - 3600000, v => { loaded = true; list = Object.fromEntries(Object.entries(v).filter(([id, q]) => /^[a-z0-9]{8}$/.test(id) && q && typeof q.name === 'string' && H.label(q.fighter) && H.stage(q.stage)).map(([id, q]) => [id, { ...q, name: clean(q.name) || 'Player' }])); if (at('home')) drawList(); }, () => say("Couldn't load the list of games.")); }
 
   // ---------- hosting ----------
   const wipe = id => ({ ['rooms/' + id]: null, ['locks/' + id]: null, ['joins/' + id]: null, ['wires/' + id]: null });

@@ -1280,7 +1280,7 @@ function gauge(g, f) {
   g.save(); g.beginPath(); g.rect(14, 14, 78, 78); g.fillStyle = BG[f.id]; g.fill(); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(faces[f.id][G.demo ? 0 : f.worn], 14 + (f.flash ? (tick % 2 ? 4 : -4) : 0), 14, 78, 78); g.restore(); g.strokeStyle = rg ? (tick % 16 < 8 ? '#ff3b2e' : '#ffb02e') : '#150b1c'; g.lineWidth = rg ? 6 : 5; g.strokeRect(14, 14, 78, 78);
   g.restore();
   const al = f.side ? 'right' : 'left', X = v => f.side ? 1280 - v : v;
-  text(g, f.L.name, X(108), 92, 25, '#fff3e4', al); const nameW = g.measureText(f.L.name).width; if (G.net || f.side !== G.me) text(g, G.net ? G.net.names[f.side] : G.level < 0 ? 'DUMMY' : 'CPU', X(120 + nameW), 93, 16, '#c9b6d8', al, 5);
+  text(g, f.L.name, X(108), 92, 25, '#fff3e4', al); const nameW = g.measureText(f.L.name).width; if (G.net || f.side !== G.me) text(g, G.net ? G.net.names[f.side] : G.level < 0 ? 'DUMMY' : 'CPU', X(120 + nameW), 93, G.net ? 21 : 16, G.net ? '#ffd23f' : '#c9b6d8', al, 5);
   text(g, full ? 'SUPER READY' : 'SUPER', X(touch ? 396 : 108), touch ? 121 : 654, 19, full ? f.C.col : '#fff3e4', al, 5);
   if (rg && !f.rageUsed) text(g, 'RAGE', X(16), 122, 26, tick % 14 < 7 ? '#ff5a3c' : '#ffe27a', al, 6);
   if (rg && !f.rageUsed && f.side === G.me && G.phase === 'fight') text(g, touch ? 'TAP RAGE!' : 'SPACE FOR RAGE MOVE', X(touch ? 24 : 108), touch ? 160 : 624, 24, tick % 20 < 10 ? '#ff7a4c' : '#fff1a8', al, 6);
