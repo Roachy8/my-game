@@ -1468,18 +1468,19 @@ function stepFire() {
   for (const q of embers) { q.y -= q.vy * (1 + flare * .8); q.x += Math.sin(q.l * .06 + q.p) * q.a; const u = 1 - q.l / q.m, X = q.x | 0, Y = q.y | 0; if (q.b) { fireG.globalAlpha = .28 * u; fireG.fillStyle = '#ff8a1f'; fireG.fillRect(X - 1, Y - 1, 4, 4); } fireG.globalAlpha = Math.min(1, u * 2.2); fireG.fillStyle = u > .62 ? '#ffe9a0' : u > .32 ? '#ff9a2a' : '#d63a1c'; fireG.fillRect(X, Y, q.b ? 2 : 1, q.b ? 2 : 1); if (u > .4) { fireG.globalAlpha = .4 * u; fireG.fillRect(X, Y + (q.b ? 2 : 1), 1, 2); } }
   fireG.globalAlpha = 1;
 }
+bust('allan', 0); // on the poster, not in the ring yet
 let sized = '';
 const lively = {}; // frames each portrait has been moving for
 function stepBusts() {
   if ($('#menu').hidden || ++bt % 2) return; if (!still.matches || sized !== innerWidth + 'x' + innerHeight) { sized = innerWidth + 'x' + innerHeight; stepFire(); } if (still.matches) return;
   for (const id in BUST) { const on = hot ? id === hot : id === pick; if (on) { lively[id] = (lively[id] ?? -2) + 2; bust(id, 4, lively[id]); } else if (lively[id] !== undefined) { delete lively[id]; bust(id, id === pick ? 4 : 0); } }
 }
-document.querySelectorAll('.card').forEach(b => {
+document.querySelectorAll('.card:not(.soon)').forEach(b => {
   b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hot = b.dataset.id; }); b.addEventListener('pointerleave', () => { hot = null; });
   b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hot = b.dataset.id; }); b.addEventListener('blur', () => { hot = null; }); b.addEventListener('click', () => { if (touch) hot = null; delete lively[b.dataset.id]; flare = Math.max(flare, .55); });
 });
 function menu() {
-  document.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === pick; b.setAttribute('aria-pressed', on); bust(b.dataset.id, on ? 4 : 0); const cpu = b.dataset.id === rival; b.querySelector('i').textContent = on ? 'You' : cpu ? 'CPU' : ''; b.classList.toggle('cpu', cpu); });
+  document.querySelectorAll('.card:not(.soon)').forEach(b => { const on = b.dataset.id === pick; b.setAttribute('aria-pressed', on); bust(b.dataset.id, on ? 4 : 0); const cpu = b.dataset.id === rival; b.querySelector('i').textContent = on ? 'You' : cpu ? 'CPU' : ''; b.classList.toggle('cpu', cpu); });
   document.querySelectorAll('#foes button').forEach(b => { b.hidden = b.dataset.f === pick; b.setAttribute('aria-pressed', b.dataset.f === rival); });
   Stage.id = arena; Snd.stage(arena); document.querySelectorAll('#stages button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === arena));
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === level));
@@ -1510,7 +1511,7 @@ function moves(id) {
     + '<div>' + sec('When knocked down', [['Stand up', '↑'], ['Get up swinging', k.P], ['Get up with a sweep', k.K], ['Roll forward', '→'], ['Diving tackle', `→, then ${k.P} while rolling`], ['Roll away', '←'], ['Hit someone on the floor', `↓ + ${k.K}`]])
     + '<br>' + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Basic', `${k.P} x3, then ${k.S}`], ...(n.volt ? [['Wired up', seq(`← + ${k.P}`, `${k.P} x3`)], ['Board meeting', seq(`→ + ${k.P}`, `${k.P} x2`, `↓ + ${k.K}`)], ['Lightning storm', `Wave dash, ${k.P}, repeat`], ['Storm finish', seq('Wave dash', k.P, `${k.P}`)]] : []), ['Kick rush', `${k.K} x4`], ['Air launcher', seq(k.P, k.P, `↓ + ${k.P}`, k.P)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`, ...(n.follow ? [k.P] : []))], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]) + '</div>';
 }
-document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
+document.querySelectorAll('.card:not(.soon)').forEach(b => b.addEventListener('click', () => { if (b.dataset.id !== pick) { if (rival === b.dataset.id) rival = pick; pick = b.dataset.id; } Snd.init(); Snd.play('move'); Snd.play('v' + CHARS[pick].v); save(); menu(); }));
 document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; Snd.init(); Snd.play('move'); save(); menu(); }));
 document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const asleep = !Snd.live; Snd.init(); if (!asleep || !Snd.opt[b.dataset.snd]) Snd.set(b.dataset.snd, !Snd.opt[b.dataset.snd]); save(); menu(); }));
 if (!document.documentElement.requestFullscreen) $('#full').hidden = true;
