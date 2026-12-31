@@ -1467,13 +1467,13 @@ const ALIVE = {
   song: [[0, { f: 4 }], [34, { hf: [50, 0], hd: .12, f: 4 }], [46, { hf: [52, 12], hd: -.06, f: 4 }], [58, { hf: [50, 0], hd: .12, f: 1 }], [80, { hf: [26, -34], hn: [-16, 36], h: 66, l: -.08, hd: -.1, f: 1 }], [104, { hf: [28, -38], hn: [-16, 36], h: 66, l: -.08, hd: -.1, f: 4 }], [122, { f: 4 }], [150, { f: 4 }]]
 };
 const gate = $('#menu').classList; let mode = 'cpu', step_ = 'home', who = 'me', lobbied = false, duo = null, bout = null, busy = false, hot = null, bt = 0, drawn = ''; const still = matchMedia('(prefers-reduced-motion:reduce)');
-function bust(id, face, t = -1) {
-  const c = $('#bust-' + id), g = c.getContext('2d', { willReadFrequently: true }), base = { h: 60, l: .02, ...BUST[id] }; let q = P({ ...base, f: id === 'james' && face ? 5 : face }), cl = {};
+function bust(id, face, t = -1, c = $('#bust-' + id)) {
+  const g = c.getContext('2d', { willReadFrequently: true }), base = { h: 60, l: .02, ...BUST[id] }; let q = P({ ...base, f: id === 'james' && face ? 5 : face }), cl = {};
   if (t >= 0) {
     const K = ALIVE[id], w = t % 150; let i = 0; while (i < K.length - 2 && w >= K[i + 1][0]) i++; let u = clamp((w - K[i][0]) / (K[i + 1][0] - K[i][0]), 0, 1); u = u * u * (3 - 2 * u); q = lerpPose(P({ ...base, ...K[i][1] }), P({ ...base, ...K[i + 1][1] }), u); q.f = (u > .5 ? K[i + 1] : K[i])[1].f;
     const k = Math.min(1, t / 12); q.h += (MX.sin(t * .13) * 1.6 + MX.sin(k * Math.PI) * 5) * k; q.l += MX.sin(t * .065) * .02; cl = { sw: MX.sin(t * .1) * 4, sv: 0, tie: [6 + MX.sin(t * .1) * 5, -26], tv: [0, 0] };
   }
-  cl.flip = step_ === 'set' && id === (duo ? duo[1] : rival); const LK = id === 'arbess' && t >= 0 && t % 150 > 83 && t % 150 < 129 ? LOOK.arbrage : LOOK[id]; g.clearRect(0, 0, c.width, c.height); g.save(); g.translate(id === 'terry' ? 112 : 104, 330); g.scale(1.75, 1.75); drawFigure(g, LK, q, cl); g.restore(); pixelate(c, g, LK);
+  cl.flip = c.id === 'vfoe'; const LK = id === 'arbess' && t >= 0 && t % 150 > 83 && t % 150 < 129 ? LOOK.arbrage : LOOK[id]; g.clearRect(0, 0, c.width, c.height); g.save(); g.translate((id === 'terry' ? 112 : 104) + (c.width - 230) / 2, 330); g.scale(1.75, 1.75); drawFigure(g, LK, q, cl); g.restore(); pixelate(c, g, LK);
 }
 // the fire behind the select screen: flat, cel-shaded tongues, tall at the edges and low in the middle so nothing you need to read is covered
 const fireC = $('#fire'), fireG = fireC.getContext('2d'); let fw = 0, fh = 0, fimg, fpx, ft = 0, flare = .9, embers = [];
@@ -1499,21 +1499,22 @@ function stepFire() {
 }
 bust('allan', 0); // on the poster, not in the ring yet
 let sized = '';
-const lively = {}; // frames each portrait has been moving for
 function stepBusts() {
-  if ($('#menu').hidden || ++bt % 2) return; if (!still.matches || sized !== innerWidth + 'x' + innerHeight) { sized = innerWidth + 'x' + innerHeight; stepFire(); } if (still.matches) return;
-  if (step_ !== 'pick' && step_ !== 'set') return; for (const id in BUST) { const on = step_ === 'set' ? !busy && !duo && (id === pick || id === rival) : hot ? id === hot : id === pick; if (on) { lively[id] = (lively[id] ?? -2) + 2; bust(id, 4, lively[id]); } else if (lively[id] !== undefined) { delete lively[id]; bust(id, id === pick ? 4 : 0); } } if (step_ === 'set' && !duo) { vsArt(); if ((tt += 2) % 4 === 0) tour(); }
+  if ($('#menu').hidden || ++bt % 2) return; if (!still.matches || sized !== innerWidth + 'x' + innerHeight) { sized = innerWidth + 'x' + innerHeight; stepFire(); }
+  if ((step_ !== 'pick' && step_ !== 'set') || duo) return; faceOff(); if (still.matches) return;
+  BIG.forEach((q, k) => { if (q.id && q.id !== 'any') bust(q.id, 4, q.t += 2, $(k ? '#vfoe' : '#vme')); }); if (step_ === 'set' && (tt += 2) % 4 === 0) tour();
 }
 document.querySelectorAll('.card:not(.soon)').forEach(b => {
   b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hot = b.dataset.id; }); b.addEventListener('pointerleave', () => { hot = null; });
-  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hot = b.dataset.id; }); b.addEventListener('blur', () => { hot = null; }); b.addEventListener('click', () => { if (touch) hot = null; delete lively[b.dataset.id]; flare = Math.max(flare, .55); });
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hot = b.dataset.id; }); b.addEventListener('blur', () => { hot = null; }); b.addEventListener('click', () => { if (touch) hot = null; flare = Math.max(flare, .55); });
 });
 // the menu is three short steps: how to play, who's fighting, then where and how hard. One grid does both picks
 const ORDER = { home: 0, opts: 1, pick: 1, set: 2 }, LEVELS = ['Easy', 'Normal', 'Hard'], AREN = Object.keys(Stage.ALL), nameOf = id => id === 'any' ? 'Random' : LOOK[id].name[0] + LOOK[id].name.slice(1).toLowerCase();
 function go(s, w = 'me') {
+  const step_was = step_;
   $('#menu').classList.toggle('bk', ORDER[s] + (w === 'foe') / 2 < ORDER[step_] + (who === 'foe') / 2); if (s === step_ && w !== who) { const h = $('#ask'); h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); } if (s !== 'set') duo = null; if (s !== 'home' || w !== 'x') bout = null;
-  step_ = s; who = w; hot = null; for (const e of document.querySelectorAll('#menu .step')) e.hidden = e.dataset.step !== s; $('#menu h1').hidden = $('#cog').hidden = s !== 'home'; $('#menu').scrollTop = 0; menu();
-  const f = s === 'home' ? '#quick' : s === 'pick' ? '.card[data-id=' + (w === 'foe' && rival !== 'any' ? rival : pick) + ']' : s === 'set' ? '#go' : '[data-step=opts] .sback'; if (!gate.contains('gate')) $(f).focus({ preventScroll: true });
+  step_ = s; who = w; hot = null; for (const e of document.querySelectorAll('#menu .step')) e.hidden = !e.dataset.step.split(' ').includes(s); fpick = s === 'pick' && w === 'foe' && step_was === 'set' ? rival : null; tapped = null; const mc = $('#menu').classList; mc.toggle('picking', s === 'pick'); mc.toggle('setting', s === 'set'); mc.toggle('foeturn', w === 'foe' && s === 'pick'); $('#menu h1').hidden = $('#cog').hidden = s !== 'home'; $('#menu').scrollTop = 0; menu();
+  const f = s === 'home' ? '#quick' : s === 'pick' ? '#cards .card[data-id=' + (w === 'foe' && rival !== 'any' ? rival : pick) + ']' : s === 'set' ? '#go' : '[data-step=opts] .sback'; if (!gate.contains('gate')) $(f).focus({ preventScroll: true });
 }
 const later = (ms, f) => { busy = true; setTimeout(() => { busy = false; f(); }, still.matches ? 0 : ms); };
 function chosen(b, f, ms = 230) { // the thing you tapped flashes, everything around it gets out of the way, then the next screen comes in
@@ -1524,8 +1525,8 @@ function wipe(f) { // a slash across the screen, with the fight behind it
 }
 function quick() { // shuffle the lot, land on a match-up, go
   if (busy) return; mode = 'cpu'; const ids = Object.keys(CHARS), any = L => L[Math.random() * L.length | 0], deal = () => { const a = any(ids); return [a, any(ids.filter(q => q !== a)), any(AREN)]; }, end = deal(); let n = 0;
-  duo = end; for (const id of ids) bust(id, 0); go('set'); $('#menu').classList.add('roll'); $('#rollto').textContent = ''; busy = true;
-  const land = () => { duo = bout = end; menu(); $('#menu').classList.add('landed'); $('#rollto').textContent = Stage.ALL[end[2]].name; Snd.play('hitH'); setTimeout(() => { busy = false; wipe(() => { begin(); duo = null; $('#menu').classList.remove('roll', 'landed'); }); }, 850); };
+  duo = end; go('set'); $('#menu').classList.add('roll'); $('#rollto').textContent = ''; busy = true;
+  const land = () => { duo = bout = end; menu(); [0, 1].forEach(k => bust(end[k], 4, -1, $(k ? '#vfoe' : '#vme'))); $('#menu').classList.add('landed'); $('#rollto').textContent = Stage.ALL[end[2]].name; Snd.play('hitH'); setTimeout(() => { busy = false; wipe(() => { begin(); duo = null; $('#menu').classList.remove('roll', 'landed'); }); }, 850); };
   const spin1 = () => { if (++n > 13 || still.matches) return land(); duo = deal(); faceOff(); Snd.play('move'); setTimeout(spin1, 45 + n * 6); }; spin1();
 }
 function choose(m) { mode = m; go('pick'); }
@@ -1535,15 +1536,21 @@ function took(id) { // a tap on a card
   if (who === 'me') { if (rival === id) rival = pick !== id ? pick : 'any'; pick = id; save(); if (mode === 'online') { menu(); return Net.open(); } return go('pick', 'foe'); }
   if (id === pick) return go('pick'); rival = id; save(); go('set');
 }
-function vsArt() { // the two on the set-up screen are the same live portraits, facing each other
-  for (const [q, id] of [['#vme', (duo || [pick])[0]], ['#vfoe', duo ? duo[1] : rival]]) { const c = $(q), g = c.getContext('2d'); g.clearRect(0, 0, 230, 230); if (id !== 'any') g.drawImage($('#bust-' + id), 0, 0); else { g.fillStyle = '#ffd23f'; g.font = `150px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 115, 112); } }
-}
 const [tourC, tourG] = mk(640, 360); let tt = 0; // the real stage, live, with the camera wandering up and down it
 function tour() { const q = $('#ststage canvas').getContext('2d'); Stage.see(null, [{ id: pick }, { id: rival }]); Stage.ALL[arena].draw(tourG, still.matches ? 160 : 160 - Math.cos(tt * .011) * 150, still.matches ? 60 : tt); q.drawImage(tourC, 0, 42, 640, 280, 0, 0, 640, 280); }
-function faceOff() { const V = document.querySelectorAll('.vcard'); (duo || [pick, rival]).slice(0, 2).forEach((id, k) => { V[k].querySelector('b').textContent = nameOf(id); V[k].style.setProperty('--c', BG[id] || '#565560'); V[k].classList.toggle('any', id === 'any'); }); vsArt(); }
+const BIG = [{ id: 0, t: 0 }, { id: 0, t: 0 }]; let tapped = null, fpick = null, thumbs = false;
+// who the two big spots show: the shuffle, the final pair, or whoever is being looked at while you choose
+const bigs = () => duo ? duo : step_ === 'set' ? [pick, rival] : who === 'me' ? [tapped || hot || pick, null] : [pick, tapped || (hot !== pick && hot) || fpick];
+function faceOff() {
+  const V = document.querySelectorAll('.vcard'); bigs().slice(0, 2).forEach((id, k) => { const B = BIG[k], c = $(k ? '#vfoe' : '#vme'); if (B.id === id && B.m === mode) return; B.id = id; B.m = mode; B.t = -2; const blank = !id, any = id === 'any';
+    V[k].querySelector('b').textContent = blank ? 'Opponent' : nameOf(id); V[k].style.setProperty('--c', BG[id] || '#565560'); if (k) V[1].querySelector('u').textContent = mode === 'online' ? 'Online' : 'CPU'; V[k].classList.toggle('none', blank); V[k].classList.toggle('any', any || blank);
+    if (blank || any) { const g = c.getContext('2d'); g.clearRect(0, 0, 340, 230); g.fillStyle = blank ? '#8d7a9c' : '#ffd23f'; g.font = `150px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 170, 112); } else if (duo) { const g = c.getContext('2d'); g.clearRect(0, 0, 340, 230); g.drawImage($('#bust-' + id), 55, 0); } else bust(id, 4, -1, c);
+    if (!duo) { c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap'); } });
+}
 function menu() {
-  const second = who === 'foe'; document.querySelectorAll('.card:not(.soon)').forEach(b => { const me = second && b.dataset.id === pick; b.classList.toggle('me', me); b.setAttribute('aria-pressed', me); bust(b.dataset.id, b.dataset.id === pick ? 4 : 0); b.querySelector('i').textContent = me ? 'You' : ''; });
-  $('#ask').textContent = second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
+  const second = who === 'foe' && step_ === 'pick', F_ = tapped && second ? tapped : fpick; if (!thumbs) { thumbs = true; for (const id in BUST) bust(id, 0); }
+  document.querySelectorAll('.card:not(.soon)').forEach(b => { const id = b.dataset.id, me = second && id === pick, foe = second && !me && id === F_; b.classList.toggle('me', me); b.classList.toggle('foe', foe); b.setAttribute('aria-pressed', me || foe); b.querySelector('i').textContent = me ? 'You' : foe ? 'CPU' : ''; });
+  $('#ask').textContent = step_ === 'set' ? 'Ready?' : second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
   Stage.id = arena; Snd.stage(arena);
   $('#ststage b').textContent = Stage.ALL[arena].name; $('#stlevel b').textContent = LEVELS[level]; $('#stlevel').hidden = mode === 'train'; if (drawn !== arena) { drawn = arena; $('#ststage .pips').innerHTML = AREN.map(k => `<i${k === arena ? ' class="on"' : ''}></i>`).join(''); } if (step_ === 'set') tour();
   faceOff();
@@ -1572,7 +1579,7 @@ function moves(id) {
     + '<div>' + sec('When knocked down', [['Stand up', '↑'], ['Get up swinging', k.P], ['Get up with a sweep', k.K], ['Roll forward', '→'], ['Diving tackle', `→, then ${k.P} while rolling`], ['Roll away', '←'], ['Hit someone on the floor', `↓ + ${k.K}`]])
     + '<br>' + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Basic', `${k.P} x3, then ${k.S}`], ...(n.volt ? [['Wired up', seq(`← + ${k.P}`, `${k.P} x3`)], ['Board meeting', seq(`→ + ${k.P}`, `${k.P} x2`, `↓ + ${k.K}`)], ['Lightning storm', `Wave dash, ${k.P}, repeat`], ['Storm finish', seq('Wave dash', k.P, `${k.P}`)]] : []), ['Kick rush', `${k.K} x4`], ['Air launcher', seq(k.P, k.P, `↓ + ${k.P}`, k.P)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`, ...(n.follow ? [k.P] : []))], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]) + '</div>';
 }
-document.querySelectorAll('.card:not(.soon)').forEach(b => b.addEventListener('click', () => { if (busy) return; Snd.init(); if (who === 'foe' && b.dataset.id === pick) return took(b.dataset.id); Snd.play('v' + CHARS[b.dataset.id].v); chosen(b, () => took(b.dataset.id), 460); })); $('#any').addEventListener('click', () => { if (!busy) took('any'); });
+document.querySelectorAll('.card:not(.soon)').forEach(b => b.addEventListener('click', () => { if (busy) return; Snd.init(); if (who === 'foe' && b.dataset.id === pick) return took(b.dataset.id); Snd.play('v' + CHARS[b.dataset.id].v); tapped = b.dataset.id; faceOff(); chosen(b, () => took(b.dataset.id), who === 'foe' ? 720 : 520); })); $('#any').addEventListener('click', () => { if (!busy) took('any'); });
 const tapMode = (q, f) => $(q).addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($(q), f); }); tapMode('#cpu', () => choose('cpu')); tapMode('#train', () => choose('train')); $('#cog').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); go('opts'); }); $('#quick').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($('#quick'), quick); });
 document.querySelectorAll('.sback').forEach(b => b.addEventListener('click', back)); addEventListener('keydown', e => { if (e.code === 'Escape' && !$('#menu').hidden && !gate.contains('gate') && step_ !== 'home' && !busy) { e.preventDefault(); back(); } });
 const spin = (q, f) => { for (const b of document.querySelectorAll(q + ' button')) b.addEventListener('click', () => { Snd.init(); Snd.play('move'); f(+b.dataset.d); save(); menu(); }); $(q + ' .mid0').addEventListener('click', () => $(q + ' [data-d="1"]').click()); };
