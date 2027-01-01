@@ -298,7 +298,7 @@ class Fighter {
       if (mv.summon) { const [t, v] = { ricky: ['ALLAN! TECH SUPPORT NOW!', 'Allan! Tech support, now!'], clem: ['BUDHI, COME NOW!', 'Boody, come now!'], arbess: ['COME DAN!', 'Come, Dan!'], dan: ['SERGIE! GET DOWN HERE!', 'Sergie! Get down here!'] }[this.id]; this.bub = { t, l: 64, m: 64, shout: 1 }; Snd.say(v); }
       if (mv.cine === 'drill') { this.bub = { t: 'DROP AND GIVE ME TWENTY!', l: 40, m: 40, shout: 1 }; Snd.say('Drop and give me twenty!'); } if (mv.cine === 'install') { this.bub = { t: 'COME HERE, QUICK JOB!', l: 44, m: 44, shout: 1 }; Snd.say('Come here, quick job!'); }
       this.hold = mv.sp > 1 && this.combo > 0 && this.comboT > 0 && plusOn(this, mv) ? mv.s + (mv.a || 0) + (mv.summon ? 70 : 6) : 0; if (this.hold) this.comboT = 90;
-      if (mv.sp > 1) { G.freeze = FZ; G.freezeBy = this; Snd.play('charge'); Snd.play(mv.sp === 3 ? 'rage' : 'charge'); banner(this.C.names[nm], this.C.col, 74, 1); if (mv.sp === 2) this.meter = 0; else { this.rageUsed = true; G.rageT = tick; const o = this.foe; o.open = o.st === 'atk' && !(o.mv.sp > 1) ? 1 : 0; if (!human(o) && G.level >= 0 && !o.open) { const A = o.ai, D = LV[G.level], q = MX.random(); A.seen = mv; A.q = []; if (0) { } else if (q < D.blk) { A.block = mv.s + mv.a + 14; A.low = false; } else if (q < D.blk + .35) o.open = 1; } } }
+      if (mv.sp > 1) { G.freeze = FZ; G.freezeBy = this; Snd.play('charge'); Snd.play(mv.sp === 3 ? 'rage' : 'charge'); banner(this.C.names[nm], this.C.col, 74, 1); if (mv.sp === 2) this.meter = 0; else { this.rageUsed = true; G.rageT = tick; const o = this.foe; o.open = o.st === 'atk' ? o.mv.sp > 1 ? 0 : 1 : human(o) && tick - (o.hitK ?? -99) < 30 && !(o.guard || [1, 4].includes(o.dir)) ? 1 : 0; if (!human(o) && G.level >= 0 && !o.open) { const A = o.ai, D = LV[G.level], q = MX.random(); A.seen = mv; A.q = []; if (0) { } else if (q < D.blk) { A.block = mv.s + mv.a + 14; A.low = false; } else if (q < D.blk + .35) o.open = 1; } } }
     } else if (!mv.grab) Snd.play(mv.lv === 2 ? 'whiffH' : 'whiffL');
   }
 }
@@ -1070,8 +1070,7 @@ function think(f) {
 function caughtOut(taps) { // from the moment the screen stops until the rush is over
   const a = F.find(f => f.st === 'atk' && f.mv && f.mv.sp === 3), o = a && a.foe; for (const f of F) if (f !== o) f.open = 0; if (!a) return; const m = a.mv;
   if (G.cine || a.touched || a.t > m.s + (m.a || 0)) { o.open = 0; return; }
-  const n = G.net && G.net.now[o.side], g = G.net ? n && n.g : human(o) && !!(guardOn || held.B || held.pad), k = G.net ? n && n.tap : human(o) && o.tap && o.tap.t > G.rageT && o.tap.k; if (k && k !== 'B' && !g) o.open = 1;
-  if (taps && human(o) && (g || [1, 4].includes(o.dir))) { o.open = 0; o.tap = null; if (o.want) o.want = null; return; }
+  const n = G.net && G.net.now[o.side], g = G.net ? n && n.g : human(o) && !!(guardOn || held.B || held.pad), k = G.net ? n && n.tap : human(o) && o.tap && o.tap.t > G.rageT && o.tap.k; if (k && k !== 'B') o.open = 1;
   if (o.open && taps) { o.guard = false; o.dir = 5; o.ai.block = 0; o.chg = 0; if (o.tap && o.tap.k === 'X') o.tap = null; if (o.want === 'rage' || o.want === 'super') o.want = null; }
 }
 
@@ -1766,7 +1765,7 @@ function stepParts() { for (const p of parts) { p.l--; if (p.vx !== undefined) {
 // ---------- input: keyboard, gamepad, touch ----------
 const held = {}, stick = { x: 0, y: 0 }; let touch = matchMedia('(pointer:coarse)').matches;
 const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyJ: 'P', KeyK: 'K', KeyL: 'S', KeyU: 'T', KeyI: 'B', KeyO: 'X', Space: 'X' };
-const press = k => { if (G && G.net) { if (Net.on && G.phase !== 'over' && $('#pause').hidden) Net.on.tap(k); return; } if (G && !G.demo && !paused) F[G.me].tap = { k, t: tick }; };
+const press = k => { if (G && G.net) { if (Net.on && G.phase !== 'over' && $('#pause').hidden) Net.on.tap(k); return; } if (G && !G.demo && !paused) { F[G.me].tap = { k, t: tick }; F[G.me].hitK = tick; } };
 addEventListener('keydown', e => {
   const m = MAP[e.code], playing = G && !G.demo && G.phase !== 'over';
   if ((e.code === 'Escape' || e.code === 'KeyP') && playing) { pause(G.net ? $('#pause').hidden : !paused, 1); e.preventDefault(); return; }
@@ -1785,7 +1784,7 @@ function sample() {
   return { x: Math.sign(x), y: Math.sign(y), g, h: !busy && !!(held.X || held.padX || superOn) };
 }
 function act(f, s) {
-  if (s.tap) { f.tap = { k: s.tap, t: tick }; }
+  if (s.tap) { f.tap = { k: s.tap, t: tick }; f.hitK = tick; }
   const hx = s.h; if (!hx) f.arm = 0; else if (!f.wasX) f.arm = f.meter < METER && !(f.rage && !f.rageUsed) ? 1 : 0; f.wasX = hx; f.xT = hx && f.arm ? (f.xT || 0) + 1 : 0; f.chg = f.xT > 7; // a tap fires, a hold charges
   f.guard = s.g; feed(f, 5 + s.x * f.face - s.y * 3);
 }
