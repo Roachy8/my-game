@@ -340,7 +340,7 @@ function linkOut(C) { // once a super has thrown them in the air, any attack but
   return false;
 }
 // ---------- the combo counter: its colour climbs with every single hit, and the letters come alive while the combo does ----------
-const RANK = [[3, 'WARMING UP'], [6, 'COOKING'], [10, 'FERAL'], [15, 'UNHINGED'], [21, 'ELECTRIC'], [30, 'FOX FRENZY']], HUE = [[2, '#ffe14a'], [4, '#ffb52e'], [7, '#ff7a2e'], [10, '#ff3b3b'], [14, '#ff3fa4'], [18, '#c45bff'], [22, '#7d86ff'], [26, '#28e0ff'], [30, '#5dffa0']];
+const RANK = [[3, 'WARMING UP'], [6, 'COOKING'], [10, 'FERAL'], [15, 'UNHINGED'], [21, 'ELECTRIC'], [30, 'FULLY CHARGED']], HUE = [[2, '#ffe14a'], [4, '#ffb52e'], [7, '#ff7a2e'], [10, '#ff3b3b'], [14, '#ff3fa4'], [18, '#c45bff'], [22, '#7d86ff'], [26, '#28e0ff'], [30, '#5dffa0']];
 const rankOf = n => RANK.reduce((k, q, i) => n >= q[0] ? i : k, -1);
 const mixC = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), q = s => Math.round((A >> s & 255) + ((B >> s & 255) - (A >> s & 255)) * t); return '#' + (q(16) << 16 | q(8) << 8 | q(0)).toString(16).padStart(6, '0'); };
 const hueOf = n => { const i = Math.max(0, HUE.findIndex((q, i) => i === HUE.length - 1 || n < HUE[i + 1][0])), a = HUE[i], b = HUE[Math.min(i + 1, HUE.length - 1)]; return a === b ? a[1] : mixC(a[1], b[1], clamp((n - a[0]) / (b[0] - a[0]), 0, 1)); };
