@@ -303,6 +303,31 @@ const Snd = (() => {
     if (step < 4) { drum(t, .35 + step * .14, step > 1); snare(t, .18 + step * .14); }
     if (step > 8 && step < 20) { for (const m of [65, 72]) held('sawtooth', m + (step % 2 ? 0 : 1), t, dur * .8, .035 + (step - 8) * .003, stringBus, .006); if (step % 4 === 0) drum(t, .4, 1); if (step > 15) snare(t, .1 + (step - 15) * .08); } // strings shivering under the long one
   }
+  // ---- Allan's shed now: "Redline", original
+  const RC_ = { Dm: [38, 3], Bb: [34, 4], Gm: [31, 3], C: [36, 4], Eb: [39, 4], F: [41, 4], A: [33, 4], Am: [33, 3] };
+  const R0 = ['. . . . . . . . . . . . . . . .', '. . . . . . . . . . . . . . . .', '. . . . . . . . . . . . . . . .', '. . . . . . . . . . . . A4 - C5 -'], R0c = ['Dm', 'Dm', 'Gm', 'A'];
+  const R1 = ['D5 - - - - - - - - - A4 - - - - -', 'G4 - - - - - - - - - - - Bb4 - - -', 'F5 - - - - - Eb5 - - - - - D5 - - -', 'C5 - - - - - - - - - - - A4 - - -', 'D5 - - - - - - - - - F5 - - - - -', 'G5 - - - - - - - - - - - F5 - - -', 'Eb5 - - - - - G5 - - - - - Bb5 - - -', 'A5 - - - - - - - - - - - . . . .'], R1c = ['Dm', 'Gm', 'Eb', 'Am', 'Dm', 'Gm', 'Eb', 'A'];
+  const R2 = ['D6 - - - - - C6 - - - - - A5 - - -', 'Bb5 - - - - - - - - - G5 - A5 - Bb5 -', 'C6 - - - - - Bb5 - - - - - G5 - - -', 'A5 - - - - - - - - - - - E5 - G5 -', 'F5 - - - - - A5 - - - - - D6 - - -', 'Eb6 - - - - - - - - - D6 - C6 - Bb5 -', 'D6 - - - - - Bb5 - - - - - G5 - - -', 'A5 - - - - - - - - - - - - - . .'], R2c = ['Dm', 'Gm', 'C', 'Am', 'F', 'Eb', 'Gm', 'A'];
+  const R3 = ['A4 - - - - - - - - - - - - - - -', 'Bb4 - - - - - - - - - - - - - - -', 'D5 - - - - - - - - - - - - - - -', 'E5 - - - - - - - - - - - - - - -'], R3c = ['Dm', 'Bb', 'Gm', 'A'];
+  const redline = [...phrase(R0, R0c, 0), ...phrase(R1, R1c, 1), ...phrase(R2, R2c, 2), ...phrase(R3, R3c, 3), ...phrase(R1, R1c, 1), ...phrase(R2, R2c, 2)];
+  function engine(type, m, t, len, v, f0, f1, q, bus, dt) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = type; o.frequency.value = mf(m); o.detune.value = dt || 0; f.type = 'lowpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setValueAtTime(v * .85, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len + .02); o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + len + .04); }
+  function raceStep(t, dur) {
+    const at = (step >> 4) % redline.length, B = redline[at], s = step & 15, C = RC_[B.c[0]], k = B.k, n = B.n[s], big = k === 1 || k === 2, prog = ((step & 127) / 127), fill = B.last && s > 11, third = C[1]; let lo = C[0]; while (lo > 40) lo -= 12; while (lo < 31) lo += 12;
+    // the motor: sixteenths leaning on the beat, the tone opening up as each section goes on
+    const acc = [1, .45, .6, .5, .85, .45, .7, .5, .95, .45, .6, .75, .8, .5, .7, .6][s], open = (k === 3 ? 300 : k === 0 ? 420 : 700) + prog * (k === 2 ? 1900 : 1300), fig = [0, 0, 12, 0, 7, 0, 12, 0, 0, 12, 0, 7, 0, third + 12, 12, 7][s];
+    engine('sawtooth', lo + 12 + fig, t, dur * .8, .085 * acc, open * 1.6, open * .5, 7, bassBus, -6); engine('sawtooth', lo + 12 + fig, t, dur * .8, .07 * acc, open * 1.9, open * .6, 5, reedBus, 7);
+    if (k !== 3 || s < 2) { const on = s % 4; if (on || !big) osc('sine', mf(lo), mf(lo), t, dur * 1.05, (on === 0 ? .3 : .26) * (big ? 1.1 : .9), bassBus); engine('square', lo, t, dur * .9, .05 * acc, 520, 160, 2, bassBus); } // the low end ducks out of the way of the kick
+    if (big && s % 2 === 0) { const a = [0, 7, 12, third + 12, 19, 12, 24, 19][s >> 1]; engine('square', C[0] + 24 + a - (C[0] > 38 ? 12 : 0), t, dur * .6, .03 + prog * .02, 2200, 900, 3, reedBus, 5); } // high ticking sequence
+    if (n !== '.' && n !== '-') { const L = dur * run(B.n, s) * .97, m = midi(n); if (k === 3) { sung(m, t, L, .09, keyBus, 'sine', .2); held('sawtooth', m, t, L, .035, brassBus, .3, 9); } else { for (const d of [-9, 0, 9]) held('sawtooth', m - 12, t, L, .075, brassBus, .03, d); held('sawtooth', m, t, L, k === 2 ? .07 : .045, brassBus, .04, -7); if (k === 2) { held('sawtooth', m + 12, t, L, .025, reedBus, .08, 8); sung(m, t, L, .07, keyBus, 'triangle', .05); } } }
+    if (s === 0 && k) for (const x of [0, third, 7]) { let m = C[0] + 24 + x; while (m > 69) m -= 12; while (m < 54) m += 12; for (const d of [-10, 10]) held('sawtooth', m, t, dur * 15.4, k === 2 ? .032 : .022, brassBus, k === 3 ? .5 : .12, d); } // wide strings underneath
+    if (big && s === 0 && B.i % 2 === 0) for (const d of [-12, 0, 12]) { held('sawtooth', lo, t, dur * 7, .09, brassBus, .015, d); } // the big low brass hit
+    if (big) { if (s % 4 === 0 && !(fill && s > 12)) kick(t, 1); if (s % 8 === 4) snare(t, .75); if ([0, 3, 6, 10, 11, 14].includes(s)) drum(t, [.9, 0, 0, .5, 0, 0, .65, 0, 0, 0, .7, .45, 0, 0, .6][s], s === 0 || s === 10); hiss(t, .03, s % 4 === 2 ? .2 : .08, 'highpass', 6500, 8000, .8, drumBus); if (k === 2 && s % 4 === 2) hiss(t, .09, .1, 'highpass', 7000, 9000, .7, drumBus); }
+    else if (k === 0) { if (s === 0 || s === 3) kick(t, s ? .5 : .8); hiss(t, .02, s % 2 ? .05 : .1, 'highpass', 7000, 8000, .8, drumBus); if (B.i >= 2 && s % 4 === 0) drum(t, .4 + s * .02, s === 0); }
+    else { if (s === 0 || s === 3) drum(t, s ? .55 : .9, !s); if (B.last) snare(t, .08 + s * .05); else if (s % 4 === 0) hiss(t, .02, .12, 'highpass', 7000, 8000, .8, drumBus); }
+    if (B.last && s === 0) hiss(t, dur * 16, .16, 'bandpass', 500, 5200, 1.4, drumBus); // revving up into the next part
+    if (fill && big) { drum(t, .8, s % 2); snare(t, .3 + (s - 12) * .15); }
+    if (s === 0 && B.i === 0) { cymbal(t, k === 2 ? .42 : .3, 2); osc('sine', 110, 36, t, 1.3, .7, drumBus); }
+  }
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
@@ -310,7 +335,7 @@ const Snd = (() => {
     while (next < ac.currentTime + .2) {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
       else if (mode === 'versus') { const d = 60 / 136 / 4; versusStep(next, d); next += d; }
-      else if (mode === 'shed') { const d = 60 / (123 * fast) / 4; cabinetStep(next, d); next += d; }
+      else if (mode === 'shed') { const d = 60 / (110 * fast) / 4; raceStep(next, d); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
       else if (mode === 'market') { const d = 60 / (150 * fast) / 4; metalStep(next, d, bread); next += d; }
       else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
