@@ -1674,7 +1674,7 @@ const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, ri
 const faces = {};
 for (const id in CHARS) faces[id] = [0, 1, 2, 3].map(d => { const [c] = mk(52, 52), g = c.getContext('2d', { willReadFrequently: true }); g.save(); g.translate(id === 'terry' ? 26 : 23, 32); { const q = id === 'energex' ? .76 : .92; if (id === 'energex') g.translate(1, 5); g.scale(q, q); } HEAD[id](g, d > 2 ? 1 : 0, d); g.restore(); pixelate(c, g, LOOK[id]); return c; });
 // portraits: still on the card until you point at one, then each runs his own little routine. [frame, pose changes]
-const BUST = { energex: { hf: [36, 28], hn: [8, 42] }, ricky: { hf: [40, 14], hn: [16, 26] }, terry: { hf: [30, 34], hn: [10, 40] }, james: { hf: [10, 37], hn: [24, 31] }, song: { hf: [50, 6], hn: [4, 42] }, clem: { hf: [34, 22], hn: [2, 44] }, arbess: { hf: [30, 34], hn: [6, 42] }, dan: { hf: [44, 16], hn: [4, 42] } };
+const BUST = { vince: { hf: [34, 30], hn: [12, 38] }, shin: { hf: [30, 26], hn: [8, 40] }, energex: { hf: [36, 28], hn: [8, 42] }, ricky: { hf: [40, 14], hn: [16, 26] }, terry: { hf: [30, 34], hn: [10, 40] }, james: { hf: [10, 37], hn: [24, 31] }, song: { hf: [50, 6], hn: [4, 42] }, clem: { hf: [34, 22], hn: [2, 44] }, arbess: { hf: [30, 34], hn: [6, 42] }, dan: { hf: [44, 16], hn: [4, 42] } };
 const ALIVE = {
   energex: [[0, { f: 4 }], [26, { hf: [40, 6], hd: .12, f: 0 }], [44, { hf: [42, 2], hd: .16, f: 0 }], [58, { hf: [46, 8], hd: -.12, f: 2 }], [74, { hf: [54, 0], l: .12, f: 1 }], [84, { hf: [46, -4], l: .06, f: 1 }], [94, { hf: [55, 2], l: .13, f: 1 }], [116, { hf: [34, -14], hn: [6, 42], hd: -.08, f: 4 }], [150, { f: 4 }]],
   arbess: [[0, { f: 4 }], [24, { hn: [-13, -9], hd: .06, f: 0 }], [58, { hn: [-13, -9], hd: -.06, f: 1 }], [80, { hd: .16, f: 2 }], [88, { h: 56, hf: [50, 26], hn: [-46, 26], hd: -.12, f: 1 }], [104, { h: 62, hf: [54, 22], hn: [-50, 22], hd: -.16, f: 1 }], [122, { h: 57, hf: [50, 28], hn: [-46, 28], hd: -.1, f: 1 }], [132, { h: 58, f: 2 }], [150, { f: 4 }]],
@@ -1728,7 +1728,7 @@ function stepFire() {
   for (const q of embers) { q.y -= q.vy * (1 + flare * .8); q.x += MX.sin(q.l * .06 + q.p) * q.a; const u = 1 - q.l / q.m, X = q.x | 0, Y = q.y | 0; if (q.b) { fireG.globalAlpha = .28 * u; fireG.fillStyle = '#ff8a1f'; fireG.fillRect(X - 1, Y - 1, 4, 4); } fireG.globalAlpha = Math.min(1, u * 2.2); fireG.fillStyle = u > .62 ? '#ffe9a0' : u > .32 ? '#ff9a2a' : '#d63a1c'; fireG.fillRect(X, Y, q.b ? 2 : 1, q.b ? 2 : 1); if (u > .4) { fireG.globalAlpha = .4 * u; fireG.fillRect(X, Y + (q.b ? 2 : 1), 1, 2); } }
   fireG.globalAlpha = 1;
 }
-bust('allan', 0); // on the poster, not in the ring yet
+bust('vince', 4); bust('shin', 4); bust('allan', 0); // on the poster, not in the ring yet
 let sized = '';
 function stepBusts() {
   if ($('#menu').hidden || ++bt % 2) return; if (!still.matches || sized !== innerWidth + 'x' + innerHeight) { sized = innerWidth + 'x' + innerHeight; stepFire(); }
@@ -1779,7 +1779,7 @@ function faceOff() {
     if (!duo) { c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap'); } });
 }
 function menu() {
-  const second = who === 'foe' && step_ === 'pick', F_ = tapped && second ? tapped : fpick; if (!thumbs) { thumbs = true; for (const id in BUST) bust(id, 0); }
+  const second = who === 'foe' && step_ === 'pick', F_ = tapped && second ? tapped : fpick; if (!thumbs) { thumbs = true; for (const id in BUST) bust(id, CHARS[id] ? 0 : 4); }
   document.querySelectorAll('.card:not(.soon)').forEach(b => { const id = b.dataset.id, me = second && id === pick, foe = second && !me && id === F_; b.classList.toggle('me', me); b.classList.toggle('foe', foe); b.setAttribute('aria-pressed', me || foe); b.querySelector('i').textContent = me ? 'You' : foe ? 'CPU' : ''; });
   $('#ask').textContent = step_ === 'set' ? 'Ready?' : second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
   Stage.id = arena; Snd.stage(arena);

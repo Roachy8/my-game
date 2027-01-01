@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Fox Fighters</title>
 <script>/* phones hold on to old copies, so ask what the newest build is and swap to it before anyone starts playing */
-(function(){var B=45;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+(function(){var B=46;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard or Erathema Pl with nowhere to park, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,13 +130,14 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 .picking #vs{gap:0;width:100%}.picking #vs strong{position:relative;z-index:3;margin:0 -34px;width:68px;text-align:center;font-size:clamp(30px,5vw,58px);-webkit-text-stroke:8px #150b1c;paint-order:stroke fill;transform:rotate(-6deg)}
 .picking .vcard canvas{height:clamp(130px,calc(100vh - 330px),430px)}.picking .vcard b{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 8px;background:linear-gradient(#150b1c00,#150b1cf2);font-size:clamp(20px,3.4vw,44px);line-height:1;text-align:left;text-shadow:0 3px 0 #150b1c}.picking .vcard:last-child b{text-align:right}.picking .vcard u{display:block;position:absolute;top:0;left:0;padding:3px 14px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none;font-size:16px}.picking .vcard:last-child u{left:auto;right:0;background:#8fd0ff}
 #menu.picking.foeturn .vcard:first-child,#menu.picking:not(.foeturn) .vcard:last-child{animation:none}#menu.picking .vcard.none{border-color:var(--ink);background:var(--c)}
-.picking #cards{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}#menu .picking .card,#menu.picking .card{border-width:4px}.picking .card canvas{height:clamp(54px,13vh,110px)!important;object-position:50% 16%!important}.picking .card b{font-size:15px;padding:4px 6px;text-align:center}.picking .card i{font-size:13px;padding:0 7px}.picking .card.soon em{left:auto;padding:0 6px;font-size:13px}.picking .card.soon em span{display:none}
+.picking #cards{grid-template-columns:repeat(11,minmax(0,1fr));gap:7px}#menu .picking .card,#menu.picking .card{border-width:4px}.picking .card canvas{height:clamp(54px,13vh,110px)!important;object-position:50% 16%!important}.picking .card b{font-size:15px;padding:4px 6px;text-align:center}.picking .card i{font-size:13px;padding:0 7px}.picking .card.soon em{left:auto;padding:0 6px;font-size:13px}.picking .card.soon em span{display:none}
 #menu .card.me,#menu .card.foe,#menu .leaving .card.picked{z-index:2}#menu .card.me canvas{filter:none}
 #menu .card.foe,#menu.foeturn .card.picked{border-color:transparent;background:linear-gradient(var(--c),var(--c)) padding-box,conic-gradient(from var(--a),#8fd0ff,#ffffff 8%,#8fd0ff 16%,#2f78c2 30%,#1c2f6b 46%,#8fd0ff 50%,#ffffff 58%,#8fd0ff 66%,#2f78c2 80%,#1c2f6b 96%,#8fd0ff) border-box}@keyframes throb3{from{box-shadow:0 0 0 2px #150b1c,0 0 14px 2px #2f8fe088}to{box-shadow:0 0 0 2px #150b1c,0 0 30px 9px #4fb0ffdd}}#menu .card.foe{animation:runround 1.5s linear infinite,throb3 .7s ease-in-out infinite alternate}#menu .card.foe i{background:#8fd0ff;color:var(--ink)}
 @media(hover:hover){.picking .card:not(.soon):hover{border-color:var(--cream)}}
-@media (orientation:portrait){.picking #cards{grid-template-columns:repeat(3,minmax(0,1fr))}.picking .vcard canvas{height:min(clamp(150px,calc(100dvh - 500px),460px),max(150px,54vw))}.picking .card canvas{height:clamp(56px,9vh,120px)!important}.picking #vs strong{margin:0 -26px;width:52px;-webkit-text-stroke-width:6px}.picking .vcard b{padding:22px 10px 6px}}
+@media (orientation:portrait){.picking #cards{grid-template-columns:repeat(4,minmax(0,1fr))}.picking .vcard canvas{height:min(clamp(150px,calc(100dvh - 500px),460px),max(150px,54vw))}.picking .card canvas{height:clamp(56px,9vh,120px)!important}.picking #vs strong{margin:0 -26px;width:52px;-webkit-text-stroke-width:6px}.picking .vcard b{padding:22px 10px 6px}}
 @media (max-height:520px) and (orientation:landscape){.picking #setup{gap:8px}.picking .vcard canvas{height:clamp(110px,calc(100dvh - 176px),300px);object-fit:contain}.picking #cards{gap:6px}.picking .card canvas{height:clamp(46px,14.5vh,64px)!important}.picking .card b{font-size:12.5px;padding:2px 3px}.picking .card i,.picking .card.soon em{font-size:11.5px;padding:0 5px}#menu.picking .card{border-width:3px}.picking .vcard b{font-size:26px;padding:20px 12px 5px}.picking .vcard u{font-size:13px;padding:1px 10px}.picking .shead h2{font-size:18px}.picking .shead button{min-height:40px}}
 @keyframes struck{0%{filter:brightness(1.9) saturate(1.4)}100%{filter:none}}.vcard.struck canvas{animation:struck .34s ease-out}
+@media (max-height:520px) and (orientation:landscape) and (max-width:780px){.picking .card b{font-size:11px;letter-spacing:-.2px;padding:2px 0}}.picking .card.soon canvas{object-position:50% 24%!important}.card.soon canvas{filter:grayscale(1) brightness(.88) contrast(1.05)}#menu .card.soon b em,#menu .card.soon em{top:auto;left:auto;right:0;bottom:100%}@media (max-width:640px),(max-height:520px){.picking .card.soon em{font-size:10.5px;padding:0 3px}}
 </style>
 </head>
 <body>
@@ -159,7 +160,9 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <button class="card" data-id="arbess"><canvas id="bust-arbess" width="230" height="230"></canvas><b>Arbess</b><i></i></button>
 <button class="card" data-id="dan"><canvas id="bust-dan" width="230" height="230"></canvas><b>Dan</b><i></i></button>
 <button class="card" data-id="energex"><canvas id="bust-energex" width="230" height="230"></canvas><b>Energex</b><i></i></button>
-<div class="card soon" role="img" aria-label="Allan, coming soon"><canvas id="bust-allan" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Allan</b><em aria-hidden="true"><span>Coming </span>soon</em></div>
+<div class="card soon" role="img" aria-label="Allan, coming soon"><canvas id="bust-allan" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Allan<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
+<div class="card soon" role="img" aria-label="Vince, coming soon"><canvas id="bust-vince" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Vince<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
+<div class="card soon" role="img" aria-label="Shin, coming soon"><canvas id="bust-shin" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Shin<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
 </div><div id="setr"><div class="stprev" id="ststage"><canvas width="640" height="280" aria-hidden="true"></canvas><button data-d="-1" aria-label="Previous stage">‹</button><div class="mid0"><b aria-live="polite"></b><span class="pips" aria-hidden="true"></span></div><button data-d="1" aria-label="Next stage">›</button></div><div class="stepper" id="stlevel"><button data-d="-1" aria-label="Previous difficulty">‹</button><div class="mid0"><small>Difficulty</small><b aria-live="polite"></b></div><button data-d="1" aria-label="Next difficulty">›</button></div><button id="go" class="main">Fight</button></div></div></div>
 <div class="step" data-step="opts" hidden><div class="shead"><button class="sback"><span aria-hidden="true">‹</span> Back</button><h2>Settings</h2><span></span></div><div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div><p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> grab, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p></div>
 </section>
@@ -179,11 +182,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <div id="stall" role="status" hidden></div>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div><p id="onlinenote" role="status" hidden></p></section>
 </div>
-<script src="audio.js?v=45"></script>
-<script src="art.js?v=45"></script>
-<script src="stages.js?v=45"></script>
-<script src="online-config.js?v=45"></script>
-<script src="net.js?v=45"></script>
-<script src="game.js?v=45"></script>
+<script src="audio.js?v=46"></script>
+<script src="art.js?v=46"></script>
+<script src="stages.js?v=46"></script>
+<script src="online-config.js?v=46"></script>
+<script src="net.js?v=46"></script>
+<script src="game.js?v=46"></script>
 </body>
 </html>
