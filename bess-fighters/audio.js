@@ -77,6 +77,12 @@ const Snd = (() => {
   const fx = {
     move: t => osc('square', 520, 620, t, .05, .16, sfx),
     begin: t => { osc('sine', 130, 26, t, 1.1, 1, sfx); hiss(t, 1.3, .7, 'lowpass', 5200, 200, .7, sfx); for (const f of [146.8, 220, 293.7, 440]) osc('sawtooth', f, f, t, .9, .13, sfx); hiss(t, 1.2, .25, 'highpass', 5000, 3500, .5, sfx); },
+    chosen: t => { // fighter locked in: a blade-quick rise into one big hit, then the metal rings and echoes off. Ours, not lifted from any cabinet
+      const H = t + .045; osc('sawtooth', 420, 2600, t, .06, .16, sfx); hiss(t, .07, .5, 'bandpass', 900, 5200, 1.6, sfx);
+      osc('sine', 210, 34, H, .46, .78, sfx); osc('triangle', 320, 60, H, .16, .36, sfx); hiss(H, .05, .7, 'highpass', 2600, 5200, .8, sfx); hiss(H, .26, .5, 'lowpass', 4200, 240, .7, sfx);
+      for (const f of [98, 146.8, 196]) osc('sawtooth', f, f * .985, H, .34, .11, sfx);
+      for (const [d, v] of [[0, 1], [.12, .42], [.24, .2], [.36, .09]]) { [[1174.7, .62, .13], [1766, .5, .1], [2637, .4, .075], [3951, .24, .05]].forEach(([f, l, q]) => osc('triangle', f, f * .997, H + d, l, q * v, sfx)); osc('square', 587.3, 585, H + d, .2, .07 * v, sfx); hiss(H + d, .05, .22 * v, 'highpass', 5200, 8200, .8, sfx); }
+    },
     pick: t => { osc('square', 440, 440, t, .07, .2, sfx); osc('square', 880, 880, t + .07, .16, .2, sfx); },
     whiffL: t => hiss(t, .09, .3, 'bandpass', 1500, 600, 1.4, sfx),
     whiffH: t => hiss(t, .17, .45, 'bandpass', 1100, 260, 1.2, sfx),
