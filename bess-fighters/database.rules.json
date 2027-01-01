@@ -4,18 +4,36 @@
     ".write": false,
     "rooms": {
       ".read": "auth != null",
-      ".indexOn": ["t"],
+      ".indexOn": [
+        "t"
+      ],
       "$r": {
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
         ".validate": "newData.hasChildren(['uid', 'name', 'fighter', 'stage', 't', 'open', 'locked'])",
-        "uid": { ".validate": "newData.val() === auth.uid" },
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
-        "fighter": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "stage": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "open": { ".validate": "newData.isBoolean()" },
-        "locked": { ".validate": "newData.isBoolean()" },
-        "$other": { ".validate": false }
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "fighter": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "stage": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "open": {
+          ".validate": "newData.isBoolean()"
+        },
+        "locked": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "locks": {
@@ -29,11 +47,21 @@
         ".read": "auth != null && (root.child('rooms').child($r).child('uid').val() === auth.uid || data.child('uid').val() === auth.uid)",
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($r).child('open').val() === true && (root.child('rooms').child($r).child('locked').val() === false || newData.child('pw').val() === root.child('locks').child($r).val())) || (!newData.exists() && (data.child('uid').val() === auth.uid || root.child('rooms').child($r).child('uid').val() === auth.uid)))",
         ".validate": "newData.hasChildren(['uid', 'name', 'fighter', 'pw'])",
-        "uid": { ".validate": "newData.isString()" },
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
-        "fighter": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "pw": { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "$other": { ".validate": false }
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "fighter": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "pw": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "wires": {
@@ -42,13 +70,130 @@
         ".write": "auth != null && !newData.exists() && root.child('rooms').child($r).child('uid').val() === auth.uid",
         "h": {
           ".write": "auth != null && root.child('rooms').child($r).child('uid').val() === auth.uid",
-          "$k": { ".validate": "newData.isString() && newData.val().length < 20000" }
+          "$k": {
+            ".validate": "newData.isString() && newData.val().length < 20000"
+          }
         },
         "g": {
           ".write": "auth != null && root.child('joins').child($r).child('uid').val() === auth.uid",
-          "$k": { ".validate": "newData.isString() && newData.val().length < 20000" }
+          "$k": {
+            ".validate": "newData.isString() && newData.val().length < 20000"
+          }
         },
-        "$other": { ".validate": false }
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "lobby": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$u": {
+        ".write": "auth != null && $u === auth.uid",
+        ".validate": "newData.hasChildren(['name', 'fighter', 'at', 't'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "fighter": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "at": {
+          ".validate": "newData.val() === 'lobby' || newData.val() === 'host' || newData.val() === 'fight' || newData.val() === 'watch'"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "said": {
+      "$u": {
+        ".write": "auth != null && $u === auth.uid && newData.val() === now && (!data.exists() || data.val() < now - 1000)"
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$m": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.parent().parent().child('said').child(auth.uid).val() === now) || (!newData.exists() && data.child('t').val() < now - 86400000))",
+        ".validate": "newData.hasChildren(['uid', 'name', 'text', 't'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "name": {
+          ".validate": "newData.val() === root.child('lobby').child(auth.uid).child('name').val()"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "live": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$r": {
+        ".write": "auth != null && (data.child('uid').val() === auth.uid || (!data.exists() && (!newData.exists() || (newData.child('uid').val() === auth.uid && root.child('rooms').child($r).child('uid').val() === auth.uid && root.child('rooms').child($r).child('locked').val() === false))))",
+        ".validate": "newData.hasChildren(['uid', 'a', 'b', 'fa', 'fb', 'stage', 'w', 't'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "a": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+        },
+        "fa": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "fb": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "stage": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "w": {
+          ".validate": "newData.isString() && newData.val().length <= 5"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "feed": {
+      "$r": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('live').child($r).child('uid').val() === auth.uid || newData.parent().parent().child('live').child($r).child('uid').val() === auth.uid || (!data.exists() && !newData.exists()))",
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "i": {
+          "$m": {
+            "$k": {
+              ".validate": "newData.isString() && newData.val().length <= 400"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }
