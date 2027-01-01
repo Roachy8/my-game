@@ -1814,7 +1814,12 @@ function took(id) { // a tap on a card
   if (id === pick) return go('pick'); rival = id; save(); go('set');
 }
 const [tourC, tourG] = mk(640, 360); let tt = 0; // the real stage, live, with the camera wandering up and down it
-function tour() { const q = $('#ststage canvas').getContext('2d'); Stage.see(null, [{ id: pick }, { id: rival }]); Stage.ALL[arena].draw(tourG, still.matches ? 160 : 160 - Math.cos(tt * .011) * 150, still.matches ? 60 : tt); q.drawImage(tourC, 0, 42, 640, 280, 0, 0, 640, 280); }
+const reel = (box, on) => { // stills only, painted once: the big picture above does the moving
+  if (!box.childElementCount) for (const id of AREN) { const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'); b.type = 'button'; b.dataset.g = id; c.width = 240; c.height = 105; c.setAttribute('aria-hidden', 'true'); n.textContent = Stage.ALL[id].name; b.append(c, n); Stage.see(null, []); Stage.thumb(c, id); b.addEventListener('click', () => on(id)); box.append(b); }
+  for (const b of box.children) { const me = b.dataset.g === arena; if (me && b.getAttribute('aria-pressed') !== 'true') box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' }); b.setAttribute('aria-pressed', me); }
+};
+const toStage = id => { if (id === arena) return; Snd.init(); Snd.play('move'); const c = $('#ststage'); c.classList.remove('nx', 'pv'); void c.offsetWidth; c.classList.add(AREN.indexOf(id) > AREN.indexOf(arena) ? 'nx' : 'pv'); arena = id; save(); menu(); };
+function tour(el = $('#ststage canvas')) { const q = el.getContext('2d'); Stage.see(null, [{ id: pick }, { id: rival }]); Stage.ALL[arena].draw(tourG, still.matches ? 160 : 160 - Math.cos(tt * .011) * 150, still.matches ? 60 : tt); q.drawImage(tourC, 0, 42, 640, 280, 0, 0, 640, 280); }
 const BIG = [{ id: 0, t: 0, h: null }, { id: 0, t: 0, h: null }], locked = k => step_ === 'set' || (k ? !!tapped && who === 'foe' : who === 'foe' || !!tapped); let tapped = null, fpick = null, thumbs = false;
 // who the two big spots show: the shuffle, the final pair, or whoever is being looked at while you choose
 const bigs = () => duo ? duo : step_ === 'set' ? [pick, rival] : who === 'me' ? [tapped || hot || pick, null] : [pick, tapped || (hot !== pick && hot) || fpick];
@@ -1827,9 +1832,9 @@ function faceOff() {
 function menu() {
   const second = who === 'foe' && step_ === 'pick', F_ = tapped && second ? tapped : fpick; if (!thumbs) { thumbs = true; for (const id in BUST) bust(id, CHARS[id] ? 0 : 4); }
   document.querySelectorAll('.card:not(.soon)').forEach(b => { const id = b.dataset.id, me = second && id === pick, foe = second && !me && id === F_; b.classList.toggle('me', me); b.classList.toggle('foe', foe); b.setAttribute('aria-pressed', me || foe); b.querySelector('i').textContent = me ? 'You' : foe ? 'CPU' : ''; });
-  $('#ask').textContent = step_ === 'set' ? 'Ready?' : second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
+  $('#ask').textContent = step_ === 'set' ? 'Pick your stage' : second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
   Stage.id = arena; Snd.stage(arena);
-  $('#ststage b').textContent = Stage.ALL[arena].name; $('#stlevel b').textContent = LEVELS[level]; $('#stlevel').hidden = mode === 'train'; if (drawn !== arena) { drawn = arena; $('#ststage .pips').innerHTML = AREN.map(k => `<i${k === arena ? ' class="on"' : ''}></i>`).join(''); } if (step_ === 'set') tour();
+  $('#ststage b').textContent = Stage.ALL[arena].name; $('#stlevel b').textContent = LEVELS[level]; $('#stlevel').hidden = mode === 'train'; if (drawn !== arena) { drawn = arena; $('#ststage .pips').innerHTML = AREN.map(k => `<i${k === arena ? ' class="on"' : ''}></i>`).join(''); } if (step_ === 'set') { reel($('#streel'), toStage); tour(); }
   faceOff();
   document.querySelectorAll('[data-snd]').forEach(b => { const on = Snd.opt[b.dataset.snd]; b.setAttribute('aria-pressed', on); b.textContent = (b.dataset.snd === 'music' ? 'Music ' : 'Sound ') + (on ? 'on' : 'off'); });
 }
@@ -1871,7 +1876,9 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) 
 document.body.classList.toggle('touch', touch);
 
 let last = 0, acc = 0; const superBtn = $('#btns .sx');
+const makeBox = $('#ocreate'), makeIn = $('#online');
 function frame(now) {
+  if (!makeIn.hidden && !makeBox.hidden && !still.matches && (tt += 1) % 2 === 0) tour($('#oprev'));
   requestAnimationFrame(frame); let dt = Math.min(60, now - last || 0); last = now; let n = 0;
   for (const hz of [16.667, 8.333, 33.333]) if (Math.abs(dt - hz) < hz * .2) { dt = hz; break; }
   acc += dt; while (acc >= 16.2 && n < 3) { if (!paused) { if (!G.net) update(); else if (Net.on && Net.on.ready()) netStep(); else { acc = Math.min(acc, 16.667); n = Math.max(n, 1); acc -= 16.667; break; } } acc -= 16.667; n++; } if (n === 3) acc = 0;
@@ -1882,6 +1889,6 @@ function frame(now) {
 home(); requestAnimationFrame(frame);
 Net.init({ start: netMatch, stall, show, home, stop() { stall(null); home(); }, note(t) { $('#onlinenote').textContent = t; $('#onlinenote').hidden = false; }, score: () => [F[0].wins, F[1].wins, G.round], onEnter(f) { onEnter = f; },
   ids: Object.keys(CHARS), stages: Object.entries(Stage.ALL).map(([k, v]) => [k, v.name]), label: id => Object.hasOwn(CHARS, id) ? LOOK[id].name[0] + LOOK[id].name.slice(1).toLowerCase() : null, stage: id => Object.hasOwn(Stage.ALL, id) ? Stage.ALL[id].name : null,
-  face: id => faces[id] && faces[id][0], pick: () => pick, press: (b, f) => chosen(b, f), thumb: (c, id) => Stage.thumb(c, id), choose(from) { show('menu'); lobbied = from === true; choose('online'); }, arena: () => arena, setArena(id) { arena = id; save(); } });
+  face: id => faces[id] && faces[id][0], pick: () => pick, press: (b, f) => chosen(b, f), thumb: (c, id) => { arena = id; tour(c); }, reel: (box, on) => reel(box, on), choose(from) { show('menu'); lobbied = from === true; choose('online'); }, arena: () => arena, setArena(id) { arena = id; save(); } });
 window.__rvt = { nrm: normals, get G() { return G; }, get F() { return F; }, get shots() { return shots; }, update, quip, shoot(q) { paused = q; }, HT, get tick() { return tick; }, tap(i, k) { F[i].tap = { k, t: tick }; }, sim(a, b, lv, seed, max) { let q = seed; const real = MX.random; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; const snd = Snd.play, say = Snd.say; Snd.play = Snd.say = () => {}; try { pick = a; newMatch(a, lv, false, b); G.sim = 1; show(null); paused = true; const st = { fr: 0, max: 0, sup: 0, rage: 0, maxD: [0, 0], dmg: [0, 0], by: [{}, {}] }; let hp = F.map(f => f.hp); while (G.phase !== 'over' && st.fr++ < max) { update(); F.forEach((f, i) => { if (f.combo > st.max) st.max = f.combo; if (f.comboDmg > st.maxD[i]) st.maxD[i] = f.comboDmg; if (f.st === 'atk' && f.t === 1 && !(G.freeze > 0)) st.by[i][f.nm] = (st.by[i][f.nm] || 0) + 1; const o = 1 - i; if (F[o].hp < hp[o]) st.dmg[i] += hp[o] - F[o].hp; }); hp = F.map(f => f.hp); } st.w = F.map(f => f.wins); return st; } finally { MX.random = real; Snd.play = snd; Snd.say = say; } }, netMatch, netStep, play(a, b, g, l) { pick = a; rival = b; arena = g; mode = l < 0 ? 'train' : 'cpu'; level = Math.max(0, l); Stage.id = g; Snd.stage(g); begin(); } };
 }

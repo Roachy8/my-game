@@ -128,8 +128,8 @@ const Net = (() => {
   function init(hooks) {
     H = hooks; if (!CFG || !CFG.databaseURL) return; $('#net').hidden = false; $('#net').onclick = () => { Snd.init(); Snd.play('move'); H.press($('#net'), H.choose); }; $('#ochange').onclick = () => { Snd.play('move'); H.choose(true); };
     const press = (a, b) => { a.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-pressed', 'false'); const on = a.id === 'opriv'; $('#opwrow').hidden = !on; if (on) $('#opw').focus(); say(''); };
-    $('#opub').onclick = () => press($('#opub'), $('#opriv')); $('#opriv').onclick = () => press($('#opriv'), $('#opub')); $('#onew').onclick = () => { if (named()) { view('create'); for (const b of document.querySelectorAll('#ostages button')) b.setAttribute('aria-pressed', b.dataset.g === H.arena()); H.thumb($('#oprev'), H.arena()); } };
-    for (const [id, name] of H.stages) { const b = el('button', '', name); b.type = 'button'; b.dataset.g = id; b.onclick = () => { H.setArena(id); H.thumb($('#oprev'), id); for (const c of document.querySelectorAll('#ostages button')) c.setAttribute('aria-pressed', c === b); }; $('#ostages').append(b); }
+    $('#opub').onclick = () => press($('#opub'), $('#opriv')); $('#opriv').onclick = () => press($('#opriv'), $('#opub')); $('#onew').onclick = () => { if (named()) { view('create'); const on = id => { H.setArena(id); H.reel($('#ostages'), on); H.thumb($('#oprev'), id); }; H.reel($('#ostages'), on); H.thumb($('#oprev'), H.arena()); } };
+    $('#ostages').replaceChildren();
     $('#ocreate').onsubmit = e => { e.preventDefault(); create(); }; $('#ojoin').onsubmit = e => { e.preventDefault(); join($('#ojpw').value); }; $('#oshare').onclick = share; $('#ohome').onclick = () => { drop(); if (listOff) { listOff(); listOff = null; } H.home(); }; for (const b of document.querySelectorAll('#online .oback')) b.onclick = () => { drop(); if (db) lobby(); else open(); };
     addEventListener('pagehide', () => { if (S) S.bye(); }); if (invite) H.onEnter(H.choose);
   }
