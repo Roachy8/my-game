@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>BESS Fighters</title>
 <script>/* phones hold on to old copies, so ask what the newest build is and swap to it before anyone starts playing */
-(function(){var B=55;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+(function(){var B=56;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta name="claude:search" content="BESS Fighters, formerly Fox Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard, Erathema Pl with nowhere to park, or Maccas with breakable glass, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -199,11 +199,11 @@ body.film #pausebtn,body.film #btns,body.film #pad{opacity:0;pointer-events:none
 <div id="stall" role="status" hidden></div>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div><p id="onlinenote" role="status" hidden></p></section>
 </div>
-<script src="audio.js?v=55"></script>
-<script src="art.js?v=55"></script>
-<script src="stages.js?v=55"></script>
-<script src="online-config.js?v=55"></script>
-<script src="net.js?v=55"></script>
-<script src="game.js?v=55"></script>
+<script src="audio.js?v=56"></script>
+<script src="art.js?v=56"></script>
+<script src="stages.js?v=56"></script>
+<script src="online-config.js?v=56"></script>
+<script src="net.js?v=56"></script>
+<script src="game.js?v=56"></script>
 </body>
 </html>
