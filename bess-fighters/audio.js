@@ -122,6 +122,8 @@ const Snd = (() => {
     ann: t => { osc('sine', 120, 30, t, .6, .55, sfx); hiss(t, .25, .25, 'lowpass', 1600, 160, .7, sfx); },
     zap: t => { for (let i = 0; i < 6; i++) { hiss(t + i * .022, .03, .75, 'bandpass', 2600 + (i * 911) % 2600, 1800, 2.5, sfx); osc('square', 1500 - i * 170 + (i % 2) * 420, 160, t + i * .022, .035, .13, sfx); } osc('sawtooth', 118, 58, t, .2, .24, sfx); }, volt: t => { osc('sawtooth', 90, 1500, t, .09, .24, sfx); hiss(t + .05, .32, .9, 'highpass', 1900, 5200, .7, sfx); osc('square', 1900, 70, t + .07, .3, .2, sfx); osc('sine', 160, 36, t + .06, .4, .8, sfx); }, slick: t => { hiss(t, .15, .5, 'bandpass', 700, 2600, 1.2, sfx); }, laser: t => { osc('sawtooth', 1250, 330, t, .42, .17, sfx); osc('square', 1262, 338, t, .42, .1, sfx); hiss(t, .45, .4, 'bandpass', 3800, 1200, 1.5, sfx); },
     vA: t => shout(t, 140, OH, AH, .2, .95), VA: t => { shout(t, 128, UH, OH, .22, 1); shout(t + .24, 150, AH, OH, .5, 1.1); }, oA: t => shout(t, 150, OH, UH, .19, .85), dA: t => cry(t, 142),
+    vI: t => shout(t, 138, AH, OH, .2, .95), VI: t => { shout(t, 128, OH, AH, .22, 1); shout(t + .24, 158, AH, EE, .48, 1.08); }, oI: t => shout(t, 148, UH, AH, .19, .85), dI: t => cry(t, 150),
+    vH: t => shout(t, 146, EE, UH, .2, .95), VH: t => { shout(t, 136, UH, AH, .22, 1); shout(t + .24, 168, OH, AH, .48, 1.06); }, oH: t => shout(t, 156, AH, UH, .18, .85), dH: t => cry(t, 158),
     vE: t => shout(t, 232, AH, EE, .19, .9), VE: t => { shout(t, 214, OH, EE, .2, 1); shout(t + .22, 262, AH, AH, .44, 1); }, oE: t => shout(t, 250, AH, UH, .18, .85), dE: t => cry(t, 236),
     vD: t => shout(t, 156, AH, EE, .2, .95), VD: t => { shout(t, 146, OH, EE, .22, 1); shout(t + .24, 176, AH, AH, .48, 1.05); }, oD: t => shout(t, 164, AH, UH, .19, .85), dD: t => cry(t, 170),
     thunder: t => { hiss(t, .09, 1, 'highpass', 2200, 5200, .7, sfx); hiss(t + .03, 1.1, 1, 'lowpass', 1500, 90, .8, sfx); osc('sine', 88, 24, t + .02, .9, 1, sfx); osc('sawtooth', 1900, 60, t, .16, .24, sfx); }, zip: t => { for (let i = 0; i < 11; i++) hiss(t + i * .016, .012, .7, 'bandpass', 2000 + i * 210, 2400 + i * 210, 4, sfx); osc('square', 240, 120, t + .18, .05, .3, sfx); },
@@ -193,7 +195,7 @@ const Snd = (() => {
   const phrase = (rows, ch, k, up = 0) => rows.map((l, i) => ({ n: l.split(' '), c: ch[i].split('/'), k, up, i, last: i === rows.length - 1 })), run = (n, s, q = 1) => { while (s + q < n.length && n[s + q] === '-') q++; return q; };
 
   // ---- Allan's shed: "Steel Frame", an original orchestra-and-metal battle theme in E minor. Sixteen to the bar
-  const MC = { Em: [40, 3], C: [36, 4], G: [43, 4], D: [38, 4], Am: [45, 3], B: [35, 4] };
+  const MC = { F: [41, 4], Em: [40, 3], C: [36, 4], G: [43, 4], D: [38, 4], Am: [45, 3], B: [35, 4] };
   const M0 = ['E4 . E4 G4 . E4 . B4 . A#4 . A4 . G4 F#4 D4', 'E4 . E4 G4 . E4 . D5 . C5 . B4 . A4 G4 F#4', 'C5 . C5 E5 . C5 . G5 . F#5 . E5 . D5 C5 B4', 'D5 . D5 F#5 . D5 . A5 - - - - B5 - - -'], M0c = ['Em', 'Em', 'C', 'D'];
   const M1 = ['E5 - - - - - B4 - G5 - - F#5 - - E5 -', 'E5 - - - D5 - C5 - - - - - G4 - C5 -', 'D5 - - - - - B4 - D5 - - G5 - - D5 -', 'F#5 - - - E5 - D5 - - - A4 - D5 - F#5 -', 'G5 - - - - - E5 - B5 - - A5 - - G5 -', 'G5 - - - E5 - C5 - E5 - - - G5 - - -', 'A5 - - - G5 - E5 - C5 - - - E5 - A5 -', 'F#5 - - - - - D#5 - B4 - D#5 - F#5 - B5 -'], M1c = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B'];
   const M2 = ['G5 - - - - - E5 - G5 - - - C6 - - -', 'A5 - - - - - F#5 - A5 - - - D6 - - -', 'B5 - - - - - G5 - E5 - - - G5 - B5 -', 'D6 - - - - - B5 - G5 - - - B5 - D6 -', 'E6 - - - D6 - C6 - G5 - - - C6 - E6 -', 'D6 - - - C6 - A5 - F#5 - - - A5 - D6 -', 'D#6 - - - - - B5 - F#5 - - - B5 - D#6 -', 'E6 - - - - - - - B5 - - - E6 - - -'], M2c = ['C', 'D', 'Em', 'G', 'C', 'D', 'B', 'Em'];
@@ -257,6 +259,12 @@ const Snd = (() => {
   const C2 = ['E5 - - - G5 - C6 - - - B5 - G5 - - -', 'F#5 - - - A5 - D6 - - - C6 - A5 - - -', 'G5 - - - B5 - D6 - - - B5 - G5 - - -', 'G5 - - - B5 - E6 - - - D6 - B5 - - -', 'C6 - - - E6 - G5 - - - C6 - E6 - - -', 'D6 - - - C6 - A5 - - - F#5 - A5 - - -', 'F5 - - - A5 - C6 - - - F6 - C6 - A5 -', 'G5 - - - - - - - D5 - - - G5 - - -'], C2c = ['C', 'D', 'G', 'Em', 'C', 'D', 'F', 'G'];
   const C3 = ['G4 - - - . . G4 A4 - - - - . . . .', 'G4 - - - . . G4 C5 - - - - . . B4 A4', 'E4 - - - . . E4 G4 - - - - . . . .', 'D4 - - - F#4 - - - A4 - - - D5 - - -'], C3c = ['G', 'G', 'C', 'D'];
   const fries = [...phrase(C0, C0c, 0), ...phrase(C1, C1c, 1), ...phrase(C0, C0c, 0), ...phrase(C2, C2c, 2), ...phrase(C3, C3c, 3), ...phrase(C1, C1c, 1), ...phrase(C2, C2c, 2)];
+  // ---- Market Square: "Extra Breadsticks", original, A minor, strutting along on a half-time chorus
+  const Q0 = ['A4 - . A4 C5 - . A4 E5 - D5 C5 - A4 G4 .', 'A4 - . A4 C5 - . D5 E5 - G5 E5 - D5 C5 .', 'F4 - . F4 A4 - . F4 C5 - B4 A4 - F4 G4 .', 'E4 - G#4 - B4 - E5 - D5 - B4 - G#4 - . .'], Q0c = ['Am', 'Am', 'F', 'B'];
+  const Q1 = ['E5 - - C5 - - A4 - C5 - D5 - E5 - G5 -', 'F5 - - C5 - - A4 - C5 - - - F5 - E5 -', 'D5 - - B4 - - G4 - B4 - C5 - D5 - F5 -', 'E5 - - - - - G5 - C5 - - - E5 - - -', 'A5 - - E5 - - C5 - E5 - G5 - A5 - - -', 'A5 - - F5 - - C5 - F5 - G5 - A5 - C6 -', 'B5 - - G5 - - D5 - G5 - - - B5 - D6 -', 'C6 - - - B5 - - - A5 - - - . . . .'], Q1c = ['Am', 'F', 'G', 'C', 'Am', 'F', 'G', 'Am'];
+  const Q2 = ['C6 - - - A5 - F5 - - - A5 - C6 - - -', 'D6 - - - B5 - G5 - - - B5 - D6 - - -', 'E6 - - - C6 - A5 - - - C6 - E6 - - -', 'E6 - - - D6 - C6 - B5 - - - G5 - - -', 'F6 - - - E6 - C6 - A5 - - - C6 - - -', 'D6 - - - C6 - B5 - G5 - - - B5 - - -', 'A5 - - - C6 - E6 - - - D6 - C6 - B5 -', 'A5 - - - - - - - E5 - - - A5 - - -'], Q2c = ['F', 'G', 'Am', 'C', 'F', 'G', 'Am', 'Am'];
+  const Q3 = ['A4 - - - . . E4 A4 - - - - . . . .', 'F4 - - - . . C4 F4 - - - - . . . .', 'G4 - - - . . D4 G4 - - - - . . . .', 'E4 - - - G#4 - - - B4 - - - E5 - - -'], Q3c = ['Am', 'F', 'G', 'B'];
+  const bread = [...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2), ...phrase(Q3, Q3c, 3), ...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2)];
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
@@ -265,6 +273,7 @@ const Snd = (() => {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
       else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d, steel); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
+      else if (mode === 'market') { const d = 60 / (150 * fast) / 4; metalStep(next, d, bread); next += d; }
       else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
       else { const d = 60 / (134 * fast) / 4; bushStep(next, d); next += d; }
       step++;
@@ -290,7 +299,7 @@ const Snd = (() => {
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
-    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, maccas: .56, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
+    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, market: .56, maccas: .56, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; }, stage(id) { stage = id; },
     set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };

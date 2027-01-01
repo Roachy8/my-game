@@ -45,7 +45,7 @@ const Net = (() => {
   function watch(id) { if (room.off) room.off(); room.off = db.on('joins/' + id, j => { if (j && room && room.id === id && !S) { S = session(0, j.name, [room.fighter, j.fighter], room.stage); db.set('rooms/' + id + '/open', false).catch(() => {}); view('busy', clean(j.name || '?') + ' is joining...'); Snd.play('begin'); S.wire(id); } }, () => {}); }
   async function create() {
     const priv = $('#opriv').getAttribute('aria-pressed') === 'true', pw = $('#opw').value; if (!named()) return; if (priv && pw.trim().length < 3) { say('Choose a password with at least 3 characters.'); $('#opw').focus(); return; }
-    if (busy) return; busy = 1; const id = rid(); room = { host: true, id, fighter: H.pick(), stage: H.arena(), lock: priv ? await lockOf(id, pw.trim()) : null };
+    if (busy) return; busy = 1; const id = rid(); room = { host: true, id, fighter: H.pick(), stage: H.venue(), lock: priv ? await lockOf(id, pw.trim()) : null };
     try { await post(); } catch (e) { console.warn(e); room = null; busy = 0; say("Couldn't create the game. Try again."); return; } busy = 0; if (!room) return;
     $('#owait').textContent = priv ? 'Private game. Send the link, and tell them the password: ' + pw.trim() : 'Your game is in the public list. You can send the link to a mate too.'; if (!S) view('wait');
     room.beat = setInterval(() => { if (room && !S) db.set('rooms/' + id + '/t', db.now).catch(() => {}); }, 60000);
