@@ -1071,6 +1071,7 @@ function caughtOut(taps) { // from the moment the screen stops until the rush is
   const a = F.find(f => f.st === 'atk' && f.mv && f.mv.sp === 3), o = a && a.foe; for (const f of F) if (f !== o) f.open = 0; if (!a) return; const m = a.mv;
   if (G.cine || a.touched || a.t > m.s + (m.a || 0)) { o.open = 0; return; }
   const n = G.net && G.net.now[o.side], g = G.net ? n && n.g : human(o) && !!(guardOn || held.B || held.pad), k = G.net ? n && n.tap : human(o) && o.tap && o.tap.t > G.rageT && o.tap.k; if (k && k !== 'B' && !g) o.open = 1;
+  if (taps && human(o) && (g || [1, 4].includes(o.dir))) { o.open = 0; o.tap = null; if (o.want) o.want = null; return; }
   if (o.open && taps) { o.guard = false; o.dir = 5; o.ai.block = 0; o.chg = 0; if (o.tap && o.tap.k === 'X') o.tap = null; if (o.want === 'rage' || o.want === 'super') o.want = null; }
 }
 
