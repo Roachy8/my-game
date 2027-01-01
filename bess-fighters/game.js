@@ -410,6 +410,7 @@ function tryAct(f) {
   if (c === 'follow') { // the punch waits for the leg to come through, so an early press is never lost
     const m = f.st === 'atk' && f.mv; if (!m || !m.sweep) f.want = f.tap = null; else if (f.t >= m.s + m.a + 2 && f.t <= m.s + m.a + 17) { go(sp, c); f.foe.elec = 0; } else if (f.tap) f.tap.t = tick; return;
   }
+  if (sp && (sp.sp === 2 ? f.meter < METER : sp.sp === 3 && (f.rageUsed || !f.rage))) { f.want = f.tap = null; if (f.ai) f.ai.q = []; return; }
   if (sp) {
     if (air) { if (sp.serve && f.st === 'jump' && !f.jatk) { go(sp, c); f.vx = 0; f.vy = Math.min(f.vy, -9); return; } if (sp.air && f.st === 'jump' && !f.jatk && (f.t > 5 || sp.devil)) { const vx = f.vx, vy = f.vy; go(sp, c); f.vx = vx; f.vy = vy; f.jatk = 1; } return; }
     const m = f.mv, cancel = f.st === 'atk' && m && f.touched && f.t <= m.s + m.a + 8 && (!m.sp || (sp.sp > m.sp && !m.rise)), link = sp.sp > 1 && f.combo > 0 && f.comboT > 0 && caught(f.foe) && f.ground && (f.free || (f.st === 'atk' && m && !((m.sp || 0) >= sp.sp) && !m.grab && f.t > m.s));
