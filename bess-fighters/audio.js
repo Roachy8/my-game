@@ -96,6 +96,8 @@ const Snd = (() => {
     fall: t => { osc('sine', 100, 36, t, .25, .9, sfx); hiss(t, .15, .5, 'lowpass', 900, 150, .7, sfx); },
     ko: t => { osc('square', 330, 36, t, .7, .26, sfx); hiss(t, .5, .75, 'lowpass', 6000, 120, .8, sfx); osc('sine', 90, 28, t, 1, 1, sfx); },
     gong: t => { [196, 293, 411, 523].forEach((f, i) => osc('triangle', f, f * .99, t, 1.3 - i * .2, .22, sfx)); },
+    crack: t => { hiss(t, .05, .8, 'highpass', 4200, 6000, .8, sfx); [3100, 4200].forEach((f, i) => osc('sine', f, f * .96, t + i * .03, .12, .12, sfx)); },
+    smash: t => { hiss(t, .32, 1, 'highpass', 2600, 6500, .6, sfx); hiss(t + .1, .7, .4, 'bandpass', 5200, 8200, 2, sfx); [2090, 2830, 3520, 4310, 5170, 3900, 6100].forEach((f, i) => osc('sine', f, f * .985, t + i * .045, .34, .085, sfx)); osc('sine', 120, 38, t, .28, .85, sfx); },
     clang: t => { [520, 790, 1310].forEach((f, i) => osc('square', f, f * .97, t, .5 - i * .1, .13, sfx)); hiss(t, .1, .7, 'highpass', 2500, 5000, 1, sfx); osc('sine', 110, 40, t, .25, .8, sfx); },
     steam: t => { hiss(t, .9, .45, 'highpass', 3500, 6500, .8, sfx); osc('sine', 90, 96, t, .8, .25, sfx); },
     splash: t => { hiss(t, .35, .9, 'bandpass', 2600, 500, .8, sfx); hiss(t + .08, .4, .4, 'highpass', 3000, 1500, .7, sfx); },
@@ -119,6 +121,14 @@ const Snd = (() => {
     slam: t => { osc('sine', 170, 28, t, .5, 1, sfx); hiss(t, .3, .9, 'lowpass', 3600, 180, .7, sfx); for (const f of [110, 165, 220]) osc('sawtooth', f, f * .97, t, .3, .12, sfx); }, mic: t => { osc('sine', 2300, 2360, t, .5, .1, sfx); osc('sine', 1150, 1180, t + .05, .4, .07, sfx); hiss(t, .06, .5, 'bandpass', 700, 500, 2, sfx); }, micdrop: t => { for (const [d, v] of [[0, 1], [.16, .55], [.27, .3]]) { osc('sine', 130, 48, t + d, .16, v, sfx); hiss(t + d, .06, v * .7, 'bandpass', 900, 300, 1.4, sfx); } osc('sine', 1900, 1750, t + .1, .7, .09, sfx); },
     ann: t => { osc('sine', 120, 30, t, .6, .55, sfx); hiss(t, .25, .25, 'lowpass', 1600, 160, .7, sfx); },
     zap: t => { for (let i = 0; i < 6; i++) { hiss(t + i * .022, .03, .75, 'bandpass', 2600 + (i * 911) % 2600, 1800, 2.5, sfx); osc('square', 1500 - i * 170 + (i % 2) * 420, 160, t + i * .022, .035, .13, sfx); } osc('sawtooth', 118, 58, t, .2, .24, sfx); }, volt: t => { osc('sawtooth', 90, 1500, t, .09, .24, sfx); hiss(t + .05, .32, .9, 'highpass', 1900, 5200, .7, sfx); osc('square', 1900, 70, t + .07, .3, .2, sfx); osc('sine', 160, 36, t + .06, .4, .8, sfx); }, slick: t => { hiss(t, .15, .5, 'bandpass', 700, 2600, 1.2, sfx); }, laser: t => { osc('sawtooth', 1250, 330, t, .42, .17, sfx); osc('square', 1262, 338, t, .42, .1, sfx); hiss(t, .45, .4, 'bandpass', 3800, 1200, 1.5, sfx); },
+    vA: t => shout(t, 140, OH, AH, .2, .95), VA: t => { shout(t, 128, UH, OH, .22, 1); shout(t + .24, 150, AH, OH, .5, 1.1); }, oA: t => shout(t, 150, OH, UH, .19, .85), dA: t => cry(t, 142),
+    vE: t => shout(t, 232, AH, EE, .19, .9), VE: t => { shout(t, 214, OH, EE, .2, 1); shout(t + .22, 262, AH, AH, .44, 1); }, oE: t => shout(t, 250, AH, UH, .18, .85), dE: t => cry(t, 236),
+    vD: t => shout(t, 156, AH, EE, .2, .95), VD: t => { shout(t, 146, OH, EE, .22, 1); shout(t + .24, 176, AH, AH, .48, 1.05); }, oD: t => shout(t, 164, AH, UH, .19, .85), dD: t => cry(t, 170),
+    thunder: t => { hiss(t, .09, 1, 'highpass', 2200, 5200, .7, sfx); hiss(t + .03, 1.1, 1, 'lowpass', 1500, 90, .8, sfx); osc('sine', 88, 24, t + .02, .9, 1, sfx); osc('sawtooth', 1900, 60, t, .16, .24, sfx); }, zip: t => { for (let i = 0; i < 11; i++) hiss(t + i * .016, .012, .7, 'bandpass', 2000 + i * 210, 2400 + i * 210, 4, sfx); osc('square', 240, 120, t + .18, .05, .3, sfx); },
+    lever: t => { hiss(t, .05, 1, 'lowpass', 2600, 300, 1, sfx); osc('sine', 190, 50, t, .16, 1, sfx); osc('square', 95, 60, t + .02, .1, .3, sfx); }, hum: t => { osc('sawtooth', 100, 100, t, .7, .1, sfx); osc('sine', 200, 200, t, .7, .12, sfx); },
+    roar: t => { osc('sawtooth', 95, 46, t, .9, .4, sfx); osc('sawtooth', 101, 50, t, .9, .35, sfx); osc('square', 62, 38, t, .8, .2, sfx); hiss(t, .85, .8, 'bandpass', 620, 260, 1.6, sfx); },
+    ...Object.fromEntries([1, 1.2, 1.333, 1.5, 1.8, 2, 2.4, 2.667, 3, 3.6].map((m, i) => ['n' + i, t => { osc('triangle', 440 * m, 440 * m, t, .13, .2, sfx); osc('sine', 880 * m, 880 * m, t, .09, .08, sfx); }])),
+    tier: t => { for (const [i, m] of [1, 1.5, 2, 3].entries()) osc('triangle', 440 * m, 440 * m, t + i * .045, .2, .2, sfx); hiss(t, .3, .3, 'highpass', 1500, 6000, .7, sfx); }, link: t => { osc('sawtooth', 220, 1320, t, .16, .22, sfx); hiss(t, .16, .4, 'bandpass', 800, 5000, 1.5, sfx); },
     vC: t => shout(t, 135, AH, UH, .2, .95), VC: t => { shout(t, 130, OH, AH, .24, 1); shout(t + .25, 165, AH, EE, .5, 1.1); }, oC: t => shout(t, 145, UH, OH, .2, .85), dC: t => cry(t, 148),
     pock: t => { hiss(t, .03, .9, 'bandpass', 1500, 1100, 3, sfx); osc('triangle', 980, 620, t, .07, .55, sfx); }, whirr: t => { osc('sawtooth', 190, 330, t, .5, .13, sfx); osc('square', 197, 341, t, .5, .07, sfx); hiss(t, .5, .25, 'bandpass', 900, 1800, 2, sfx); }, snip: t => { for (const d of [0, .06]) { hiss(t + d, .025, .7, 'bandpass', 3000, 2200, 4, sfx); osc('square', 700, 420, t + d, .03, .16, sfx); } },
     vS: t => shout(t, 150, EE, AH, .2, .9), VS: t => { shout(t, 145, AH, EE, .22, 1); shout(t + .24, 170, AH, OH, .5, 1.05); }, oS: t => shout(t, 160, OH, UH, .19, .8), dS: t => cry(t, 162),
@@ -188,8 +198,15 @@ const Snd = (() => {
   const M1 = ['E5 - - - - - B4 - G5 - - F#5 - - E5 -', 'E5 - - - D5 - C5 - - - - - G4 - C5 -', 'D5 - - - - - B4 - D5 - - G5 - - D5 -', 'F#5 - - - E5 - D5 - - - A4 - D5 - F#5 -', 'G5 - - - - - E5 - B5 - - A5 - - G5 -', 'G5 - - - E5 - C5 - E5 - - - G5 - - -', 'A5 - - - G5 - E5 - C5 - - - E5 - A5 -', 'F#5 - - - - - D#5 - B4 - D#5 - F#5 - B5 -'], M1c = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B'];
   const M2 = ['G5 - - - - - E5 - G5 - - - C6 - - -', 'A5 - - - - - F#5 - A5 - - - D6 - - -', 'B5 - - - - - G5 - E5 - - - G5 - B5 -', 'D6 - - - - - B5 - G5 - - - B5 - D6 -', 'E6 - - - D6 - C6 - G5 - - - C6 - E6 -', 'D6 - - - C6 - A5 - F#5 - - - A5 - D6 -', 'D#6 - - - - - B5 - F#5 - - - B5 - D#6 -', 'E6 - - - - - - - B5 - - - E6 - - -'], M2c = ['C', 'D', 'Em', 'G', 'C', 'D', 'B', 'Em'];
   const M3 = ['E4 - - - . . E4 F4 - - - - . . . .', 'E4 - - - . . E4 G4 - - - - . . F#4 F4', 'C5 - - - . . C5 D5 - - - - . . . .', 'B4 - - - D#5 - - - F#5 - - - B5 - - -'], M3c = ['Em', 'Em', 'C', 'B'];
-  const metal = [...phrase(M0, M0c, 0), ...phrase(M1, M1c, 1), ...phrase(M0, M0c, 0), ...phrase(M2, M2c, 2), ...phrase(M3, M3c, 3), ...phrase(M1, M1c, 1), ...phrase(M2, M2c, 2, 2)];
-  function metalStep(t, dur) {
+  const steel = [...phrase(M0, M0c, 0), ...phrase(M1, M1c, 1), ...phrase(M0, M0c, 0), ...phrase(M2, M2c, 2), ...phrase(M3, M3c, 3), ...phrase(M1, M1c, 1), ...phrase(M2, M2c, 2, 2)];
+  // ---- Erathema Pl: "No Standing Any Time", the same band on a different street, original, in A minor and quicker
+  Object.assign(MC, { F: [41, 4], Dm: [38, 3], E: [40, 4] });
+  const S0 = ['A4 . A4 C5 . A4 E5 . D5 . C5 . A4 G4 A4 .', 'A4 . A4 C5 . A4 F5 . E5 . C5 . A4 C5 D5 .', 'B4 . B4 D5 . B4 G5 . F5 . D5 . B4 D5 E5 .', 'E5 - - - G#4 - B4 - E5 - - - D5 C5 B4 G#4'], S0c = ['Am', 'F', 'G', 'E'];
+  const S1 = ['A5 - - - - - G5 - E5 - - - C5 - E5 -', 'F5 - - - - - E5 - C5 - - - A4 - C5 -', 'E5 - - - G5 - - - C6 - - - G5 - E5 -', 'D5 - - - - - B4 - D5 - - - G5 - - -', 'A5 - - - - - B5 - C6 - - - B5 - A5 -', 'A5 - - - F5 - - - C5 - - - F5 - A5 -', 'F5 - - - D5 - F5 - A5 - - - F5 - D5 -', 'E5 - - - - - - - G#5 - - - B5 - - -'], S1c = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E'];
+  const S2 = ['A5 - - - - - C6 - A5 - - - F5 - - -', 'B5 - - - - - D6 - B5 - - - G5 - - -', 'C6 - - - B5 - A5 - E5 - - - A5 - C6 -', 'G5 - - - - - E5 - C6 - - - G5 - - -', 'A5 - - - C6 - - - F5 - - - A5 - C6 -', 'D6 - - - C6 - B5 - G5 - - - B5 - D6 -', 'E6 - - - - - D6 - B5 - - - G#5 - B5 -', 'A5 - - - - - - - E5 - - - A5 - - -'], S2c = ['F', 'G', 'Am', 'C', 'F', 'G', 'E', 'Am'];
+  const S3 = ['A4 - - - . . A4 C5 - - - - . . . .', 'A4 - - - . . A4 D5 - - - - . . C5 B4', 'F4 - - - . . F4 A4 - - - - . . . .', 'E4 - - - G#4 - - - B4 - - - E5 - - -'], S3c = ['Am', 'Am', 'F', 'E'];
+  const kerb = [...phrase(S0, S0c, 0), ...phrase(S2, S2c, 2), ...phrase(S0, S0c, 0), ...phrase(S1, S1c, 1), ...phrase(S3, S3c, 3), ...phrase(S2, S2c, 2), ...phrase(S1, S1c, 1), ...phrase(S2, S2c, 2, 2)];
+  function metalStep(t, dur, metal) {
     const B = metal[(step >> 4) % metal.length], s = step & 15, C = MC[B.c[0]], k = B.k, up = B.up, n = B.n[s], big = k === 2, slow = k === 3, lo = C[0] + up, fill = B.last && s > 11, tri = [0, C[1], 7];
     const chug = (m, len, v) => { for (const [x, q] of [[0, 1], [7, .8], [12, .6]]) for (const d of [-9, 9]) held('sawtooth', m + x, t, len, v * q, gtrBus, .003, d); };
     if (n !== '.' && n !== '-') { // the tune: full brass, a screaming lead an octave under or over, choir on the chorus
@@ -234,13 +251,21 @@ const Snd = (() => {
     if (s === 0 && B.i === 0) { cymbal(t, big ? .42 : .26, 1.5); if (k === 0) kooka(t + .1); } if (big && s === 0 && B.i === 4) cymbal(t, .3, 1.2);
   }
 
+  // ---- Maccas: "Large Chips, No Rush", original, G major, bright and quick
+  const C0 = ['G4 . G4 B4 . G4 D5 . B4 . G4 . A4 B4 D5 .', 'F4 . F4 A4 . F4 C5 . A4 . F4 . G4 A4 C5 .', 'C5 . C5 E5 . C5 G5 . E5 . C5 . D5 E5 G5 .', 'D5 - - . F#5 - - . A5 - - - D5 E5 F#5 .'], C0c = ['G', 'F', 'C', 'D'];
+  const C1 = ['B5 - - A5 - - G5 - D5 - - - G5 - B5 -', 'B5 - - G5 - - E5 - B4 - - - E5 - G5 -', 'G5 - - E5 - - C5 - G5 - - - C6 - G5 -', 'A5 - - F#5 - - D5 - A5 - - - D6 - - -', 'D6 - - B5 - - G5 - B5 - - - D6 - G5 -', 'E6 - - B5 - - G5 - B5 - - - E6 - B5 -', 'C6 - - A5 - - E5 - A5 - - - C6 - E6 -', 'D6 - - - - - A5 - F#5 - A5 - D6 - F#6 -'], C1c = ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D'];
+  const C2 = ['E5 - - - G5 - C6 - - - B5 - G5 - - -', 'F#5 - - - A5 - D6 - - - C6 - A5 - - -', 'G5 - - - B5 - D6 - - - B5 - G5 - - -', 'G5 - - - B5 - E6 - - - D6 - B5 - - -', 'C6 - - - E6 - G5 - - - C6 - E6 - - -', 'D6 - - - C6 - A5 - - - F#5 - A5 - - -', 'F5 - - - A5 - C6 - - - F6 - C6 - A5 -', 'G5 - - - - - - - D5 - - - G5 - - -'], C2c = ['C', 'D', 'G', 'Em', 'C', 'D', 'F', 'G'];
+  const C3 = ['G4 - - - . . G4 A4 - - - - . . . .', 'G4 - - - . . G4 C5 - - - - . . B4 A4', 'E4 - - - . . E4 G4 - - - - . . . .', 'D4 - - - F#4 - - - A4 - - - D5 - - -'], C3c = ['G', 'G', 'C', 'D'];
+  const fries = [...phrase(C0, C0c, 0), ...phrase(C1, C1c, 1), ...phrase(C0, C0c, 0), ...phrase(C2, C2c, 2), ...phrase(C3, C3c, 3), ...phrase(C1, C1c, 1), ...phrase(C2, C2c, 2)];
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
     if (!playing || !ac || ac.state !== 'running') return; const menu = mode === 'menu'; if (next < ac.currentTime) next = ac.currentTime + .06;
     while (next < ac.currentTime + .2) {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
-      else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d); next += d; }
+      else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d, steel); next += d; }
+      else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
+      else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
       else { const d = 60 / (134 * fast) / 4; bushStep(next, d); next += d; }
       step++;
     }
@@ -257,13 +282,15 @@ const Snd = (() => {
     const v = [...L].sort((p, q) => score(q) - score(p))[0], n = v.name + ' ' + (v.voiceURI || ''); voices = { n: L.length, v, man: MAN.test(n) && !WOMAN.test(n) }; return v;
   }
   try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { voices = null; }); } catch (e) {}
-  function say(txt, big) {
+  function her() { const L = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); return L.find(v => /en.AU/i.test(v.lang) && WOMAN.test(v.name)) || L.find(v => WOMAN.test(v.name)) || null; }
+  function say(txt, big, she) {
     if (!opt.sfx) return; // where a device won't say who's a man, the pitch drops further to make sure he sounds like one
+    if (she) { try { const u = new SpeechSynthesisUtterance(txt), v = her(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.pitch = v ? 1.05 : 1.5; u.rate = 1.12; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} return; }
     try { const u = new SpeechSynthesisUtterance(txt), v = voice(), man = v && voices.man; if (v) u.voice = v; u.lang = v ? v.lang : 'en-AU'; u.volume = 1; u.pitch = big ? (man ? .62 : .35) : man ? .9 : .5; u.rate = big ? .75 : 1.05; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); if (big) play('ann'); } catch (e) {}
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
-    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, shed: .56, yard: .6 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
+    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, maccas: .56, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; }, stage(id) { stage = id; },
     set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };
