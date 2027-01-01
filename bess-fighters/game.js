@@ -1855,6 +1855,7 @@ function present() {
   if (G.freeze > 0 && G.freezeBy.bub && FZ - G.freeze > 20) bubble(g, G.freezeBy, sx, sy, z, 1);
   drawRoast(g); if (G.roast && G.roast.fin) return; // the last one gets the whole screen
   if (!(G.freeze > 0 || (G.cine && z > 1.9))) drawHud(g); else drawBanner(g);
+  if (G.net && Net.on && Net.on.info && !G.cine) { if (tick % 30 === 0 || !G.net.q) G.net.q = Net.on.info(); const q = G.net.q, ms = Math.round(q.ping), c = ms < 110 && !q.relay ? '#3ddc84' : ms < 220 ? '#ffd23f' : '#ff6a5c'; text(g, `${ms} ms${q.relay ? ' (backup link)' : ''}`, 640, 706, 16, c, 'center', 5); }
   if (G.late && tick - G.late < 46) { const u = tick - G.late, k = Math.min(1, u / 7), e = 1 - (1 - k) ** 3; g.save(); g.globalAlpha = Math.min(1, k * 2, (46 - u) / 9); g.translate(640, 176); g.rotate(-.05); const q = 2.4 - 1.4 * e + u * .002; g.scale(q, q); g.font = `92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#150b1c'; g.lineWidth = 18; g.strokeText('TOO LATE!', 0, 0); g.strokeStyle = '#ffd3dc'; g.lineWidth = 7; g.strokeText('TOO LATE!', 0, 0); const c = g.createLinearGradient(0, -40, 0, 40); c.addColorStop(0, '#ff7a9a'); c.addColorStop(.5, '#ff1f5a'); c.addColorStop(1, '#8c0a2c'); g.fillStyle = c; g.fillText('TOO LATE!', 0, 0); g.restore(); }
   if (G.lift > 0) { g.globalAlpha = G.lift-- / 16; g.fillStyle = '#000000'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; } // up from black
 }
