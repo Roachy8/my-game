@@ -7,6 +7,11 @@ const LOOK = {
     T: 57, up: 30, fo: 29, th: 41, sh: 40, arm: [12.5, 12, 9], fore: [9, 10, 6.5], thigh: [18, 17.5, 15], shin: [11, 12.5, 7.5], fist: 8.5, head: 1.02,
     pal: ['#8d9099', '#5f626b', '#3b3d45', '#4b4842', '#2e2c29', '#1b1a18', '#2a211e', '#171212', '#5a4a42', '#c96f5c', '#7c2a2a', '#fff6ea', '#c9b8a8', '#e8a07c', '#3ddc84', '#35c8e8', '#ffffff', '#cfd8ee', '#8fa3cc']
   },
+  rickychun: { // Master Ricky: long dark gown with knotted buttons, white cuffs, cloth shoes
+    name: 'RICKY', skin: SKIN_R, top: ['#3d4560', '#262c42', '#151928'], leg: ['#3a3a44', '#24242c', '#131318'],
+    T: 57, up: 30, fo: 29, th: 41, sh: 40, arm: [14, 14, 12.4], fore: [12.4, 13, 12], thigh: [17, 16.5, 14], shin: [11.5, 11.5, 9], fist: 8.5, head: 1.02,
+    pal: ['#8d9099', '#5f626b', '#3b3d45', '#4b4842', '#2e2c29', '#1b1a18', '#2a211e', '#171212', '#5a4a42', '#c96f5c', '#7c2a2a', '#fff6ea', '#c9b8a8', '#e8a07c', '#ffffff', '#d5dbe8', '#a4aec6', '#ffe4cc', '#525d80', '#d9a63a']
+  },
   terry: {
     name: 'TERRY', skin: SKIN_T, top: ['#46609c', '#293c6e', '#172345'], leg: ['#3d568e', '#243560', '#141e3c'],
     T: 60, up: 31, fo: 31, th: 43, sh: 43, arm: [10, 9.5, 8], fore: [8, 8, 7], thigh: [13.5, 12.5, 10], shin: [10, 10, 9], fist: 7.5, head: .98,
@@ -194,7 +199,7 @@ function eyes(g, f, y, x1, x2, w, d = 0) {
     else { el(g, '#fff6ea', x, y + .3, W, 1.9); el(g, INK, x + 1, y + .2, 1.7, 2); ln(g, INK, 1.4, x - W, y, x, y - 2.8, x + W, y - .6); }
   }
 }
-function headRicky(g, f, dm = 0) {
+function headRicky(g, f, dm = 0, bare) {
   const [l, m, d] = SKIN_R;
   // ear and the short hair above it
   el(g, INK, -16.5, 1, 5.4, 7.2); el(g, m, -16.5, 1, 4.2, 6); ln(g, d, 1.3, -18, -2, -14, 0, -17, 4);
@@ -221,6 +226,12 @@ function headRicky(g, f, dm = 0) {
   const a = f === 1 ? 2 : f === 2 ? -1.5 : 0;
   ln(g, '#171212', 2.7, -4, -9.5 - a * .5, 1, -12, 6.5, -8.5 + a); ln(g, '#171212', 2.6, 11.5, -8.5 + a, 15, -11.5, 19, -9.5 - a * .5);
   el(g, d, -5, 0, .7, .7); el(g, d, 5.5, -.5, .6, .6);
+  if (bare) { // no cap: a shining dome, and the hair at the sides standing straight out like wings
+    const fl = (q, b) => { g.beginPath(); q.forEach(v => g.lineTo(...v)); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 3.4; g.stroke(); g.fillStyle = '#171212'; g.fill(); for (const e of b) ln(g, '#5a4a42', 1.2, ...e); };
+    fl([[17, -7], [20, -16], [27, -20], [25, -25], [33, -27], [30, -32], [37, -37], [27, -37], [20, -32], [16, -22], [15, -12]], [[18, -14, 21, -24, 29, -32], [20, -19, 24, -26, 31, -34]]);
+    const dome = [[-17, -8], [-19, -20], [-12, -32], [2, -37], [15, -33], [21, -22], [20, -9], [10, -12.6], [0, -13], [-10, -12]]; ob(g, dome, 2.4); fb(g, m, dome); fb(g, l, [[-3, -14], [-5, -27], [3, -34], [13, -30], [18, -20], [17, -12]]); el(g, '#ffe4cc', 6, -28, 5, 3); ln(g, d, 1, -1, -17, 7, -18.4, 15, -16.6); fb(g, m, [[-13, -12], [-4, -15], [10, -15], [18, -12], [18, -8], [-12, -8]]);
+    fl([[-13, 1], [-12, -9], [-10, -17], [-13, -25], [-19, -33], [-27, -38], [-38, -41], [-31, -34], [-41, -33], [-33, -28], [-42, -23], [-32, -20], [-37, -13], [-27, -13], [-28, -6], [-21, -7], [-18, 0]], [[-14, -12, -19, -24, -32, -35], [-15, -8, -22, -19, -36, -30], [-16, -5, -22, -13, -34, -19]]); ln(g, '#171212', 2.7, -4, -9.5 - a * .5, 1, -12, 6.5, -8.5 + a); ln(g, '#171212', 2.6, 11.5, -8.5 + a, 15, -11.5, 19, -9.5 - a * .5); return;
+  }
   // the cap: crown, panel seam, curved brim (knocked askew when hurt)
   g.save(); if (dm > 1) { g.rotate(dm > 2 ? -.13 : -.06); g.translate(0, dm > 2 ? -1.5 : 0); }
   const crown = [[-21, -7], [-22, -20], [-13, -31], [4, -34], [18, -27], [22, -14], [10, -13.5], [-6, -12]];
@@ -908,7 +919,7 @@ function P(o, b) {
 function lerpPose(a, b, t) { const q = { f: t > .4 ? b.f : a.f, op: t > .4 ? b.op : a.op }; for (const k of KEYS) q[k] = a[k] + (b[k] - a[k]) * t; return q; }
 
 function drawFigure(g, L, p, cloth) {
-  const R = L.id === 'ricky', A = L.id === 'allan', J = L.id === 'james', SG = L.id === 'sergie', N = L.id === 'dan' || SG, BK = !!L.bulk, AR = L.id === 'arbess' || BK, TR = L.id === 'trang', VI = L.id === 'vince', SHN = L.id === 'shin', S = L.id === 'song', BU = L.id === 'budhi', K = L.id === 'songkit' || BU, C = L.id === 'clem', EX = L.id === 'energex' || !!L.crew, AM = L.id === 'arbarmy', GL = L.glove || L.skin, D = cloth.d || 0;
+  const R = L.id === 'ricky', A = L.id === 'allan', J = L.id === 'james', SG = L.id === 'sergie', N = L.id === 'dan' || SG, BK = !!L.bulk, AR = L.id === 'arbess' || BK, TR = L.id === 'trang', VI = L.id === 'vince', SHN = L.id === 'shin', S = L.id === 'song', BU = L.id === 'budhi', K = L.id === 'songkit' || BU, C = L.id === 'clem', EX = L.id === 'energex' || !!L.crew, AM = L.id === 'arbarmy', WC = L.id === 'rickychun', GL = L.glove || L.skin, D = cloth.d || 0;
   g.save(); g.lineJoin = 'round';
   g.translate(0, p.dy);
   const hip = [p.x, -p.h];
@@ -977,6 +988,7 @@ function drawFigure(g, L, p, cloth) {
       { const u = at1(l, 1.3), v = Math.atan2(u.d[1], u.d[0]), fl = cloth.flip ? -1 : 1; g.save(); g.translate(u.x, u.y); g.rotate(v); g.scale(fl, 1); if (Math.cos(v) < -.05) g.rotate(Math.PI); g.font = '900 10.5px "Arial Black",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText('RABB', 0, .6, 23); g.restore(); }
     } else if (BU) { tone(g, l, sk, [[1.2, 1.8, .24]]); part(g, l, 1.3, .8, tp, [[.1, .9, .24]], far ? INK : tp[2]); ln(g, '#f0a060', 2, ...spot(l, 1.22, 7), ...spot(l, 1.22, -7)); el1(tp[2]); }
     else if (SHN) { tone(g, l, tp, long); el1(tp[2]); crease(g, l, tp[2], -1, [[.4, .58, -.3]], 1.3); tape(1.9, r => { RB(g, INK, -2.6, -r - .8, 5.8, r * 2 + 1.6); RB(g, tp[2], -1.6, -r - .4, 3.8, r * 2 + .8); RB(g, tp[1], -1.6, -r, 3.8, r * 1.2); RB(g, '#232a44', -1.6, -r * .2, 3.8, r * .8); }); }
+    else if (WC) { tone(g, l, tp, long); el1(tp[2]); crease(g, l, tp[2], -1, [[.4, .58, -.3]], 1.4); tape(1.74, r => { RB(g, INK, -5, -r - 1.6, 11, r * 2 + 3.2); RB(g, '#a4aec6', -3.8, -r - .4, 8.6, r * 2 + .8); RB(g, '#ffffff', -3.8, -r - .4, 8.6, r * 1.5); }); }
     else if (AM) { tone(g, l, tp, long); el1(tp[2]); crease(g, l, tp[2], -1, [[.4, .58, -.3]], 1.3); if (!far) tape(.34, () => { g.rotate(-1.57); RB(g, INK, -8, -6, 16, 11); RB(g, '#1f2f6a', -6.6, -4.6, 13.2, 8.2); RB(g, '#c4302c', -6.6, -4.6, 5.6, 1.4); RB(g, '#ffffff', -6.6, -2.4, 5.6, 1); for (const [x, y] of [[2, -2], [5, 0], [2.6, 2], [-4, 2]]) RB(g, '#ffffff', x, y, 1.3, 1.3); }); tape(1.88, r => { RB(g, INK, -3, -r - .6, 5.6, r * 2 + 1.2); RB(g, tp[2], -2, -r - .4, 4, r * 2 + .8); RB(g, tp[1], -2, -r, 4, r * 1.2); }); }
     else if (A || K) { tone(g, l, tp, long); el1(tp[2]); tape(1.9, r => { RB(g, INK, -3, -r - .6, 5.6, r * 2 + 1.2); RB(g, tp[2], -2, -r - .4, 4, r * 2 + .8); RB(g, tp[1], -2, -r, 4, r * 1.2); }); }
     else if (shortSl) {
@@ -1008,6 +1020,11 @@ function drawFigure(g, L, p, cloth) {
     const rag = [[-30, -T + 4], [-18, -T - 4], [-6, -T - 5], [-10, -T + 12], [-16, -T + 26], [-12, -26], [-20, -18], [-15, -4], [-22, 6], [-24, -10], [-29, -30], [-35, -T + 20]]; ob(g, rag, 2); fb(g, L.top[2], rag); fb(g, L.top[0], [[-24, -T + 4], [-14, -T - 1], [-14, -T + 12], [-22, -T + 26], [-19, -30], [-25, -34]]);
     const r2 = [[16, -T - 3], [27, -T + 5], [34, -T + 19], [29, -34], [24, -20], [27, -T + 20], [20, -T + 8]]; ob(g, r2, 2); fb(g, L.top[1], r2);
     ln(g, INK, 7, -20, 6, 0, 9, 21, 6); ln(g, L.leg[2], 4.6, -20, 6, 0, 9, 21, 6); el(g, '#a4aec6', 4, 8, 3, 2.6);
+  } else if (WC) { // the gown: high collar, a slanting row of knots, skirts that follow his legs
+    const inv = q => { const x = q[0] - hip[0], y = q[1] - hip[1], c_ = Math.cos(-p.l), s_ = Math.sin(-p.l); return [x * c_ - y * s_, x * s_ + y * c_]; }, kf = inv(kF), kn = inv(kN), af = inv(mix(kF, aF, .72)), an = inv(mix(kN, aN, .72));
+    { const x0 = Math.min(kf[0], kn[0]) - 14, x1 = Math.max(kf[0], kn[0]) + 15, F_ = af[0] > an[0] ? af : an, N_ = af[0] > an[0] ? an : af, sway = sw * .25, hemy = Math.max(af[1], an[1]), u = [[-20, -12], [0, -16], [21, -12], [Math.max(23, x1 * .72), 18], [x1, Math.min(kf[1], kn[1]) + 8], [F_[0] + 19 + sway, F_[1] + 3], [(F_[0] + N_[0]) / 2 + 4, Math.max(hemy - 2, (F_[1] + N_[1]) / 2 + 5)], [N_[0] - 17 + sway, N_[1] + 3], [x0, Math.max(kf[1], kn[1])], [-23, 16]]; ob(g, u, 2.6); fb(g, L.top[2], u); fb(g, L.top[1], [[-10, -12], [4, -15], [19, -11], [Math.max(20, x1 * .7), 18], [x1 - 4, Math.min(kf[1], kn[1]) + 8], [F_[0] + 14 + sway, F_[1]], [(F_[0] + N_[0]) / 2 + 6, (F_[1] + N_[1]) / 2 + 1], [N_[0] + 1 + sway, N_[1] - 1], [x0 + 15, Math.max(kf[1], kn[1])], [-13, 14]]); ln(g, L.top[0], 2.6, 13, -2, (x1 + 12) * .5, kf[1] * .7, F_[0] + 8 + sway, F_[1] - 6); ln(g, L.top[2], 2, -4, 0, (x0 + x1) * .5 - 8, kn[1], N_[0] + 10, N_[1] - 4); ln(g, L.top[2], 1.8, 5, 2, (x0 + x1) * .5 + 5, kn[1] * .9, F_[0] - 4, F_[1] - 4); ln(g, INK, 2, (x0 + x1) * .5, kf[1] + 6, (F_[0] + N_[0]) / 2 + 2, (F_[1] + N_[1]) / 2 - 8, (F_[0] + N_[0]) / 2 + 4, (F_[1] + N_[1]) / 2 + 2); }
+    const o = [[-20, -T + 2], [-8, -T - 5], [8, -T - 5], [18, -T + 3], [24, -T + 15], [23, -26], [24, -8], [21, 3], [0, 5], [-21, 3], [-23, -10], [-21, -28], [-25, -T + 15]]; ob(g, o, 2.4); fb(g, L.top[2], o); fb(g, L.top[1], [[-13, -T], [7, -T - 4], [17, -T + 4], [22, -T + 15], [20, -26], [21, -8], [18, 2], [0, 4], [-14, 1], [-16, -10], [-13, -28], [-17, -T + 14]]); fb(g, L.top[0], [[6, -T + 5], [16, -T + 7], [19, -T + 16], [17, -30], [8, -32]]);
+    ln(g, INK, 1.8, 2, -T + 2, 9, -T + 14, 20, -T + 22); ln(g, '#525d80', 1, 2, -T + 4, 9, -T + 16, 19, -T + 24); for (const [x, y] of [[4, -T + 6], [10, -T + 14.6], [17, -T + 20]]) { ln(g, INK, 4, x - 4, y + 2, x + 4, y - 1); ln(g, '#a4aec6', 2, x - 3.4, y + 1.8, x + 3.4, y - .8); el(g, '#ffffff', x + 3.4, y - .8, 1.5, 1.5); } ln(g, L.top[2], 1.6, 18, -T + 24, 19, -20, 17, 0);
   } else if (AM) { // field shirt: slanted pockets, rank slide on the chest, two name tapes, belt
     const o = [[-19, -T + 2], [-8, -T - 4], [8, -T - 4], [17, -T + 3], [22, -T + 15], [19, -26], [20, -8], [21 + sw * .15, 9], [2, 12], [-20 - sw * .15, 10], [-19, -8], [-17, -26], [-24, -T + 15]]; ob(g, o, 2.4); fb(g, L.top[2], o); fb(g, L.top[1], [[-13, -T - 1], [7, -T - 3], [16, -T + 4], [20, -T + 15], [17, -25], [18, -7], [18, 7], [0, 9], [-13, 7], [-14, -8], [-11, -26], [-17, -T + 14]]); fb(g, L.top[0], [[5, -T + 5], [16, -T + 7], [18, -T + 15], [14, -28], [6, -30]]);
     ln(g, L.top[2], 1.8, 5, -T + 5, 6, 9); for (const x of [-9, 12]) { RB(g, INK, x - 6.8, -T + 19, 13.6, 13); RB(g, L.top[1], x - 5.6, -T + 20.2, 11.2, 10.6); RB(g, L.top[2], x - 5.6, -T + 20.2, 11.2, 3.2); RB(g, INK, x - 6.4, -T + 14.2, 12.8, 4.4); RB(g, '#22301f', x - 5.6, -T + 15, 11.2, 2.8); for (let i = 0; i < 4; i++) RB(g, '#d5d2cc', x - 4.4 + i * 2.4, -T + 15.8, 1.3, 1.3); } RB(g, INK, 1.2, -T + 20, 8, 12.6); RB(g, '#22301f', 2.2, -T + 21, 6, 10.6); for (let i = 0; i < 3; i++) el(g, '#ffd23f', 5.2, -T + 23.2 + i * 3.1, 1.35, 1.2); // three pips: a captain
@@ -1117,7 +1134,7 @@ function drawFigure(g, L, p, cloth) {
   WARP = null; g.restore();
 
   // neck and head
-  const hc = at(R ? 5 : 5, -L.T - (R ? 21 : J || N || S || K || C || EX ? 22.5 : 24));
+  const hc = at(R ? 5 : 5, -L.T - (R || WC ? 21 : J || N || S || K || C || EX ? 22.5 : 24));
   if (A) { // hood bunched behind the neck, drawstrings in front
     const hd = [at(-17, -T - 2), at(-15, -T - 13), at(-3, -T - 14), at(12, -T - 8), at(14, -T + 1), at(5, -T + 7), at(-9, -T + 6)]; ob(g, hd, 2.2); fb(g, L.top[1], hd); fb(g, L.top[2], [at(-9, -T - 8), at(9, -T - 7), at(10, -T + 1), at(3, -T + 4), at(-7, -T + 2)]);
     capTone(g, at(2, -T - 3), [hc[0] - 3, hc[1] + 10], [8, 8, 8], L.skin); ln(g, '#ffffff', 1.2, ...at(1, -T + 5), ...at(0, -T + 17)); ln(g, '#ffffff', 1.2, ...at(8, -T + 4), ...at(9, -T + 15));
@@ -1127,6 +1144,7 @@ function drawFigure(g, L, p, cloth) {
   } else if (VI) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [9.6, 9.6, 9.6]); fb(g, L.skin[1], [at(-6, -T - 2), at(13, -T - 2), at(12, -T + 6), at(8, -T + 17), at(1, -T + 7)]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [9.6, 9.6, 9.6], L.skin); const a = [at(-12, -T - 7), at(-4, -T - 4), at(6, -T + 7), at(1, -T + 12), at(-10, -T + 5)], b = [at(15, -T - 6), at(12, -T - 2), at(9.4, -T + 7), at(14, -T + 11), at(18.4, -T + 2)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.top[1], q); } fb(g, L.top[0], a.map(q => mix(q, a[2], .2)));
   } else if (SHN) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [10.4, 10.4, 10.4]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [10.4, 10.4, 10.4], L.skin); ln(g, '#c9ae76', 3.4, ...at(-3, -T + 1), ...at(7, -T + 7), ...at(14, -T)); ln(g, '#f3e0ac', 2, ...at(-2, -T + .6), ...at(7, -T + 6), ...at(14, -T - .6)); const a = [at(-15, -T - 9), at(-7, -T - 7), at(1, -T + 5), at(-3, -T + 12), at(-15, -T + 5)], b = [at(17, -T - 7), at(13, -T - 3), at(13, -T + 5), at(17, -T + 10), at(21, -T + 2)]; for (const q of [b, a]) { ob(g, q, 2); fb(g, L.top[1], q); } ln(g, '#232a44', 2.4, ...at(-8, -T - 6), ...at(-3, -T), ...at(0, -T + 5)); fb(g, L.top[0], a.map(q => mix(q, a[4], .35)));
   } else if (AR) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [10.6, 10.6, 10.6]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [10.6, 10.6, 10.6], L.skin); const a = [at(-13, -T - 6), at(-4, -T - 4), at(6, -T + 4), at(2, -T + 10), at(-9, -T + 6)], b = [at(16, -T - 6), at(11, -T - 2), at(8, -T + 4), at(13, -T + 9), at(19, -T + 2)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.top[1], q); } fb(g, L.top[0], a.map(q => mix(q, a[2], .18)));
+  } else if (WC) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [9.6, 9.6, 9.6]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [9.6, 9.6, 9.6], L.skin); const q = [at(-11, -T - 8), at(9, -T - 8), at(11, -T + 1), at(0, -T + 3), at(-12, -T)]; ob(g, q, 2); fb(g, L.top[1], q); ln(g, '#ffffff', 2, ...at(-9, -T - 8.4), ...at(8, -T - 8.4)); ln(g, INK, 1.4, ...at(3, -T - 7), ...at(3, -T + 2));
   } else if (AM) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [9.4, 9.4, 9.4]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [9.4, 9.4, 9.4], L.skin); const a = [at(-13, -T - 6), at(-3, -T - 5), at(6, -T + 5), at(1, -T + 9), at(-10, -T + 5)], b = [at(15, -T - 6), at(11, -T - 3), at(7, -T + 5), at(12, -T + 8), at(18, -T + 1)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.top[1], q); }
   } else if (EX) { const w = L.crew ? 9.6 : 6.4; capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [w, w, w]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [w, w, w], L.skin); const a = L.crew ? [at(-12, -T - 7), at(-3, -T - 5), at(6, -T + 4), at(1, -T + 9), at(-9, -T + 5)] : [at(-10, -T - 6), at(-2, -T - 4), at(6, -T + 8), at(1, -T + 11), at(-8, -T + 4)], b = L.crew ? [at(15, -T - 7), at(11, -T - 3), at(8, -T + 4), at(12, -T + 8), at(18, -T + 1)] : [at(13, -T - 5), at(11, -T - 1), at(9, -T + 7), at(13, -T + 10), at(16.4, -T + 2)]; for (const q of [b, a]) { ob(g, q, 1.8); fb(g, L.leg[1], q); } fb(g, L.leg[0], a.map(q => mix(q, a[2], .3)));
   } else if (TR) { capInk(g, at(1, -T + 2), [hc[0] - 2, hc[1] + 10], [7, 6.6, 6.6]); capTone(g, at(1, -T + 1), [hc[0] - 2, hc[1] + 10], [7, 6.6, 6.6], L.skin);
@@ -1142,7 +1160,7 @@ function drawFigure(g, L, p, cloth) {
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; };
 const STAGE_W = 960, FLOOR = 322;
-const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem, devil: headDevil, budhi: headBudhi, sergie: headSergie, trang: headTrang, arbess: headArbess, vince: headVince, shin: headShin, arbrage: headArbRage, arbarmy: headCaptain, energex: headEnergex, crew0: (g, f) => headCrew(g, f, 0), crew1: (g, f) => headCrew(g, f, 1), crew2: (g, f) => headCrew(g, f, 2), crew3: (g, f) => headCrew(g, f, 3) };
+const HEAD = { ricky: headRicky, terry: headTerry, allan: headAllan, james: headJames, dan: headDan, song: headSong, songkit: headKit, clem: headClem, devil: headDevil, budhi: headBudhi, sergie: headSergie, trang: headTrang, arbess: headArbess, vince: headVince, shin: headShin, arbrage: headArbRage, arbarmy: headCaptain, rickychun: (g, f, dm) => headRicky(g, f, dm, 1), energex: headEnergex, crew0: (g, f) => headCrew(g, f, 0), crew1: (g, f) => headCrew(g, f, 1), crew2: (g, f) => headCrew(g, f, 2), crew3: (g, f) => headCrew(g, f, 3) };
 
 // ---------- Vince: optometrist, gym, steak. Shin: two phones, haul trucks, always about to board ----------
 const lab = (g, s, x, y, z, c = INK) => { g.fillStyle = c; g.font = `900 ${z}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
