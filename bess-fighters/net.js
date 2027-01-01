@@ -1,4 +1,4 @@
-// Fox Fighters online: a lobby kept in Firebase, then the two browsers talk straight to each other.
+// BESS Fighters online: a lobby kept in Firebase, then the two browsers talk straight to each other.
 // Both sides run the same fight from the same button presses, so only presses ever cross the wire.
 const Net = (() => {
   const CFG = window.FOX_ONLINE, $ = q => document.querySelector(q), F_ = 1000 / 60; let H = null, db = null, room = null, S = null, busy = 0;
@@ -51,7 +51,7 @@ const Net = (() => {
     room.beat = setInterval(() => { if (room && !S) db.set('rooms/' + id + '/t', db.now).catch(() => {}); }, 60000);
   }
   const link = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('v', CFG.v); u.searchParams.set('join', room.id); return u.href; };
-  async function share() { const url = link(), b = $('#oshare'); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Fox Fighters', text: myName + ' wants to fight you in Fox Fighters', url }); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Send link'; }, 2000); } catch (e) { if (e && e.name === 'AbortError') return; $('#olink').hidden = false; $('#olink').value = url; $('#olink').select(); } }
+  async function share() { const url = link(), b = $('#oshare'); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'BESS Fighters', text: myName + ' wants to fight you in BESS Fighters', url }); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Send link'; }, 2000); } catch (e) { if (e && e.name === 'AbortError') return; $('#olink').hidden = false; $('#olink').value = url; $('#olink').select(); } }
   // ---------- joining ----------
   function ask(id, q) { if (!named()) return; if (q.fighter === H.pick()) { say(q.name + ' is already using ' + H.label(q.fighter) + '. Tap Change to pick someone else.'); return; } target = { id, q }; if (!q.locked) return join(''); $('#ojpw').value = ''; view('pw', q.name + "'s game is private. Enter the password to join."); $('#ojpw').focus(); }
   async function join(pw) {
