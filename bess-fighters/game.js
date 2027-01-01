@@ -28,7 +28,7 @@ const PO = {
   hk0: c({ x: -4, h: 74, l: .2, fn: [-40, -34], ff: [12, 0], hf: [28, 24], hn: [-26, 16] }, ST), hk: c({ x: 12, h: 80, l: -.6, fn: [84, -124], ff: [6, 0], hf: [16, 34], hn: [-34, 22], f: 1 }, ST),
   clp: c({ l: .4, hf: [72, 12], f: 1 }, CR), cmp0: c({ hn: [-14, 26] }, CR), cmp: c({ x: 10, l: .5, hn: [72, 6], hf: [10, 26], f: 1 }, CR),
   wv0: c({ x: 4, h: 42, l: .74, hd: -.4, hf: [30, 28], hn: [12, 34], ff: [36, 0], fn: [-36, 0] }, CR), wv1: c({ x: 8, h: 60, l: .4, hd: -.18, hf: [34, 22], hn: [-14, 34], ff: [16, -5], fn: [-22, 0] }, CR),
-  vt0: c({ x: 4, h: 46, l: .5, hd: -.2, hf: [30, 24], hn: [-26, 44], ff: [30, 0], fn: [-32, 0] }, CR), vt: c({ x: 14, h: 84, l: -.1, hd: -.34, hf: [-24, 26], hn: [26, -66], ff: [28, 0], fn: [-26, 0], f: 1 }, ST),
+  vt0: c({ x: 4, h: 46, l: .5, hd: -.2, hf: [30, 24], hn: [-26, 44], ff: [30, 0], fn: [-32, 0] }, CR), vt: c({ x: 24, h: 76, l: .17, hd: -.36, hf: [-24, 36], hn: [104, -22], ff: [44, 0], fn: [-40, 0], f: 1 }, ST),
   lz0: c({ h: 72, l: -.16, hd: -.2, hf: [22, 44], hn: [-24, 42], ff: [26, 0], fn: [-28, 0], f: 0 }, ST), lz: c({ x: 4, h: 70, l: .14, hd: -.05, hf: [18, 48], hn: [-32, 38], ff: [32, 0], fn: [-30, 0], f: 1 }, ST),
   mw: c({ x: -8, h: 73, l: .42, hd: -.18, hf: [40, 26], hn: [36, 30], ff: [28, 0], fn: [-34, 0], f: 4 }, ST), mwp: c({ x: -10, h: 70, l: .1, hd: -.05, hf: [38, 26], hn: [-30, 8], ff: [30, 0], fn: [-32, 0], f: 1 }, ST),
   br0: c({ h: 81, l: 0, hf: [26, 24], hn: [-16, 44], ff: [13, 0], fn: [-13, 0], f: 4 }, ST), br1: c({ h: 81, l: 0, hd: .1, hf: [34, 6], hn: [22, 8], ff: [13, 0], fn: [-13, 0], f: 4 }, ST), br2: c({ x: 2, h: 80, l: -.26, hd: -.62, hf: [26, -22], hn: [-20, 38], ff: [17, 0], fn: [-13, 0], f: 0 }, ST),
@@ -193,7 +193,7 @@ function floored(f, live) { // nobody stands up until they choose to, except the
 // Terry's electric set: the wave dash feeds High Voltage (punch) or Low Voltage (kick)
 const TERRY = {
   rise: { sp: 1, s: 4, a: 13, r: 30, d: 128, hs: 20, bs: 16, box: [-6, 82, 56, 184], k: ['dp0', 'dp'], hits: 1, inv: 9, lv: 2, kd: 1, vx: 2.6, vy: 8, rise: 1, chip: 1, volt: 1 },
-  volt: { sp: 1, s: 6, a: 5, r: 15, d: 90, hs: 26, bs: 20, box: [0, 92, 40, 214], k: ['vt0', 'vt'], lv: 2, kd: 1, vx: 2.1, vy: 12, chip: 1, volt: 1, ew: 1 },
+  volt: { sp: 1, s: 6, a: 5, r: 15, d: 90, hs: 26, bs: 20, box: [0, 134, 40, 214], k: ['vt0', 'vt'], lv: 2, kd: 1, vx: 2.1, vy: 12, chip: 1, volt: 1, ew: 1 },
   hook: { sp: 1, s: 9, a: 5, r: 21, d: 84, hs: 0, bs: 14, box: [6, 112, 0, 34], k: ['chk0', 'chk'], lv: 2, kd: 1, low: 1, cr: 1, vx: 2.6, vy: 5.6, chip: 1, volt: 1 },
   laser: { sp: 1, s: 17, a: 26, r: 18, d: 42, hs: 24, bs: 13, box: [20, 900, 118, 150], k: ['lz0', 'lz'], hits: 3, gap: 7, lv: 1, chip: 1, kdLast: 1, vx: 5, vy: 6.4, push: 1, laser: 1 },
   devil: { sp: 1, s: 22, a: 30, r: 40, d: 42, hs: 24, bs: 14, box: [0, 290, 0, 120], k: ['dv0', 'dv'], hits: 3, gap: 8, lv: 1, chip: 1, kdLast: 1, vx: 4, vy: 6.4, push: .8, devil: 1, air: 1, inv: 6 },
@@ -388,12 +388,13 @@ function heatHud(g, f, X, al) {
 }
 // ---------- reading the stick: quarter circles and friends ----------
 const recent = (f, set, n = 5) => f.hist.some(([d, t, end]) => set.includes(d) && tick - end <= n);
-function feed(f, dir) { // dir is relative to facing: 6 forward, 4 back
+function feed(f, dir) {
+  if (G.phase === 'intro') dir = 5; // hands off until the round starts // dir is relative to facing: 6 forward, 4 back
   const h = f.hist, l = h[h.length - 1];
   if (l && l[0] === dir) l[2] = tick; else {
     h.push([dir, tick, tick]); if (h.length > 24) h.shift();
     if (dir === 6 || dir === 2) f.pw = tick;
-    const ok = f.ground && (['idle', 'land'].includes(f.st) || (f.st === 'dash' && !f.wave && f.t > 8)); // two flicks, up to a third of a second apart
+    const ok = canAct(f) && f.ground && (['idle', 'land'].includes(f.st) || (f.st === 'dash' && !f.wave && f.t > 8)); // two flicks, up to a third of a second apart
     if (dir === 6) { if (f.wave) f.again = 1; else if (f.st === 'atk' && f.mv && f.mv.ew && f.touched && tick - f.tapF < 21) { f.wq = tick; f.tapF = -99; } else if (ok && (tick - f.tapF < 21 || (f.id === 'terry' && tick - (f.waveAt ?? -99) < 16))) { f.set('dash', { back: 0, again: 0 }); Snd.play('jump'); f.tapF = -99; } else f.tapF = tick; }
     if (dir === 4) { if (ok && tick - f.tapB < 21) { f.set('dash', { back: 1, again: 0 }); Snd.play('jump'); f.tapB = -99; } else f.tapB = tick; }
   }
@@ -494,7 +495,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (d.side === G.me || lv === 2) buzz(d.side === G.me ? 18 + lv * 14 : 14);
   G.hitstop = [5, 8, 11][lv] + (counter ? 3 : 0); G.shake = [2, 4, 7][lv]; d.flash = 4; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
   d.face = -a.face || 1;
-  if (lv === 2 || counter) { ring(px, py, counter ? '#ff5a3c' : a.C.col); shards(px, py, a.face, counter ? '#ff5a3c' : a.C.col, 9); G.kick = counter ? .16 : .08; if (d.ground) dust(d.x, 7); }
+  if (lv === 2 || counter) { if (!m.ew) ring(px, py, counter ? '#ff5a3c' : a.C.col); shards(px, py, a.face, counter ? '#ff5a3c' : a.C.col, 9); G.kick = counter ? .16 : .08; if (d.ground) dust(d.x, 7); }
   if (m.pm) { if (m.pm[0]) pop(m.pm[0], a.C.col, a.side); Snd.play('clack'); parts.push({ k: 'stamp', x: px + a.face * 6, y: py - 12, vx: 0, vy: 0, g: 0, l: 30, m: 30, r: 0, t: m.pm[1], a: a.face * -.2 }); }
   if (m.item) { // the item does its job, bounces off and makes a mess
     const I = ITEMS[m.item]; Snd.play(I.s); pop(I.l, a.C.col, a.side); a.itemGone = 1; parts.push({ k: 'item', x: px, y: py - 8, vx: a.face * rnd(1, 3.4), vy: -rnd(5, 7.5), g: .36, l: 52, m: 52, rt: 0, rv: a.face * rnd(.16, .3), it: m.item, f: a.face });
@@ -823,6 +824,16 @@ function poseBudhi(A) {
   else q = run('br0');
   const n = lerpPose(A.pose, q, k); n.tw = A.turn > 0 ? Math.PI * A.turn / 7 : 0; n.f = q.f; n.op = q.op; return n;
 }
+function swoosh(g, f) {
+  const m = f.mv, e = f.t - m.s + 2; if (e < 0 || e > 19) return; const head = clamp(e / 4, .12, 1), tail = clamp((e - 7) / 12, 0, .96), fade = clamp((20 - e) / 9, 0, 1), W_ = f.J.wN, sd = tick >> 1;
+  const A = [f.x - G.cam - f.face * 26, FLOOR - f.y - 1], C = [f.x - G.cam + f.face * W_[0] * .95, FLOOR - f.y + W_[1] * .95], B = [f.x - G.cam + f.face * 222, FLOOR - f.y - 34], N = 22;
+  const at = (q, k, amp) => { const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q, x = a * A[0] + b * B[0] + c * C[0], y = a * A[1] + b * B[1] + c * C[1], z = (MX.sin(q * 41 + sd * 2.3 + k * 7) + MX.sin(q * 97 + sd * 4.1 + k * 3) * .7) * amp * MX.sin(Math.PI * clamp(q, .04, .97)); return [x + f.face * z * .9, y - z * .5]; };
+  const run = (k, amp, w, col) => { g.strokeStyle = col; for (let i = 0; i < N; i++) { const q0 = i / N, q1 = (i + 1) / N; if (q1 > head || q0 < tail) continue; g.lineWidth = w * (.35 + .65 * MX.sin(Math.PI * clamp(q0 * .8 + .12, 0, 1))); g.beginPath(); g.moveTo(...at(q0, k, amp)); g.lineTo(...at(q1, k, amp)); g.stroke(); } };
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = fade * .22; run(0, 3, 22, '#3a6cff'); g.globalAlpha = fade * .45; run(0, 5, 11, '#4a8cff'); g.globalAlpha = fade * .8; run(1, 9, 3, '#58c8ff'); run(2, 11, 2, '#8fdcff'); g.globalAlpha = fade; run(0, 6, 6.5, '#7fd4ff'); run(0, 6, 3, '#ffffff');
+  for (let i = 0; i < 5; i++) { const q = .18 + i * .16 + (sd % 3) * .03; if (q > head || q < tail) continue; const p = at(q, 0, 6), an = -1.2 + q * 1.3 + MX.sin(sd * 1.7 + i * 5) * .8, L = 13 + (sd * 7 + i * 11) % 15; g.globalAlpha = fade * .85; g.strokeStyle = i % 2 ? '#ffffff' : '#7fd4ff'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(...p); g.lineTo(p[0] + f.face * MX.cos(an) * L * .5 + 3, p[1] - MX.sin(an) * L * .5 - 3); g.lineTo(p[0] + f.face * MX.cos(an) * L, p[1] - MX.sin(an) * L); g.stroke(); }
+  if (head >= 1) { g.globalAlpha = fade * .5; el(g, '#58c8ff', C[0], C[1], 15, 15); g.globalAlpha = fade * .85; el(g, '#eafaff', C[0], C[1], 5, 5); }
+  g.restore();
+}
 function budhiGear(g, front) {
   const A = G.al; if (!A || A.id !== 'budhi') return; const x = A.x - G.cam;
   if (!front) {
@@ -1019,7 +1030,11 @@ function stepSmash() {
 function separate() {
   const [a, b] = F; if (G.cine) return;
   if (![a, b].some(f => ['thrown', 'down', 'kd', 'throwing', 'roll'].includes(f.st)) && Math.abs(a.y - b.y) < 90) { const d = b.x - a.x, m = 50; if (Math.abs(d) < m) { const p = (m - Math.abs(d)) / 2, s = d < 0 || (d === 0 && a.side) ? -1 : 1; a.x -= s * p; b.x += s * p; } }
-  for (const f of F) { f.x = clamp(f.x, 34, STAGE_W - 34); const o = f.foe; if (!f.dead && Math.abs(f.x - o.x) > 560) f.x = o.x + Math.sign(f.x - o.x) * 560; }
+  for (const f of F) f.x = clamp(f.x, 34, STAGE_W - 34);
+  const far = Math.abs(a.x - b.x) - 560; if (far > 0 && !a.flown && !b.flown) { // as far apart as the screen can show: whoever moved away is held there, the other one isn't touched
+    const s = Math.sign(b.x - a.x), oa = Math.max(0, ((a.lx ?? a.x) - a.x) * s), ob = Math.max(0, (b.x - (b.lx ?? b.x)) * s), sum = oa + ob, e = Math.min(far, sum), left = far - e; a.x += s * ((sum ? e * oa / sum : 0) + left / 2); b.x -= s * ((sum ? e * ob / sum : 0) + left / 2);
+  }
+  a.lx = a.x; b.lx = b.x;
 }
 function shotHit(s, d) { const o = s.own, was = o.face; o.face = Math.sign(s.vx); const hit = strike(o, d, s.m, s.x + o.face * 14, FLOOR - s.y, true); o.face = was; return hit; }
 // twenty-one years in the barrel, gone in a second: it goes everywhere, runs across the floor, then slowly dries up
@@ -1091,7 +1106,7 @@ function think(f) {
   if (f.st === 'jump' && f.vy < 0 && f.y < 95 && dx < 100 && MX.random() < .25) f.want = MX.random() < .5 ? 'HK' : 'HP';
   if (f.free && f.rage && !f.rageUsed && dx < 210 && !['down', 'getup'].includes(o.st) && MX.random() < D.rage) { f.want = 'rage'; return; }
   if (f.st === 'atk' && f.mv.ew && f.touched && !A.el && o.st === 'kd' && (f.ew || 0) < 3) { A.el = MX.random() < [.08, .3, .65][G.level] ? 1 : 2; } if (A.el === 1 && o.st === 'kd' && !o.away && (f.st === 'idle' || (f.st === 'atk' && f.mv.ew && f.touched && f.t > f.mv.s + 9))) { A.el = 3; f.set('dash', { back: 0, again: 0 }); return; } if (A.el === 3 && f.wave) { f.dir = 5; if (f.t > 2 && dx < 128) { f.want = 'volt'; A.el = 0; } return; } if (A.el && f.st !== 'atk' && !f.wave) A.el = 0;
-  if (f.wave) { f.dir = 5; if (f.t > 7 && dx < 112) f.want = MX.random() < .7 ? 'volt' : 'hook'; else if (f.t > 9 && dx < 330 && MX.random() < .3) f.set('dash', { back: 0 }); return; }
+  if (f.wave) { f.dir = 5; if (f.t > 6 && dx < 128) f.want = MX.random() < .7 ? 'volt' : 'hook'; else if (f.t > 9 && dx < 330 && MX.random() < .3) f.set('dash', { back: 0 }); return; }
   if (o.st === 'hit' && o.how === 'wnd' && f.free && dx < 230) { if (A.wd !== o.hitAt0) { A.wd = o.hitAt0; A.wg = MX.random() < [.3, .7, .95][G.level]; } if (A.wg) { if (dx > 96) { f.dir = 6; if (f.st === 'idle' && f.id !== 'terry') f.set('dash', { back: 0, again: 0 }); } else if (MX.random() < .5) { f.dir = 2; f.want = 'HP'; } else { f.dir = 5; f.want = MX.random() < .6 ? 'LP' : 'LK'; } return; } }
   if (--A.hold > 0) { f.dir = A.dir; return; } f.dir = 5;
   if (--A.t > 0 || !f.free) return; A.t = D.gap * rnd(.5, 1.4);
@@ -1209,6 +1224,7 @@ let paused = false;
 let flip = 0, lite = 0, paceW = 6, paceG = 16, paceN = 0;
 function pace(gap, work) { if (gap > 400 || gap <= 0) return; paceW += (work - paceW) * .05; paceG += (gap - paceG) * .05; paceN++; if (!lite && paceN > 40 && paceG > 20.5 && paceW > 9) { lite = 1; paceN = 0; } else if (lite && paceN > 600 && paceW < 5) { lite = 0; paceN = 0; } }
 function render(f) {
+  f.cloth.rch = f.st === 'atk' && f.mv && f.mv.ew ? clamp((f.t - f.mv.s + 3) / 3, 0, 1) * clamp((f.mv.s + f.mv.a + f.mv.r - f.t) / 8, 0, 1) : 0;
   if (!paused) { if (!(G.hitstop > 0 && f.st === 'hit' && f.t > 2)) f.pose = follow(f, posed(f)); clothStep(f); }
   const fast = !paused && !inCar(f) && ((f.st === 'atk' && f.mv.sp && !f.mv.proj) || (f.st === 'dash') || (f.st === 'cine' && f.lead));
   if (fast && tick % 3 === 0) { const T = f.trail.pop(); T[1].clearRect(0, 0, 340, 300); T[1].drawImage(bufs[f.side][0], 0, 0); T.x = f.x; T.y = f.y; T.f = f.face; T.l = 14; f.trail.unshift(T); }
@@ -1326,7 +1342,7 @@ function drawScene() {
   for (const f of F) for (const T of f.trail) if (T.l > 0) { blit(g, T[0], T.x - G.cam, T.y, T.f, T.l / 14 * .36); if (!paused) T.l--; }
   const ord = [...F].sort((a, b) => (a.st === 'atk' || a.lead ? 1 : 0) - (b.st === 'atk' || b.lead ? 1 : 0));
   yard(g); for (const f of ord) { if (inCar(f) || f.flown) continue; if (f.inv && f.st === 'getup' && tick % 4 < 2) g.globalAlpha = .8; blit(g, bufs[f.side][0], f.x - G.cam + (G.hitstop > 0 && f.flash ? (tick % 2 ? 2 : -2) : 0), f.y, f.face, 1); }
-  budhiGear(g, 0); if (G.al) blit(g, alC, G.al.x - G.cam, G.al.y, G.al.face, 1); budhiGear(g, 1);
+  budhiGear(g, 0); if (G.al) blit(g, alC, G.al.x - G.cam, G.al.y, G.al.face, 1); budhiGear(g, 1); for (const f of F) if (f.J && f.st === 'atk' && f.mv && f.mv.ew) swoosh(g, f);
   drawFront(g);
 }
 // Clem's props: drone overhead, glowing crab claws, the bin before the boot, the paddle and its balls, and his celebration glass
@@ -2003,6 +2019,9 @@ function present() {
   drawRoast(g); if (G.roast && G.roast.fin) return; // the last one gets the whole screen
   if (G.cine && G.cine.sh > 0) { /* the shop gets the whole picture */ } else if (!(G.freeze > 0 || (G.cine && z > 1.9))) drawHud(g); else drawBanner(g);
   if (G.net && G.net.watch && !G.cine) { g.fillStyle = tick % 60 < 40 ? '#ff4a3c' : '#7d1f1c'; g.beginPath(); g.arc(590, 701, 6, 0, 7); g.fill(); text(g, 'WATCHING', 602, 706, 16, '#fff3e4', 'left', 5); }
+  if (G.net && Net.on && Net.on.crowd && !G.cine) { // who's in the stands
+    if (!G.net.w || tick - G.net.wt >= 30 || tick < G.net.wt) { G.net.w = Net.on.crowd(); G.net.wt = tick; } const L = G.net.w; if (L.length) { const t = L.slice(0, 3).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : ''); g.globalAlpha = .9; g.font = `18px ${FONT}`; const w = g.measureText(t).width, x = 640 - w / 2 + 13, y = 680; text(g, t, x, y, 18, '#e9dcf2', 'left', 4); g.lineWidth = 2; g.strokeStyle = '#e9dcf2'; g.fillStyle = '#150b1c'; g.beginPath(); g.ellipse(x - 17, y, 10, 6, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#e9dcf2'; g.beginPath(); g.arc(x - 17, y, 3, 0, 7); g.fill(); g.globalAlpha = 1; }
+  }
   if (G.net && Net.on && Net.on.info && !G.cine) { if (tick % 30 === 0 || !G.net.q) G.net.q = Net.on.info(); const q = G.net.q, ms = Math.round(q.ping), c = ms < 110 && !q.relay ? '#3ddc84' : ms < 220 ? '#ffd23f' : '#ff6a5c'; text(g, `${ms} ms${q.relay ? ' (backup link)' : ''}`, 640, 706, 16, c, 'center', 5); }
   if (G.late && tick - G.late < 46) { const u = tick - G.late, k = Math.min(1, u / 7), e = 1 - (1 - k) ** 3; g.save(); g.globalAlpha = Math.min(1, k * 2, (46 - u) / 9); g.translate(640, 176); g.rotate(-.05); const q = 2.4 - 1.4 * e + u * .002; g.scale(q, q); g.font = `92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#150b1c'; g.lineWidth = 18; g.strokeText('TOO LATE!', 0, 0); g.strokeStyle = '#ffd3dc'; g.lineWidth = 7; g.strokeText('TOO LATE!', 0, 0); const c = g.createLinearGradient(0, -40, 0, 40); c.addColorStop(0, '#ff7a9a'); c.addColorStop(.5, '#ff1f5a'); c.addColorStop(1, '#8c0a2c'); g.fillStyle = c; g.fillText('TOO LATE!', 0, 0); g.restore(); }
   if (G.lift > 0) { g.globalAlpha = G.lift-- / 16; g.fillStyle = '#000000'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; } // up from black
@@ -2066,7 +2085,8 @@ function callRound() {
 function flow() {
   G.pt++;
   if (G.phase === 'intro' && G.round === 1) { if (G.pt === 6) quip(F[0], 'intro', 95); if (G.pt === 34) quip(F[1], 'intro', 100); }
-  if (G.phase === 'intro' && G.pt === 112) { G.phase = 'fight'; banner('FIGHT!', '#ff7a3c', 45, 0); Snd.play('hitH'); Snd.say('Fight!', 1); }
+  if (G.phase === 'intro' && G.pt === 112) { banner('FIGHT!', '#ff7a3c', 45, 0); Snd.play('hitH'); Snd.say('Fight!', 1); }
+  if (G.phase === 'intro' && G.pt >= 157) { G.phase = 'fight'; for (const f of F) { f.tap = f.want = null; f.tapF = f.tapB = f.pw = -99; } } // the word has gone: go
   if (G.phase === 'fight') {
     if (G.level >= 0 && !G.cine && --G.time <= 0) { const [a, b] = F, d = a.hp / a.C.hp - b.hp / b.C.hp; G.phase = 'ko'; G.pt = 60; G.draw = Math.abs(d) < .002; G.timeWin = d >= 0 ? a : b; banner('TIME UP', '#ffd23f', 80, 0); }
     if (G.level < 0) for (const f of F) { if (f.comboT <= 0 && f.st === 'idle' && f.hp < f.C.hp && f.foe.combo === 0) { f.idleT = (f.idleT || 0) + 1; if (f.idleT > 70) { f.hp = Math.min(f.C.hp, f.hp + 14); f.red = f.hp; f.rageUsed = false; } } else f.idleT = 0; F[0].meter = Math.min(METER, F[0].meter + .4); }

@@ -18,13 +18,15 @@ const Net = (() => {
   function named() { const n = clean($('#oname').value); if (!n) { say('Type your name first.'); $('#oname').focus(); return false; } myName = n; try { localStorage.setItem('foxname', n); } catch (e) {} return true; }
   // ---------- the room: who's here, and the chat ----------
   const SPOT = { lobby: 'In the lobby', host: 'Waiting for a fight', fight: 'Fighting', watch: 'Watching a fight' }, tidy = (v, n) => String(v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-  const row = () => ({ name: myName, fighter: H.pick(), at: spot, t: db.now });
+  let seat = ''; const faces = {}; // a watcher's row says which game they're at, in the slot that otherwise holds their fighter
+  const row = () => ({ name: myName, fighter: spot === 'watch' && seat ? 'eye:' + seat : H.pick(), at: spot, t: db.now });
+  const stands = id => !id ? [] : Object.entries(people).filter(([, v]) => v && v.at === 'watch' && v.fighter === 'eye:' + id && typeof v.name === 'string' && Date.now() + skew - v.t < 200000).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([, v]) => clean(v.name) || 'Player');
   const here = at => { if (at) spot = at; if (db && hub && inside) db.set('lobby/' + db.uid, row()).catch(() => {}); };
   const stay = () => { if (db && hub && inside) db.goneAt('lobby/' + db.uid).catch(() => {}); };
   const pic = id => { const c = el('canvas'); c.width = c.height = 52; c.setAttribute('aria-hidden', 'true'); if (H.face(id)) c.getContext('2d').drawImage(H.face(id), 0, 0); return c; };
   function drawPeople() {
     const now = Date.now() + skew, all = Object.entries(people).filter(([id, q]) => q && typeof q.name === 'string' && SPOT[q.at] && (id === db.uid || now - q.t < 200000)).sort((a, b) => (b[0] === db.uid) - (a[0] === db.uid) || b[1].t - a[1].t), box = $('#opeople'); box.textContent = ''; $('#ocount').textContent = all.length;
-    for (const [id, q] of all.slice(0, 40)) { const li = el('li', id === db.uid ? 'me' : ''), d = el('div'); d.append(el('b', '', (clean(q.name) || 'Player') + (id === db.uid ? ' (you)' : '')), el('span', 'at-' + q.at, SPOT[q.at])); li.append(pic(q.fighter), d); box.append(li); }
+    for (const [id, q] of all.slice(0, 40)) { const li = el('li', id === db.uid ? 'me' : ''), d = el('div'); d.append(el('b', '', (clean(q.name) || 'Player') + (id === db.uid ? ' (you)' : '')), el('span', 'at-' + q.at, SPOT[q.at])); if (H.face(q.fighter)) faces[id] = q.fighter; li.append(pic(faces[id] || ''), d); box.append(li); }
   }
   function addMsg(m, key) {
     if (!m || typeof m.text !== 'string' || typeof m.name !== 'string' || hushed.has(m.uid) || Date.now() + skew - m.t > 86400000) return; const box = $('#clog'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60, mine = m.uid === db.uid, li = el('li', mine ? 'me' : ''), who = el(mine ? 'b' : 'button', 'cn', clean(m.name) || 'Player'); li.dataset.k = key; li.dataset.u = m.uid;
@@ -101,7 +103,7 @@ const Net = (() => {
   // ---------- watching: the same fight, rebuilt here from both players' buttons ----------
   const A32 = '0123456789abcdefghijklmnopqrstuv', enc = v => A32[v >> 5 & 31] + A32[v & 31], deck = (s, i) => A32.indexOf(s[i]) << 5 | A32.indexOf(s[i + 1]), press_ = v => ({ x: Math.min(1, (v & 3) - 1), y: Math.min(1, (v >> 2 & 3) - 1), g: !!(v & 16), h: !!(v & 32), tap: (v >> 6 & 7) ? 'PKSTX'[(v >> 6 & 7) - 1] || null : null });
   function spectate(id) {
-    if (busy || S || room) return; const q = { watch: true, live: false, slips: 0 }; let m = 0, n = 0, buf = [], sums = new Map(), off = null, offD = null, wait = true, since = 0, dead = false, rush = false; view('busy', 'Finding a seat...'); here('watch'); S = q;
+    if (busy || S || room) return; const q = { watch: true, live: false, slips: 0 }; let m = 0, n = 0, buf = [], sums = new Map(), off = null, offD = null, wait = true, since = 0, dead = false, rush = false; view('busy', 'Finding a seat...'); seat = id; here('watch'); q.crowd = () => stands(id); S = q;
     const gone = msg => { if (dead) return; drop(); H.stop(); lobby(msg); };
     offD = db.on('feed/' + id + '/d', raw => {
       if (dead) return; if (!raw) return gone(q.live ? 'That one has finished.' : "That fight isn't on any more."); let o; try { o = JSON.parse(raw); } catch (e) { return; }
@@ -119,7 +121,7 @@ const Net = (() => {
   }
 
   function session(side, foeName, fighters, stage) {
-    const q = { side, foe: clean(foeName || '') || 'Player', live: false }, pub = !side && hub && room && !room.lock ? room.id : null; let air = '', airW = '', extra = 0, held = {}; const crowd = () => Object.entries(people).some(([id, v]) => v && id !== db.uid && v.at !== 'fight' && v.at !== 'host'); here('fight'); let pc = null, dc = null, relay = false, offs = [], ring = 0, wk = 0, dead = false, up = false;
+    const q = { side, foe: clean(foeName || '') || 'Player', live: false }, pub = !side && hub && room && !room.lock ? room.id : null; let air = '', airW = '', extra = 0, held = {}; const rid = room && room.id; q.crowd = () => stands(rid); const crowd = () => Object.entries(people).some(([id, v]) => v && id !== db.uid && v.at !== 'fight' && v.at !== 'host'); here('fight'); let pc = null, dc = null, relay = false, offs = [], ring = 0, wk = 0, dead = false, up = false;
     let outC = [], ctlN = 0, gotC = 0, heard = performance.now(), born = heard, lastSend = 0, rtt = [], pongs = null;
     let m = 0, n = 0, delay = 4, mine = [], theirs = [], acked = 0, sums = new Map(), theirSum = null, again = [0, 0], taps = [], stallAt = 0, fixing = 0;
     // how well we're keeping each other fed. Every half second each side reports the thinnest its buffer got; both use that to trim or pad their own button delay and to stay level with each other

@@ -930,7 +930,7 @@ function drawFigure(g, L, p, cloth) {
   if (p.tw) { let c = Math.cos(p.tw); if (Math.abs(c) < .4) c = c < 0 ? -.4 : .4; g.translate(p.x, 0); g.scale(c, 1); g.translate(-p.x, 0); }
   const s = Math.sin(p.l), c = Math.cos(p.l), at = (x, y) => [hip[0] + x * c - y * s, hip[1] + x * s + y * c];
   const neck = at(0, -L.T), sF = at(BK ? 17 : 11, -L.T + (BK ? 14 : 11)), sN = at(BK ? -21 : R ? -14 : -12, -L.T + (BK ? 14 : 11));
-  const [eF, wF] = ik(sF, [neck[0] + p.hfx, neck[1] + p.hfy], L.up, L.fo, 1), [eN, wN] = ik(sN, [neck[0] + p.hnx, neck[1] + p.hny], L.up, L.fo, 1);
+  const [eF, wF] = ik(sF, [neck[0] + p.hfx, neck[1] + p.hfy], L.up, L.fo, 1), IK = ik(sN, [neck[0] + p.hnx, neck[1] + p.hny], L.up, L.fo, 1), RC = cloth && cloth.rch || 0, EL = [sN[0] + L.up * 1.62, sN[1] - 13], eN = RC ? mix(IK[0], EL, RC) : IK[0], wN = RC ? mix(IK[1], [EL[0] + 3, EL[1] - L.fo * 1.34], RC) : IK[1];
   const hF = at(7, 0), hN = at(-8, 0);
   const [kF, aF] = ik(hF, [p.ffx, p.ffy - 9], L.th, L.sh, -1), [kN, aN] = ik(hN, [p.fnx, p.fny - 9], L.th, L.sh, -1);
 
