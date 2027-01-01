@@ -271,46 +271,62 @@ const Snd = (() => {
   const Q2 = ['C6 - - - A5 - F5 - - - A5 - C6 - - -', 'D6 - - - B5 - G5 - - - B5 - D6 - - -', 'E6 - - - C6 - A5 - - - C6 - E6 - - -', 'E6 - - - D6 - C6 - B5 - - - G5 - - -', 'F6 - - - E6 - C6 - A5 - - - C6 - - -', 'D6 - - - C6 - B5 - G5 - - - B5 - - -', 'A5 - - - C6 - E6 - - - D6 - C6 - B5 -', 'A5 - - - - - - - E5 - - - A5 - - -'], Q2c = ['F', 'G', 'Am', 'C', 'F', 'G', 'Am', 'Am'];
   const Q3 = ['A4 - - - . . E4 A4 - - - - . . . .', 'F4 - - - . . C4 F4 - - - - . . . .', 'G4 - - - . . D4 G4 - - - - . . . .', 'E4 - - - G#4 - - - B4 - - - E5 - - -'], Q3c = ['Am', 'F', 'G', 'B'];
   const bread = [...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2), ...phrase(Q3, Q3c, 3), ...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2)];
-  // ---- Allan's shed: "Warehouse Champion", original, C# minor: early-nineties arcade cabinet, slap bass, brass stabs and a soaring synth lead
-  const AC_ = { 'C#m': [37, 3], A: [33, 4], B: [35, 4], E: [40, 4], 'F#m': [42, 3], 'G#': [44, 4] };
-  const A0 = ['C#5 . . C#5 . . E5 . . D#5 . B4 C#5 - - .', 'C#5 . . C#5 . . G#4 . . B4 . G#4 A4 - - .', 'A4 . . A4 . . C#5 . . B4 . A4 B4 - - .', 'B4 . . D#5 . . F#5 . G#5 - - - - - . .'], A0c = ['C#m', 'A', 'A', 'B'];
-  const A1 = ['G#4 - - - C#5 - D#5 - E5 - - - - - D#5 C#5', 'C#5 - - - - - A4 - E5 - - - C#5 - - -', 'D#5 - - - - - B4 - F#5 - - - E5 - D#5 -', 'E5 - - - G#4 - - - B4 - - - E5 - G#5 -', 'A5 - - - G#5 - E5 - C#5 - - - - - E5 -', 'F#5 - - - E5 - C#5 - A4 - - - C#5 - F#5 -', 'D#5 - - - - - G#5 - - - F#5 - D#5 - - -', 'G#5 - - - - - - - . . G#4 B4 C#5 D#5 E5 F#5'], A1c = ['C#m', 'A', 'B', 'E', 'A', 'F#m', 'G#', 'G#'];
-  const A2 = ['E5 - - - - G#5 - - C#6 - - - - - B5 -', 'A5 - - - - G#5 - - E5 - - - - - . .', 'F#5 - - - - A5 - - C#6 - - - - - B5 A5', 'B5 - - - - - - - D#6 - - - B5 - F#5 -', 'E6 - - - - D#6 - - C#6 - - - - - G#5 -', 'A5 - - - - B5 - - C#6 - - - E6 - - -', 'D#6 - - - C#6 - B5 - G#5 - - - B5 - D#6 -', 'C#6 - - - - - - - - - - - . . . .'], A2c = ['C#m', 'A', 'F#m', 'B', 'C#m', 'A', 'G#', 'C#m'];
-  const A3 = ['. . . . . . . . G#4 - B4 - C#5 - - -', '. . . . . . . . A4 - C#5 - E5 - - -', '. . . . . . . . B4 - D#5 - F#5 - - -', 'G#5 - - - F#5 - - - D#5 - - - C5 - - -'], A3c = ['C#m', 'A', 'B', 'G#'];
-  const cabinet = [...phrase(A0, A0c, 0), ...phrase(A1, A1c, 1), ...phrase(A0, A0c, 0), ...phrase(A2, A2c, 2), ...phrase(A3, A3c, 3), ...phrase(A1, A1c, 1), ...phrase(A2, A2c, 2), ...phrase(A2, A2c, 2, 2)];
-  function slap(m, t, len, v) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m); f.type = 'lowpass'; f.Q.value = 5; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(260, t + .11); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setValueAtTime(v * .8, t + len * .8); g.gain.linearRampToValueAtTime(0, t + len + .02); o.connect(f); f.connect(g); g.connect(bassBus); o.start(t); o.stop(t + len + .05); osc('sine', mf(m), mf(m), t, len + .06, v * .9, bassBus); hiss(t, .012, v * .35, 'highpass', 2600, 2000, .7, bassBus); }
+  // ---- Allan's shed: "Steel Shelf Sumo", original, B minor on the five-note scale: shamisen plucks, bamboo flute, taiko and slap bass
+  const AC_ = { Bm: [35, 3], G: [31, 4], Em: [40, 3], A: [33, 4], 'F#m': [42, 3] };
+  const A0 = ['B4 . B4 A4 . F#4 A4 . B4 . D5 . B4 - . .', 'E5 . D5 B4 . A4 B4 . F#4 . A4 . B4 - . .', 'B4 . B4 D5 . E5 F#5 . E5 . D5 . E5 - . .', 'F#5 . E5 D5 . B4 A4 . B4 - - - . . . .'], A0c = ['Bm', 'Bm', 'A', 'Bm'];
+  const A1 = ['F#5 - - - - - E5 - D5 - E5 - F#5 - - -', 'A5 - - - F#5 - E5 - D5 - - - B4 - - -', 'E5 - - - - - F#5 - E5 - D5 - B4 - - -', 'A4 - B4 - D5 - E5 - F#5 - - - . . . .', 'B5 - - - - - A5 - F#5 - - - A5 - B5 -', 'D6 - - - B5 - A5 - F#5 - - - E5 - - -', 'E5 - F#5 - A5 - F#5 - E5 - D5 - E5 - A4 -', 'B4 - - - - - - - . . F#4 A4 B4 D5 E5 F#5'], A1c = ['Bm', 'G', 'Em', 'F#m', 'Bm', 'G', 'A', 'Bm'];
+  const A2 = ['B5 . A5 F#5 . . A5 . F#5 . E5 D5 . . E5 .', 'F#5 . E5 D5 . . E5 . D5 . B4 A4 . . B4 .', 'D5 . E5 F#5 . . A5 . B5 . A5 F#5 . . E5 .', 'F#5 - . A5 - . B5 - - - - - . . . .'], A2c = ['Bm', 'A', 'G', 'F#m'];
+  const A3 = ['B4 . . . . . F#4 . A4 . . . . . . .', 'B4 . . . . . D5 . E5 . . . . . . .', 'F#5 . . . . . E5 . D5 . . . . . . .', 'E5 . D5 . B4 . A4 . F#4 . A4 . B4 . D5 .'], A3c = ['Bm', 'G', 'Em', 'F#m'];
+  const cabinet = [...phrase(A0, A0c, 0), ...phrase(A0, A0c, 1), ...phrase(A1, A1c, 2), ...phrase(A2, A2c, 1), ...phrase(A2, A2c, 1), ...phrase(A3, A3c, 3), ...phrase(A1, A1c, 2), ...phrase(A0, A0c, 1)];
+  function slap(m, t, len, v) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m); f.type = 'lowpass'; f.Q.value = 5; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(260, t + .11); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setValueAtTime(v * .8, t + len * .8); g.gain.linearRampToValueAtTime(0, t + len + .02); o.connect(f); f.connect(g); g.connect(bassBus); o.start(t); o.stop(t + len + .05); osc('sine', mf(m), mf(m), t, len + .06, v * .7, bassBus); }
+  function pluck(m, t, v) { osc('sawtooth', mf(m) * 1.02, mf(m), t, .26, v, reedBus); osc(pulse12, mf(m), mf(m), t, .32, v * .7, reedBus); osc('triangle', mf(m), mf(m), t, .2, v * .15, keyBus); hiss(t, .014, v * .8, 'bandpass', 3200, 2400, 2, reedBus); } // plectrum on a tight string
+  function flute(m, t, L, v) { sung(m, t, L, v * .55, keyBus, 'sine', .035); sung(m, t, L, v * 1.1, reedBus, 'triangle', .035); sung(m + 12, t, L, v * .7, reedBus, 'sine', .035); hiss(t, Math.min(.12, L), v * .35, 'bandpass', mf(m) * 2, mf(m) * 2.1, 5, reedBus); }
   function cabinetStep(t, dur) {
-    const B = cabinet[(step >> 4) % cabinet.length], s = step & 15, C = AC_[B.c[0]], k = B.k, up = B.up, n = B.n[s], big = k === 2, calm = k === 3, fill = B.last && s > 11; let lo = C[0] + up; if (lo > 41) lo -= 12;
-    if (n !== '.' && n !== '-') { // the tune, doubled an octave or a third away and thrown down an echo like an old sound chip
-      const L = dur * run(B.n, s) * .94, m = midi(n) + up;
-      if (k === 0) { for (const x of [0, -12]) { held('sawtooth', m + x, t, L * .8, .15, brassBus, .006, 7); held('sawtooth', m + x, t, L * .8, .13, brassBus, .006, -8); } osc(pulse25, mf(m), mf(m), t, Math.max(.12, L), .06, reedBus); }
-      else { sung(m, t, L, big ? .17 : .15, keyBus, 'square', .02); sung(m, t, L, .1, keyBus, 'sawtooth', .012); if (big) { held('sawtooth', m - 12, t, L, .09, brassBus, .015, 6); osc(pulse12, mf(m), mf(m), t, L + .1, .05, reedBus, true); } sung(m, t + dur * 3, L * .7, .045, keyBus, 'square', .01); }
-    }
-    if (!calm || B.i > 1 || s > 7) for (const [at, o, l] of [[0, 0, 1.6], [3, 0, .8], [4, 12, .7], [6, 0, .9], [7, 7, .8], [10, 0, 1.5], [12, 12, .7], [14, 7, .8], [15, 10, .7]]) if (s === at && !(fill && s === 15)) slap(lo + (o === 10 ? 10 : o), t, dur * l, .3); // slap bass
-    { const st = k === 0 ? [] : big ? [0, 3, 6, 10] : calm ? [0] : [2, 5, 10]; if (st.includes(s)) { const L = calm ? dur * 14 : dur * (big ? 1.2 : .9), v = calm ? .05 : .065; for (const x of [0, C[1], 7]) { let m = C[0] + up + 24 + x; while (m > 70) m -= 12; while (m < 57) m += 12; held('sawtooth', m, t, L, v, calm ? stringBus : brassBus, calm ? .3 : .006, 8); held('sawtooth', m, t, L, v, calm ? stringBus : brassBus, calm ? .3 : .006, -8); } } }
-    if (big || calm) { const P_ = [0, 7, 12, 12 + C[1]][(s + (s >> 2)) % 4]; let m = C[0] + up + 36 + P_; while (m > 88) m -= 12; if (s % 2 === 0 || big) osc(pulse12, mf(m), mf(m), t, .12, calm ? .05 : .028, reedBus); } // chip sparkle
-    if (calm) { if (s % 4 === 0) kick(t, .7); if (s % 4 === 2) hiss(t, .05, .1, 'highpass', 7000, 8000, .7, drumBus); if (B.last && s > 7) snare(t, .25 + (s - 8) * .07); }
-    else if (fill) { drum(t, .65, s > 13); snare(t, .3 + (s - 12) * .12); }
-    else { if ([0, 6, 8, 11].includes(s) || (big && s === 14)) kick(t, s % 8 ? .7 : 1); if (s % 8 === 4) { snare(t, .95); hiss(t, .2, .22, 'bandpass', 1500, 900, .6, drumBus); } if (s === 15 && B.i % 2) snare(t, .25); hiss(t, s % 4 === 2 ? .12 : .03, s % 4 === 2 ? .17 : .08, 'highpass', 7200, 8200, .7, drumBus); }
-    if (s === 0 && B.i === 0) { cymbal(t, big ? .42 : .28, 1.6); for (const x of [0, 12, 19, 24]) { osc('sawtooth', mf(lo + 12 + x), mf(lo + 12 + x) * .97, t, .3, .1, brassBus); } }
+    const B = cabinet[(step >> 4) % cabinet.length], s = step & 15, C = AC_[B.c[0]], k = B.k, n = B.n[s], fill = B.last && s > 11; let lo = C[0]; if (lo > 40) lo -= 12; if (lo < 33) lo += 12;
+    if (n !== '.' && n !== '-') { const L = dur * run(B.n, s) * .94, m = midi(n);
+      if (k === 2) { flute(m, t, L, .18); held('sawtooth', m - 12, t, L, .07, brassBus, .03, 6); sung(m, t + dur * 3, L * .6, .05, keyBus, 'sine', .02); }
+      else { pluck(m, t, .62); pluck(m + 12, t, .3); if (k === 1) { held('sawtooth', m, t, dur * .9, .09, brassBus, .005, 6); held('square', m, t, dur * .9, .09, reedBus, .004); } if (L > dur * 1.5) { pluck(m, t + dur, .15); pluck(m, t + dur * 1.5, .1); } } }
+    if (k === 2 && s % 2 === 0) pluck(C[0] + (C[0] < 36 ? 24 : 12) + [0, 7, 12, 7, 12, 7, 0, 7][s >> 1], t, .22); // strings ticking over under the flute
+    if (k !== 3) for (const [at, o, l] of [[0, 0, 1.4], [3, 12, .6], [4, 0, .8], [6, 0, .8], [8, 7, .9], [10, 0, .8], [11, 12, .6], [14, 7, .8]]) if (s === at && !fill) slap(lo + o, t, dur * l, .17);
+    if (k === 1 && [0, 6, 12].includes(s) && !fill) for (const x of [0, 7, 12]) { let m = C[0] + 24 + x; while (m > 71) m -= 12; while (m < 57) m += 12; for (const dt of [-8, 8]) held('sawtooth', m, t, dur, .06, brassBus, .005, dt); }
+    if (k === 3) { const T = [1, 0, .4, .5, .8, 0, .5, .4, 1, .4, .5, 0, .8, .5, .6, .7][s]; if (T) drum(t, T * .8, s % 4 === 0); if (s % 8 === 4) for (const f of [1900, 2450]) osc('square', f, f * .98, t, .06, .07, drumBus); if (B.last) snare(t, .1 + s * .03); }
+    else if (fill) { drum(t, .75, s % 2); snare(t, .25 + (s - 12) * .12); }
+    else { if ([0, 6, 8].includes(s) || (s === 11 && k)) kick(t, s % 8 ? .65 : .95); if (s % 8 === 4) { snare(t, .8); } if ([0, 3, 10, 14].includes(s)) drum(t, s ? .42 : .7, s === 0 || s === 10); if (s === 2 || s === 7 || s === 13) for (const f of [1900, 2450]) osc('square', f, f * .98, t, .04, .035, drumBus); hiss(t, .035, s % 4 === 2 ? .16 : .07, 'highpass', 5600, 7000, .8, drumBus); }
+    if (s === 0 && B.i === 0) { cymbal(t, .3, 1.5); osc('sine', 130, 48, t, .9, .6, drumBus); }
   }
-  // ---- the versus screen: "Two Names, One Winner", original. Two bars: a run-up, the crash as VS lands, a fanfare, and a roll into the round
-  const FF = ['B3 E4 G4 B4 E5 - - . E5 . G5 . F#5 . D5 .', 'E5 - . B4 . D5 . G5 - - F#5 - B5 - - -'];
+  // ---- the versus screen: "Two Names, One Winner", original, A minor. A drum run-up, a stab as VS lands, a second that hangs there, then three quick punches
+  const VQ = { 4: [[48, 60, 63, 67, 72], 3.2], 8: [[44, 56, 63, 68, 75], 11], 20: [[43, 55, 62, 67, 74], 1.5], 23: [[44, 56, 63, 68, 75], 1.3], 25: [[46, 58, 65, 70, 77], 1.6], 28: [[48, 60, 67, 72, 79], 9] };
   function versusStep(t, dur) {
-    if (step > 31) { if (step === 32) { osc('sine', 82, 26, t, 1.2, .8, drumBus); cymbal(t, .3, 1.4); } return; } const i = step >> 4, s = step & 15, R = ['.', 'C', 'D', 'Em'][step < 4 ? 0 : step < 12 ? 3 : step < 16 ? 2 : step < 21 ? 3 : step < 24 ? 1 : 2] , C = R === '.' ? null : MC[R], row = FF[i].split(' '), n = row[s];
-    if (n !== '.' && n !== '-') { const L = dur * run(row, s) * .92, m = midi(n); for (const x of [0, 12]) for (const dt of [-8, 8]) held('sawtooth', m + x, t, L, x ? .06 : .14, brassBus, .006, dt); held('sawtooth', m - 12, t, L, .12, brassBus, .006); sung(m, t, L, .12, keyBus, 'square', .02); }
-    if (C && (step === 4 || step === 12 || step === 16 || step === 21 || step === 24 || step === 28)) { const L = step === 28 ? dur * 4 : dur * 3.4; for (const x of [0, C[1], 7, 12]) for (const dt of [-10, 9]) { let m = C[0] + 24 + x; while (m > 74) m -= 12; held('sawtooth', m, t, L, .08, brassBus, .006, dt); held('sawtooth', m, t, L, .06, choirBus, .02, dt); } held('sawtooth', C[0], t, L, .3, bassBus, .006); osc('sine', mf(C[0]), mf(C[0]), t, L, .4, bassBus); }
-    if (step === 4) { cymbal(t, .6, 2); kick(t, 1); drum(t, 1, 1); osc('sine', 90, 26, t, 1, .9, drumBus); }
-    if (step < 4) snare(t, .3 + step * .15); else if (step < 27) { if (step % 4 === 0 || step % 8 === 6) kick(t, .9); if (step % 8 === 0) snare(t, .9); drum(t, step % 4 ? .22 : .5, step % 8 === 4); hiss(t, .03, .1, 'highpass', 7000, 8000, .7, drumBus); } else { snare(t, .4 + (step - 27) * .13); drum(t, .6, step > 29); }
+    if (step > 31) return; const q = VQ[step];
+    if (q) { const [N_, n] = q, L = dur * n, big = n > 5; N_.forEach((m0, i) => { const m = m0 - 3; for (const dt of [-9, 0, 8]) held('sawtooth', m, t, L, i ? .085 : .12, brassBus, .005, dt); if (big) { held('sawtooth', m, t, L, .05, choirBus, .05, i * 3); if (i > 1) held('sawtooth', m + 12, t, L, .03, stringBus, .04, 5); } if (i > 1) { held('sawtooth', m, t, L, .26, reedBus, .004, -4); held('square', m + 12, t, L, .15, reedBus, .004, 4); } }); held('sawtooth', N_[0] - 3, t, L, .2, bassBus, .005); osc('sine', mf(N_[0] - 3), mf(N_[0] - 3), t, L * .6 + .1, .22, bassBus); osc(pulse25, mf(N_[4] - 3), mf(N_[4] - 3), t, Math.max(.16, L), .06, reedBus, big); kick(t, 1); drum(t, big || step === 4 ? .95 : .6, 1); snare(t, big ? .8 : .55); }
+    if (step === 4 || step === 8 || step === 28) { cymbal(t, step === 28 ? .5 : .38, step === 28 ? 1.9 : 1.4); osc('sine', 92, 26, t, .8, .7, drumBus); }
+    if (step < 4) { drum(t, .35 + step * .14, step > 1); snare(t, .18 + step * .14); }
+    if (step > 8 && step < 20) { for (const m of [65, 72]) held('sawtooth', m + (step % 2 ? 0 : 1), t, dur * .8, .035 + (step - 8) * .003, stringBus, .006); if (step % 4 === 0) drum(t, .4, 1); if (step > 15) snare(t, .1 + (step - 15) * .08); } // strings shivering under the long one
+  }
+  // ---- menus and character select: "Choose Your Mate", original, F sharp minor: mid-tempo, tense, ticking along while you make up your mind
+  const KC = { Gm: [42, 3], Eb: [38, 4], F: [40, 4], D: [37, 4], Cm: [35, 3], Bb: [45, 4] };
+  const K0 = ['G4 - . A#4 - . D5 - C5 . A#4 . C5 - . .', 'D#5 - . D5 - . A#4 - C5 . D5 . G4 - . .', 'F4 - . A4 - . C5 - D5 . C5 . A4 - . .', 'D5 - . C5 - . A4 - F#4 - A4 - D5 - . .'], K0c = ['Gm', 'Eb', 'F', 'D'];
+  const K1 = ['G5 - - - F5 - D5 - A#4 - - - D5 - . .', 'C5 - - - D5 - D#5 - F5 - - - D5 - . .', 'D#5 - - - F5 - G5 - A#5 - - - G5 - D#5 -', 'A5 - - - F#5 - D5 - C5 - A4 - F#4 - . .', 'A#5 - . A5 - . G5 - F5 . D5 . F5 - . .', 'G5 - . F5 - . D#5 - D5 . C5 . D#5 - . .', 'C5 - D5 - D#5 - F5 - G5 - - - A5 - - -', 'F#5 - - - - - D5 - A4 - - - . . . .'], K1c = ['Gm', 'F', 'Cm', 'D', 'Bb', 'Eb', 'Cm', 'D'];
+  const roster = [...phrase(K0, K0c, 0), ...phrase(K0, K0c, 1), ...phrase(K1, K1c, 2)];
+  function rosterStep(t, dur) {
+    const B = roster[(step >> 4) % roster.length], s = step & 15, C = KC[B.c[0]], k = B.k, n = B.n[s], big = k === 2, tri = [0, C[1], 7]; let lo = C[0]; if (lo > 43) lo -= 12; const turn = B.last && s > 11;
+    if (n !== '.' && n !== '-') { const L = dur * run(B.n, s) * .9, m = midi(n) - 1; // nasal arcade lead, brass underneath, a faint echo behind
+      sung(m, t, L, .12, keyBus, 'square', .008); held('sawtooth', m, t, L, .11, brassBus, .008, 6); held('square', m, t, L, .3, reedBus, .004); held('sawtooth', m, t, L, .3, reedBus, .004, 5); held('sawtooth', m + 12, t, L, .17, reedBus, .004, -5); sung(m, t + dur * 3, L * .6, .05, keyBus, 'square', .008);
+      if (k) { let h = m - (big ? 12 : 5); if (!big) { const w = [0, C[1], 7].map(x => (C[0] + x) % 12); while (!w.includes(h % 12)) h--; } held('sawtooth', h, t, L, .1, brassBus, .008, -6); held('sawtooth', h, t, L, .08, brassBus, .008, 8); } }
+    if (s % 2 === 0) { const m = lo + 24 + [0, 7, 12, 7, 12 + C[1], 12, 7, 12][s >> 1]; osc(pulse12, mf(m + 12), mf(m + 12), t, .15, .16, reedBus); osc('triangle', mf(m), mf(m), t, .15, .12, keyBus); } // ticking mallets on every eighth
+    if ([0, 3, 6, 8, 11, 14].includes(s) && !(turn && s === 14)) { const m = lo + (s === 6 || s === 14 ? 7 : s === 11 ? 12 : 0); held('sawtooth', m, t, dur * (s % 8 ? .9 : 1.5), .2, bassBus, .005); held('square', m, t, dur * (s % 8 ? .9 : 1.5), .12, bassBus, .005); }
+    if (s === 0 || (s === 10 && !big)) for (const x of tri) { let m = lo + 24 + x; while (m < 57) m += 12; while (m > 69) m -= 12; for (const dt of [-8, 8]) held('sawtooth', m, t, dur * (big ? 14 : 1.4), big ? .035 : .075, big ? stringBus : brassBus, big ? .15 : .005, dt); }
+    if (turn) { drum(t, .55, s > 13); snare(t, .2 + (s - 12) * .13); } else { if (s === 0 || s === 6 || s === 10) kick(t, s ? .65 : .95); if (s === 4 || s === 12) { snare(t, .7); hiss(t, .05, .25, 'bandpass', 1700, 1300, 1.2, drumBus); } if ([3, 7, 14].includes(s)) osc('sine', s === 14 ? 300 : 220, s === 14 ? 210 : 150, t, .12, .34, drumBus); hiss(t, .03, s % 4 === 2 ? .2 : .1, 'highpass', 5200, 7800, .8, drumBus); }
+    if (s === 0 && B.i === 0) cymbal(t, k ? .24 : .32, 1.3);
   }
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
     if (!playing || !ac || ac.state !== 'running') return; const menu = mode === 'menu'; if (next < ac.currentTime) next = ac.currentTime + .06;
     while (next < ac.currentTime + .2) {
-      if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
-      else if (mode === 'versus') { const d = 60 / 129 / 4; versusStep(next, d); next += d; }
-      else if (mode === 'shed') { const d = 60 / (130 * fast) / 4; cabinetStep(next, d); next += d; }
+      if (menu) { const d = 60 / 97 / 4; if (!(step & 3)) beats.push(next); rosterStep(next, d); next += d; }
+      else if (mode === 'versus') { const d = 60 / 136 / 4; versusStep(next, d); next += d; }
+      else if (mode === 'shed') { const d = 60 / (123 * fast) / 4; cabinetStep(next, d); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
       else if (mode === 'market') { const d = 60 / (150 * fast) / 4; metalStep(next, d, bread); next += d; }
       else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
@@ -338,7 +354,7 @@ const Snd = (() => {
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
-    music(on, restart) { const m = on === 'menu' || on === 'versus' ? on : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, versus: .7, market: .56, maccas: .56, shed: .92, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
+    music(on, restart) { const m = on === 'menu' || on === 'versus' ? on : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, versus: .62, market: .56, maccas: .56, shed: .92, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; }, stage(id) { stage = id; },
     set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };
