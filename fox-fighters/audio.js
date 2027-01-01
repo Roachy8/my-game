@@ -96,6 +96,8 @@ const Snd = (() => {
     fall: t => { osc('sine', 100, 36, t, .25, .9, sfx); hiss(t, .15, .5, 'lowpass', 900, 150, .7, sfx); },
     ko: t => { osc('square', 330, 36, t, .7, .26, sfx); hiss(t, .5, .75, 'lowpass', 6000, 120, .8, sfx); osc('sine', 90, 28, t, 1, 1, sfx); },
     gong: t => { [196, 293, 411, 523].forEach((f, i) => osc('triangle', f, f * .99, t, 1.3 - i * .2, .22, sfx)); },
+    crack: t => { hiss(t, .05, .8, 'highpass', 4200, 6000, .8, sfx); [3100, 4200].forEach((f, i) => osc('sine', f, f * .96, t + i * .03, .12, .12, sfx)); },
+    smash: t => { hiss(t, .32, 1, 'highpass', 2600, 6500, .6, sfx); hiss(t + .1, .7, .4, 'bandpass', 5200, 8200, 2, sfx); [2090, 2830, 3520, 4310, 5170, 3900, 6100].forEach((f, i) => osc('sine', f, f * .985, t + i * .045, .34, .085, sfx)); osc('sine', 120, 38, t, .28, .85, sfx); },
     clang: t => { [520, 790, 1310].forEach((f, i) => osc('square', f, f * .97, t, .5 - i * .1, .13, sfx)); hiss(t, .1, .7, 'highpass', 2500, 5000, 1, sfx); osc('sine', 110, 40, t, .25, .8, sfx); },
     steam: t => { hiss(t, .9, .45, 'highpass', 3500, 6500, .8, sfx); osc('sine', 90, 96, t, .8, .25, sfx); },
     splash: t => { hiss(t, .35, .9, 'bandpass', 2600, 500, .8, sfx); hiss(t + .08, .4, .4, 'highpass', 3000, 1500, .7, sfx); },
@@ -249,6 +251,12 @@ const Snd = (() => {
     if (s === 0 && B.i === 0) { cymbal(t, big ? .42 : .26, 1.5); if (k === 0) kooka(t + .1); } if (big && s === 0 && B.i === 4) cymbal(t, .3, 1.2);
   }
 
+  // ---- Maccas: "Large Chips, No Rush", original, G major, bright and quick
+  const C0 = ['G4 . G4 B4 . G4 D5 . B4 . G4 . A4 B4 D5 .', 'F4 . F4 A4 . F4 C5 . A4 . F4 . G4 A4 C5 .', 'C5 . C5 E5 . C5 G5 . E5 . C5 . D5 E5 G5 .', 'D5 - - . F#5 - - . A5 - - - D5 E5 F#5 .'], C0c = ['G', 'F', 'C', 'D'];
+  const C1 = ['B5 - - A5 - - G5 - D5 - - - G5 - B5 -', 'B5 - - G5 - - E5 - B4 - - - E5 - G5 -', 'G5 - - E5 - - C5 - G5 - - - C6 - G5 -', 'A5 - - F#5 - - D5 - A5 - - - D6 - - -', 'D6 - - B5 - - G5 - B5 - - - D6 - G5 -', 'E6 - - B5 - - G5 - B5 - - - E6 - B5 -', 'C6 - - A5 - - E5 - A5 - - - C6 - E6 -', 'D6 - - - - - A5 - F#5 - A5 - D6 - F#6 -'], C1c = ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D'];
+  const C2 = ['E5 - - - G5 - C6 - - - B5 - G5 - - -', 'F#5 - - - A5 - D6 - - - C6 - A5 - - -', 'G5 - - - B5 - D6 - - - B5 - G5 - - -', 'G5 - - - B5 - E6 - - - D6 - B5 - - -', 'C6 - - - E6 - G5 - - - C6 - E6 - - -', 'D6 - - - C6 - A5 - - - F#5 - A5 - - -', 'F5 - - - A5 - C6 - - - F6 - C6 - A5 -', 'G5 - - - - - - - D5 - - - G5 - - -'], C2c = ['C', 'D', 'G', 'Em', 'C', 'D', 'F', 'G'];
+  const C3 = ['G4 - - - . . G4 A4 - - - - . . . .', 'G4 - - - . . G4 C5 - - - - . . B4 A4', 'E4 - - - . . E4 G4 - - - - . . . .', 'D4 - - - F#4 - - - A4 - - - D5 - - -'], C3c = ['G', 'G', 'C', 'D'];
+  const fries = [...phrase(C0, C0c, 0), ...phrase(C1, C1c, 1), ...phrase(C0, C0c, 0), ...phrase(C2, C2c, 2), ...phrase(C3, C3c, 3), ...phrase(C1, C1c, 1), ...phrase(C2, C2c, 2)];
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
@@ -257,6 +265,7 @@ const Snd = (() => {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
       else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d, steel); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
+      else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
       else { const d = 60 / (134 * fast) / 4; bushStep(next, d); next += d; }
       step++;
     }
@@ -281,7 +290,7 @@ const Snd = (() => {
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
-    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
+    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, maccas: .56, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; }, stage(id) { stage = id; },
     set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };

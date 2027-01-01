@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Fox Fighters</title>
 <script>/* phones hold on to old copies, so ask what the newest build is and swap to it before anyone starts playing */
-(function(){var B=47;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
-<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard or Erathema Pl with nowhere to park, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
+(function(){var B=48;try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(q){if(!q||!(q.v>B)||(document.body&&document.body.classList.contains('playing')))return;var o=document.getElementById('online');if(o&&!o.hidden)return;var u=new URL(location.href);if(u.searchParams.get('v')===String(q.v))return;u.searchParams.set('v',q.v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+<meta name="claude:search" content="Fox Fighters, formerly Foxhole Fighters and Ricky vs Terry, an original one-on-one arcade fighting game in a hand-drawn pixel style. Pick Ricky, Terry, James, Song, Clem, Arbess or Dan and fight the CPU over best-of-three rounds in Allan's shed, Clem's backyard, Erathema Pl with nowhere to park, or Maccas with breakable glass, with simple one-tap special moves, combos, parries, a super gauge and a low-health rage move. Plays with keyboard, gamepad or touch.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -158,11 +158,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <button class="card" data-id="song"><canvas id="bust-song" width="230" height="230"></canvas><b>Song</b><i></i></button>
 <button class="card" data-id="clem"><canvas id="bust-clem" width="230" height="230"></canvas><b>Clem</b><i></i></button>
 <button class="card" data-id="arbess"><canvas id="bust-arbess" width="230" height="230"></canvas><b>Arbess</b><i></i></button>
-<button class="card" data-id="dan"><canvas id="bust-dan" width="230" height="230"></canvas><b>Dan</b><i></i></button>
-<button class="card" data-id="energex"><canvas id="bust-energex" width="230" height="230"></canvas><b>Energex</b><i></i></button>
-<div class="card soon" role="img" aria-label="Allan, coming soon"><canvas id="bust-allan" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Allan<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
 <div class="card soon" role="img" aria-label="Vince, coming soon"><canvas id="bust-vince" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Vince<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
 <div class="card soon" role="img" aria-label="Shin, coming soon"><canvas id="bust-shin" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Shin<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
+<div class="card soon" role="img" aria-label="Allan, coming soon"><canvas id="bust-allan" width="230" height="230" aria-hidden="true"></canvas><b aria-hidden="true">Allan<em aria-hidden="true"><span>Coming </span>soon</em></b></div>
+<button class="card" data-id="dan"><canvas id="bust-dan" width="230" height="230"></canvas><b>Dan</b><i></i></button>
+<button class="card" data-id="energex"><canvas id="bust-energex" width="230" height="230"></canvas><b>Energex</b><i></i></button>
 </div><div id="setr"><div class="stprev" id="ststage"><canvas width="640" height="280" aria-hidden="true"></canvas><button data-d="-1" aria-label="Previous stage">‹</button><div class="mid0"><b aria-live="polite"></b><span class="pips" aria-hidden="true"></span></div><button data-d="1" aria-label="Next stage">›</button></div><div class="stepper" id="stlevel"><button data-d="-1" aria-label="Previous difficulty">‹</button><div class="mid0"><small>Difficulty</small><b aria-live="polite"></b></div><button data-d="1" aria-label="Next difficulty">›</button></div><button id="go" class="main">Fight</button></div></div></div>
 <div class="step" data-step="opts" hidden><div class="shead"><button class="sback"><span aria-hidden="true">‹</span> Back</button><h2>Settings</h2><span></span></div><div class="row"><button data-snd="music"></button><button data-snd="sfx"></button><button id="full">Full screen</button></div><p id="keys"><span class="kb">Move <kbd>W A S D</kbd> or arrows. <kbd>J</kbd> punch, <kbd>K</kbd> kick, <kbd>L</kbd> special, <kbd>O</kbd> super or rage (hold to charge), <kbd>U</kbd> grab, <kbd>I</kbd> block. Move list: <kbd>Esc</kbd></span><span class="tc">Best played sideways. Left thumb moves, right thumb fights. Pause for the move list.</span></p></div>
 </section>
@@ -182,11 +182,11 @@ h1 svg{height:1em;width:auto;vertical-align:-.12em;margin-right:.18em}
 <div id="stall" role="status" hidden></div>
 <section id="over" class="panel" hidden><h2></h2><q></q><p></p><div class="row"><button id="again" class="main">Rematch</button><button class="home">Change fighter</button></div><p id="onlinenote" role="status" hidden></p></section>
 </div>
-<script src="audio.js?v=47"></script>
-<script src="art.js?v=47"></script>
-<script src="stages.js?v=47"></script>
-<script src="online-config.js?v=47"></script>
-<script src="net.js?v=47"></script>
-<script src="game.js?v=47"></script>
+<script src="audio.js?v=48"></script>
+<script src="art.js?v=48"></script>
+<script src="stages.js?v=48"></script>
+<script src="online-config.js?v=48"></script>
+<script src="net.js?v=48"></script>
+<script src="game.js?v=48"></script>
 </body>
 </html>
