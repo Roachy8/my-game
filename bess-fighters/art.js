@@ -131,18 +131,18 @@ function snapper(L) {
   };
 }
 for (const k in LOOK) LOOK[k].snap = snapper(LOOK[k]);
+let PXB = new Uint32Array(0);
 function pixelate(c, g, L, ink, flash, X = 0, Y = 0, w = c.width, h = c.height) {
-  const im = g.getImageData(X, Y, w, h), d = im.data, out = new Uint32Array(w * h), A = 118, S = L.snap;
-  const ik = u32(hex(ink || INK));
-  for (let y = 1, i; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    i = y * w + x; const a = d[i * 4 + 3];
-    if (a > A) out[i] = flash || S(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
-    else if (d[i * 4 - 1] > A || d[i * 4 + 7] > A || d[(i - w) * 4 + 3] > A || d[(i + w) * 4 + 3] > A) out[i] = ik;
+  const im = g.getImageData(X, Y, w, h), d = im.data, N = w * h, q = new Uint32Array(d.buffer), out = PXB.length === N ? PXB.fill(0) : (PXB = new Uint32Array(N)), A = 118, AA = 119 * 16777216, S = L.snap;
+  const ik = u32(hex(ink || INK)); // q holds whole pixels, alpha in the top byte, so one comparison settles most of them
+  for (let y = 1; y < h - 1; y++) for (let i = y * w + 1, e = i + w - 2; i < e; i++) {
+    const v = q[i]; if (v >= AA) out[i] = flash || S(v & 255, v >> 8 & 255, v >> 16 & 255);
+    else if (q[i - 1] >= AA || q[i + 1] >= AA || q[i - w] >= AA || q[i + w] >= AA) out[i] = ik;
   }
   if (L.camo && !flash) { const T = L.camoT || (L.camoT = L.top.map(c => u32(hex(c)))), M = L.camoM || (L.camoM = [['#a3a06c', '#7f8050', '#555a36'], ['#7f9a5c', '#5c7844', '#3c5230'], ['#9a7c54', '#75593a', '#4e3b27'], ['#4f6340', '#37492f', '#253322'], ['#c9bd8c', '#a39a68', '#736d48']].map(r => r.map(c => u32(hex(c))))); // patches of green, brown and sand that stay put on the cloth
     let bx = 0, by = 0, n = 0; for (let i = 0; i < out.length; i += 7) if (out[i]) { bx += i % w; by += i / w | 0; n++; } bx = n ? bx / n | 0 : 0; by = n ? by / n | 0 : 0;
     for (let y = 1, i; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { i = y * w + x; const k = T.indexOf(out[i]); if (k < 0) continue; const X_ = (x - bx) * .11, Y_ = (y - by) * .16, v = Math.sin(X_ * 1.3 + Math.sin(Y_ * 1.1) * 1.7) + Math.sin(Y_ * 1.5 + X_ * .6 + 2) + Math.sin((X_ - Y_) * .9 + 4) * .8, q = Math.sin(X_ * 2.3 + Y_ * .7 + 1) + Math.sin(Y_ * 2.6 - X_ + 3); out[i] = M[v > 1.05 ? 1 : v < -1.15 ? 3 : q > 1.05 ? 2 : q < -1.35 ? 4 : 0][k]; } }
-  new Uint32Array(d.buffer).set(out); g.putImageData(im, X, Y);
+  q.set(out); g.putImageData(im, X, Y);
 }
 
 // ---------- shape helpers ----------

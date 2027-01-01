@@ -1204,11 +1204,14 @@ function follow(f, q) {
   const n = lerpPose(q, q, 0); for (const k in SPR) { v[k] = ((v[k] || 0) + (q[k] - o[k]) * .82) * SPR[k]; n[k] = o[k] + v[k]; if (!Number.isFinite(n[k])) { v[k] = 0; n[k] = Number.isFinite(q[k]) ? q[k] : ST[k]; } } return n; // a bad number can never stick to a body
 }
 let paused = false;
+// how hard this device is finding it. When drawing can't keep up, each fighter is repainted every other frame (they take turns), which nearly halves the heaviest job
+let flip = 0, lite = 0, paceW = 6, paceG = 16, paceN = 0;
+function pace(gap, work) { if (gap > 400 || gap <= 0) return; paceW += (work - paceW) * .05; paceG += (gap - paceG) * .05; paceN++; if (!lite && paceN > 40 && paceG > 20.5 && paceW > 9) { lite = 1; paceN = 0; } else if (lite && paceN > 600 && paceW < 5) { lite = 0; paceN = 0; } }
 function render(f) {
   if (!paused) { if (!(G.hitstop > 0 && f.st === 'hit' && f.t > 2)) f.pose = follow(f, posed(f)); clothStep(f); }
   const fast = !paused && !inCar(f) && ((f.st === 'atk' && f.mv.sp && !f.mv.proj) || (f.st === 'dash') || (f.st === 'cine' && f.lead));
   if (fast && tick % 3 === 0) { const T = f.trail.pop(); T[1].clearRect(0, 0, 340, 300); T[1].drawImage(bufs[f.side][0], 0, 0); T.x = f.x; T.y = f.y; T.f = f.face; T.l = 14; f.trail.unshift(T); }
-  f.cloth.d = G.demo ? 0 : f.worn; f.cloth.prop = G.demo ? null : propOf(f); if (G.close) return;
+  f.cloth.d = G.demo ? 0 : f.worn; f.cloth.prop = G.demo ? null : propOf(f); if (G.close) { f.fresh = 0; return; } if (lite && !paused && f.fresh && f.J && f.flash <= 2 && !(f.wasFlash) && (flip ^ f.side) && !(f.t < 2 && f.st !== 'idle')) return; f.fresh = 1; f.wasFlash = f.flash > 2 || f.tint > 6;
   const [bc, g] = bufs[f.side]; g.clearRect(0, 0, 340, 300); g.save(); g.translate(170, 268); g.scale(.95, .95); f.cloth.flip = f.face < 0; const J = f.J = drawFigure(g, f.L, f.pose, f.cloth); g.restore();
   if (!paused && G.hitstop <= 0) { const V = f.vt || (f.vt = []); for (const q of V) q.l--; while (V.length && V[0].l <= 0) V.shift(); if (electric(f) && f.t > 2 && f.t <= f.mv.s + f.mv.a + 3) { const p = J[f.mv.low ? 'aN' : LIMB[f.mv.k.at(-1)] || 'wF']; V.push({ x: f.x + f.face * p[0] * .95, y: FLOOR - f.y + p[1] * .95, l: 13 }); } }
   if (f.st === 'atk' && f.mv.item) { const h = J[f.mv.hand]; f.hand = [h[0] * .95, h[1] * .95]; }
@@ -2387,13 +2390,13 @@ let last = 0, acc = 0; const superBtn = $('#btns .sx');
 const makeBox = $('#ocreate');
 function frame(now) {
   if (!makeIn.hidden && !makeBox.hidden && !still.matches && (tt += 1) % 2 === 0) tour($('#oprev'));
-  requestAnimationFrame(frame); let dt = Math.min(60, now - last || 0); last = now; let n = 0;
+  requestAnimationFrame(frame); const gap = now - last || 0, MAX = G.net ? 12 : 5; let dt = Math.min(G.net ? 200 : 85, gap), n = 0; last = now; const w0 = performance.now();
   for (const hz of [16.667, 8.333, 33.333]) if (Math.abs(dt - hz) < hz * .2) { dt = hz; break; }
   if (!paused && G.net && G.net.watch && Net.on && Net.on.rush && Net.on.rush()) { // a late seat: play it through without drawing or sound until it's level with the players
     const keep = [Snd.play, Snd.say, Snd.music], t0 = performance.now(); stall('Catching up to the live fight...'); Snd.play = Snd.say = Snd.music = () => {}; try { while (Net.on && G.net && Net.on.rush() && performance.now() - t0 < 24) netStep(); } finally { [Snd.play, Snd.say, Snd.music] = keep; } acc = 0; if (Net.on && Net.on.rush && !Net.on.rush()) { stall(null); if (G.phase !== 'over') Snd.music(G.vs ? 'versus' : true, true); } n = 1;
   }
-  acc += dt; while (acc >= 16.2 && n < 3) { if (!paused) { if (!G.net) update(); else if (Net.on && Net.on.ready()) netStep(); else { acc = Math.min(acc, 16.667); n = Math.max(n, 1); acc -= 16.667; break; } } acc -= 16.667; n++; } if (n === 3) acc = 0;
-  if (!n) return; heatTick(); stepBusts(); lens(); F.forEach(render); renderAl(); drawScene(); present();
+  acc += dt; while (acc >= 16.2 && n < MAX) { if (!paused) { if (!G.net) update(); else if (Net.on && Net.on.ready()) netStep(); else { acc = Math.min(acc, 16.667); n = Math.max(n, 1); acc -= 16.667; break; } } acc -= 16.667; n++; } if (n === MAX) acc = 0;
+  if (!n) return; heatTick(); stepBusts(); lens(); flip ^= 1; F.forEach(render); renderAl(); drawScene(); present(); pace(gap, performance.now() - w0);
   const me = F[G.me], cr = !G.demo && me.rage && !me.rageUsed, cs = !G.demo && me.meter >= METER; document.body.classList.toggle('canrage', cr); document.body.classList.toggle('film', !!(G.end || G.vs || (G.cine && G.cine.sh > 0))); document.body.classList.toggle('cansuper', cs);
   const lab = cr ? 'Rage!' : cs ? 'Super' : 'Charge'; if (superBtn.textContent !== lab) superBtn.textContent = lab;
 }
