@@ -271,13 +271,46 @@ const Snd = (() => {
   const Q2 = ['C6 - - - A5 - F5 - - - A5 - C6 - - -', 'D6 - - - B5 - G5 - - - B5 - D6 - - -', 'E6 - - - C6 - A5 - - - C6 - E6 - - -', 'E6 - - - D6 - C6 - B5 - - - G5 - - -', 'F6 - - - E6 - C6 - A5 - - - C6 - - -', 'D6 - - - C6 - B5 - G5 - - - B5 - - -', 'A5 - - - C6 - E6 - - - D6 - C6 - B5 -', 'A5 - - - - - - - E5 - - - A5 - - -'], Q2c = ['F', 'G', 'Am', 'C', 'F', 'G', 'Am', 'Am'];
   const Q3 = ['A4 - - - . . E4 A4 - - - - . . . .', 'F4 - - - . . C4 F4 - - - - . . . .', 'G4 - - - . . D4 G4 - - - - . . . .', 'E4 - - - G#4 - - - B4 - - - E5 - - -'], Q3c = ['Am', 'F', 'G', 'B'];
   const bread = [...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2), ...phrase(Q3, Q3c, 3), ...phrase(Q0, Q0c, 0), ...phrase(Q1, Q1c, 1), ...phrase(Q2, Q2c, 2)];
+  // ---- Allan's shed: "Warehouse Champion", original, C# minor: early-nineties arcade cabinet, slap bass, brass stabs and a soaring synth lead
+  const AC_ = { 'C#m': [37, 3], A: [33, 4], B: [35, 4], E: [40, 4], 'F#m': [42, 3], 'G#': [44, 4] };
+  const A0 = ['C#5 . . C#5 . . E5 . . D#5 . B4 C#5 - - .', 'C#5 . . C#5 . . G#4 . . B4 . G#4 A4 - - .', 'A4 . . A4 . . C#5 . . B4 . A4 B4 - - .', 'B4 . . D#5 . . F#5 . G#5 - - - - - . .'], A0c = ['C#m', 'A', 'A', 'B'];
+  const A1 = ['G#4 - - - C#5 - D#5 - E5 - - - - - D#5 C#5', 'C#5 - - - - - A4 - E5 - - - C#5 - - -', 'D#5 - - - - - B4 - F#5 - - - E5 - D#5 -', 'E5 - - - G#4 - - - B4 - - - E5 - G#5 -', 'A5 - - - G#5 - E5 - C#5 - - - - - E5 -', 'F#5 - - - E5 - C#5 - A4 - - - C#5 - F#5 -', 'D#5 - - - - - G#5 - - - F#5 - D#5 - - -', 'G#5 - - - - - - - . . G#4 B4 C#5 D#5 E5 F#5'], A1c = ['C#m', 'A', 'B', 'E', 'A', 'F#m', 'G#', 'G#'];
+  const A2 = ['E5 - - - - G#5 - - C#6 - - - - - B5 -', 'A5 - - - - G#5 - - E5 - - - - - . .', 'F#5 - - - - A5 - - C#6 - - - - - B5 A5', 'B5 - - - - - - - D#6 - - - B5 - F#5 -', 'E6 - - - - D#6 - - C#6 - - - - - G#5 -', 'A5 - - - - B5 - - C#6 - - - E6 - - -', 'D#6 - - - C#6 - B5 - G#5 - - - B5 - D#6 -', 'C#6 - - - - - - - - - - - . . . .'], A2c = ['C#m', 'A', 'F#m', 'B', 'C#m', 'A', 'G#', 'C#m'];
+  const A3 = ['. . . . . . . . G#4 - B4 - C#5 - - -', '. . . . . . . . A4 - C#5 - E5 - - -', '. . . . . . . . B4 - D#5 - F#5 - - -', 'G#5 - - - F#5 - - - D#5 - - - C5 - - -'], A3c = ['C#m', 'A', 'B', 'G#'];
+  const cabinet = [...phrase(A0, A0c, 0), ...phrase(A1, A1c, 1), ...phrase(A0, A0c, 0), ...phrase(A2, A2c, 2), ...phrase(A3, A3c, 3), ...phrase(A1, A1c, 1), ...phrase(A2, A2c, 2), ...phrase(A2, A2c, 2, 2)];
+  function slap(m, t, len, v) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m); f.type = 'lowpass'; f.Q.value = 5; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(260, t + .11); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setValueAtTime(v * .8, t + len * .8); g.gain.linearRampToValueAtTime(0, t + len + .02); o.connect(f); f.connect(g); g.connect(bassBus); o.start(t); o.stop(t + len + .05); osc('sine', mf(m), mf(m), t, len + .06, v * .9, bassBus); hiss(t, .012, v * .35, 'highpass', 2600, 2000, .7, bassBus); }
+  function cabinetStep(t, dur) {
+    const B = cabinet[(step >> 4) % cabinet.length], s = step & 15, C = AC_[B.c[0]], k = B.k, up = B.up, n = B.n[s], big = k === 2, calm = k === 3, fill = B.last && s > 11; let lo = C[0] + up; if (lo > 41) lo -= 12;
+    if (n !== '.' && n !== '-') { // the tune, doubled an octave or a third away and thrown down an echo like an old sound chip
+      const L = dur * run(B.n, s) * .94, m = midi(n) + up;
+      if (k === 0) { for (const x of [0, -12]) { held('sawtooth', m + x, t, L * .8, .15, brassBus, .006, 7); held('sawtooth', m + x, t, L * .8, .13, brassBus, .006, -8); } osc(pulse25, mf(m), mf(m), t, Math.max(.12, L), .06, reedBus); }
+      else { sung(m, t, L, big ? .17 : .15, keyBus, 'square', .02); sung(m, t, L, .1, keyBus, 'sawtooth', .012); if (big) { held('sawtooth', m - 12, t, L, .09, brassBus, .015, 6); osc(pulse12, mf(m), mf(m), t, L + .1, .05, reedBus, true); } sung(m, t + dur * 3, L * .7, .045, keyBus, 'square', .01); }
+    }
+    if (!calm || B.i > 1 || s > 7) for (const [at, o, l] of [[0, 0, 1.6], [3, 0, .8], [4, 12, .7], [6, 0, .9], [7, 7, .8], [10, 0, 1.5], [12, 12, .7], [14, 7, .8], [15, 10, .7]]) if (s === at && !(fill && s === 15)) slap(lo + (o === 10 ? 10 : o), t, dur * l, .3); // slap bass
+    { const st = k === 0 ? [] : big ? [0, 3, 6, 10] : calm ? [0] : [2, 5, 10]; if (st.includes(s)) { const L = calm ? dur * 14 : dur * (big ? 1.2 : .9), v = calm ? .05 : .065; for (const x of [0, C[1], 7]) { let m = C[0] + up + 24 + x; while (m > 70) m -= 12; while (m < 57) m += 12; held('sawtooth', m, t, L, v, calm ? stringBus : brassBus, calm ? .3 : .006, 8); held('sawtooth', m, t, L, v, calm ? stringBus : brassBus, calm ? .3 : .006, -8); } } }
+    if (big || calm) { const P_ = [0, 7, 12, 12 + C[1]][(s + (s >> 2)) % 4]; let m = C[0] + up + 36 + P_; while (m > 88) m -= 12; if (s % 2 === 0 || big) osc(pulse12, mf(m), mf(m), t, .12, calm ? .05 : .028, reedBus); } // chip sparkle
+    if (calm) { if (s % 4 === 0) kick(t, .7); if (s % 4 === 2) hiss(t, .05, .1, 'highpass', 7000, 8000, .7, drumBus); if (B.last && s > 7) snare(t, .25 + (s - 8) * .07); }
+    else if (fill) { drum(t, .65, s > 13); snare(t, .3 + (s - 12) * .12); }
+    else { if ([0, 6, 8, 11].includes(s) || (big && s === 14)) kick(t, s % 8 ? .7 : 1); if (s % 8 === 4) { snare(t, .95); hiss(t, .2, .22, 'bandpass', 1500, 900, .6, drumBus); } if (s === 15 && B.i % 2) snare(t, .25); hiss(t, s % 4 === 2 ? .12 : .03, s % 4 === 2 ? .17 : .08, 'highpass', 7200, 8200, .7, drumBus); }
+    if (s === 0 && B.i === 0) { cymbal(t, big ? .42 : .28, 1.6); for (const x of [0, 12, 19, 24]) { osc('sawtooth', mf(lo + 12 + x), mf(lo + 12 + x) * .97, t, .3, .1, brassBus); } }
+  }
+  // ---- the versus screen: "Two Names, One Winner", original. Two bars: a run-up, the crash as VS lands, a fanfare, and a roll into the round
+  const FF = ['B3 E4 G4 B4 E5 - - . E5 . G5 . F#5 . D5 .', 'E5 - . B4 . D5 . G5 - - F#5 - B5 - - -'];
+  function versusStep(t, dur) {
+    if (step > 31) { if (step === 32) { osc('sine', 82, 26, t, 1.2, .8, drumBus); cymbal(t, .3, 1.4); } return; } const i = step >> 4, s = step & 15, R = ['.', 'C', 'D', 'Em'][step < 4 ? 0 : step < 12 ? 3 : step < 16 ? 2 : step < 21 ? 3 : step < 24 ? 1 : 2] , C = R === '.' ? null : MC[R], row = FF[i].split(' '), n = row[s];
+    if (n !== '.' && n !== '-') { const L = dur * run(row, s) * .92, m = midi(n); for (const x of [0, 12]) for (const dt of [-8, 8]) held('sawtooth', m + x, t, L, x ? .06 : .14, brassBus, .006, dt); held('sawtooth', m - 12, t, L, .12, brassBus, .006); sung(m, t, L, .12, keyBus, 'square', .02); }
+    if (C && (step === 4 || step === 12 || step === 16 || step === 21 || step === 24 || step === 28)) { const L = step === 28 ? dur * 4 : dur * 3.4; for (const x of [0, C[1], 7, 12]) for (const dt of [-10, 9]) { let m = C[0] + 24 + x; while (m > 74) m -= 12; held('sawtooth', m, t, L, .08, brassBus, .006, dt); held('sawtooth', m, t, L, .06, choirBus, .02, dt); } held('sawtooth', C[0], t, L, .3, bassBus, .006); osc('sine', mf(C[0]), mf(C[0]), t, L, .4, bassBus); }
+    if (step === 4) { cymbal(t, .6, 2); kick(t, 1); drum(t, 1, 1); osc('sine', 90, 26, t, 1, .9, drumBus); }
+    if (step < 4) snare(t, .3 + step * .15); else if (step < 27) { if (step % 4 === 0 || step % 8 === 6) kick(t, .9); if (step % 8 === 0) snare(t, .9); drum(t, step % 4 ? .22 : .5, step % 8 === 4); hiss(t, .03, .1, 'highpass', 7000, 8000, .7, drumBus); } else { snare(t, .4 + (step - 27) * .13); drum(t, .6, step > 29); }
+  }
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
     if (!playing || !ac || ac.state !== 'running') return; const menu = mode === 'menu'; if (next < ac.currentTime) next = ac.currentTime + .06;
     while (next < ac.currentTime + .2) {
       if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
-      else if (mode === 'shed') { const d = 60 / (154 * fast) / 4; metalStep(next, d, steel); next += d; }
+      else if (mode === 'versus') { const d = 60 / 129 / 4; versusStep(next, d); next += d; }
+      else if (mode === 'shed') { const d = 60 / (130 * fast) / 4; cabinetStep(next, d); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
       else if (mode === 'market') { const d = 60 / (150 * fast) / 4; metalStep(next, d, bread); next += d; }
       else if (mode === 'maccas') { const d = 60 / (160 * fast) / 4; metalStep(next, d, fries); next += d; }
@@ -305,7 +338,7 @@ const Snd = (() => {
   }
   return {
     init, play, say, opt, get beat() { if (!ac || mode !== 'menu' || !playing) return 0; while (beats.length > 1 && beats[1] <= ac.currentTime) beats.shift(); const d = ac.currentTime - (beats[0] ?? 0); return d >= 0 && d < .4 ? 1 - d / .4 : 0; }, get live() { return !!ac && ac.state === 'running'; }, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); },
-    music(on, restart) { const m = on === 'menu' ? 'menu' : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, market: .56, maccas: .56, shed: .56, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
+    music(on, restart) { const m = on === 'menu' || on === 'versus' ? on : stage; if (on && m === mode && playing && !restart) return; if (m !== mode && on) { step = 0; next = 0; beats.length = 0; } if (on) mode = m; playing = !!on; if (hall) { const g = hall.gain, t = ac.currentTime, up = !!on; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(up ? { menu: .88, versus: .7, market: .56, maccas: .56, shed: .92, yard: .6, street: .56 }[mode] : 0, t + (up ? .05 : .35)); } if (restart) step = 0; clearInterval(timer); if (on) timer = setInterval(tick, 40); },
     tempo(x) { fast = x; }, stage(id) { stage = id; },
     set(k, v) { opt[k] = v; if (ac) { mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.value = opt.music ? .34 : 0; sfx.gain.value = opt.sfx ? .8 : 0; } }
   };

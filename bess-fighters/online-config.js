@@ -5,5 +5,5 @@ window.FOX_ONLINE = {
   databaseURL: 'https://fox-fighters-78f90-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'fox-fighters-78f90',
   appId: '1:545769673532:web:7b412bdf9f1d2e8c804439',
-  v: 65
+  v: 66
 };

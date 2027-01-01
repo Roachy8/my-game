@@ -1840,7 +1840,7 @@ function lens() { // where the camera wants to be, eased every frame
   G.view = { w, h, x: clamp(G.vx - w / 2, 0, W - w), y: clamp(G.vy - h / 2, 0, H - h) }; G.vzNow = Z; G.close = Z > 1.32 && !G.demo;
 }
 function present() {
-  const g = vg; if (G.end) return drawEnd(g); g.imageSmoothingEnabled = false; const sh = G.shake > .5 ? G.shake : 0, ox = sh ? rnd(-sh, sh) : 0, oy = sh ? rnd(-sh, sh) * .6 : 0;
+  const g = vg; if (G.vs) return drawVs(g); if (G.end) return drawEnd(g); g.imageSmoothingEnabled = false; const sh = G.shake > .5 ? G.shake : 0, ox = sh ? rnd(-sh, sh) : 0, oy = sh ? rnd(-sh, sh) * .6 : 0;
   const { x: sx, y: sy, w, h } = G.view, z = G.vzNow;
   g.fillStyle = '#150b1c'; g.fillRect(0, 0, 1280, 720); g.drawImage(scene, sx, sy, w, h, Math.round(ox) * 2, Math.round(oy) * 2, 1280, 720);
   if (G.close) { // fighters, then sparks on top, all through the zoomed lens
@@ -1868,18 +1868,51 @@ function newMatch(me, level, demo, foe) {
 // ---------- online: the same fight on two screens ----------
 const lucky = (net, fn) => { const real = MX.random; MX.random = () => (net.seed = (net.seed * 16807) % 2147483647) / 2147483647; try { fn(); } finally { MX.random = real; } };
 function netMatch(o) {
-  goBig(); letGo(); Snd.init(); Snd.play('begin'); paused = false; stall(null); $('#onlinenote').hidden = true; for (const k in said) delete said[k]; for (const k in held) held[k] = 0; Stage.id = o.stage; Snd.stage(o.stage); tick = 0;
-  G = { me: o.side, level: 1, demo: false, net: { seed: o.seed, now: [], names: o.names }, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, time: 5940, phase: 'intro', pt: 0 };
-  lucky(G.net, () => { F = o.fighters.map((id, i) => new Fighter(id, i)); if (o.score) { F[0].wins = o.score[0]; F[1].wins = o.score[1]; G.round = o.score[2] - 1; } nextRound(); }); if (o.score) banner('ROUND RESTARTED', '#ffd23f', 75, 0); show(null); Snd.music(true, true); $('#pausebtn').textContent = 'Moves'; if (document.activeElement) document.activeElement.blur();
+  goBig(); letGo(); Snd.init(); if (o.score) Snd.play('begin'); paused = false; stall(null); $('#onlinenote').hidden = true; for (const k in said) delete said[k]; for (const k in held) held[k] = 0; Stage.id = o.stage; Snd.stage(o.stage); tick = 0;
+  G = { me: o.side, level: 1, demo: false, net: { seed: o.seed, now: [], names: o.names }, novs: !!o.score, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, time: 5940, phase: 'intro', pt: 0 };
+  lucky(G.net, () => { F = o.fighters.map((id, i) => new Fighter(id, i)); if (o.score) { F[0].wins = o.score[0]; F[1].wins = o.score[1]; G.round = o.score[2] - 1; } nextRound(); }); if (o.score) banner('ROUND RESTARTED', '#ffd23f', 75, 0); show(null); Snd.music(G.vs ? 'versus' : true, true); $('#pausebtn').textContent = 'Moves'; if (document.activeElement) document.activeElement.blur();
 }
 function netStep() {
   const N = G.net; N.now = Net.on.turn(sample()); lucky(N, update); if (G.net !== N) return; let h = N.seed; const mix = v => { h = Math.imul(h ^ Math.round(v * 256), 16777619) ^ h >>> 13; };
   for (const f of F) { mix(f.x); mix(f.y); mix(f.vx); mix(f.vy); mix(f.hp); mix(f.t); mix(f.meter); mix(f.wins); mix(f.combo); mix(f.foe.juggle || 0); mix(f.st.length); } mix(shots.length); mix(G.time); mix(G.pt); Net.on.after(h | 0);
 }
 const stall = t => { const n = $('#stall'); if (n.hidden === !t && n.textContent === (t || '')) return; n.textContent = t || ''; n.hidden = !t; };
+// ---------- the versus screen: runs on the match clock, so online both phones see it together ----------
+const VS = 232; let vsBg;
+function stepVs() {
+  const t = VS - G.vs; if (G.shake > .5) G.shake *= .84; if (t === 0) { Snd.play('whiffH'); vsBg = null; } if (t === 30) { Snd.play('slam'); Snd.play('clang'); G.shake = calm ? 0 : 15; buzz(40); } if (t === 62) Snd.play('v' + F[0].C.v); if (t === 84) Snd.play('v' + F[1].C.v); if (t === VS - 24) { Snd.play('whiffH'); Snd.play('zoomup'); }
+  if (!G.net && G.vsSkip && t > 24 && G.vs > 24) G.vs = 25; for (const f of F) f.tap = f.want = null; if (--G.vs <= 0) { G.vs = 0; G.shake = 0; callRound(); Snd.music(G.vs ? 'versus' : true, true); }
+}
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { if (G && G.vs && !paused) G.vsSkip = 1; });
+function drawVs(g) {
+  const t = VS - G.vs, U = (p, q) => clamp((t - p) / (q - p), 0, 1), out = u => 1 - (1 - u) ** 3, back = u => u >= 1 ? 1 : 1 + 2.1 * (u - 1) ** 3 + 1.1 * (u - 1) ** 2, go = U(VS - 24, VS) ** 2, sh = G.shake > .5 ? G.shake : 0;
+  if (!vsBg) { const [a, h] = mk(640, 360); Stage.see(null, F); Stage.ALL[Stage.id].draw(h, 160, 60); const [c, q] = mk(160, 90); q.imageSmoothingQuality = 'high'; q.drawImage(a, 0, 0, 160, 90); vsBg = c; }
+  g.save(); g.imageSmoothingEnabled = true; g.fillStyle = '#0a0610'; g.fillRect(0, 0, 1280, 720); g.translate((Math.random() - .5) * sh * 2, (Math.random() - .5) * sh * 1.4);
+  for (const k of [0, 1]) { // one slanted half each, in the fighter's own colour
+    const f = F[k], s = k ? 1 : -1, e = out(U(0, 16)), dx = s * ((1 - e) * 760 + go * 860), col = BG[f.id], P_ = o => { g.beginPath(); if (k) { g.moveTo(708 + o, -40); g.lineTo(1400, -40); g.lineTo(1400, 760); g.lineTo(572 + o, 760); } else { g.moveTo(-120, -40); g.lineTo(708 - o, -40); g.lineTo(572 - o, 760); g.lineTo(-120, 760); } g.closePath(); };
+    g.save(); g.translate(dx, 0); P_(4); g.fillStyle = '#150b1c'; g.fill(); P_(11); g.clip(); g.fillStyle = col; g.fillRect(-140, -60, 1560, 840); g.globalAlpha = .2; g.drawImage(vsBg, -40, -20, 1360, 765); g.globalAlpha = 1;
+    { const cx = k ? 950 : 330; g.globalAlpha = .17; g.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { const an = i * .3927 + t * .0022 * s, w = .07; g.beginPath(); g.moveTo(cx, 360); g.lineTo(cx + Math.cos(an - w) * 1200, 360 + Math.sin(an - w) * 1200); g.lineTo(cx + Math.cos(an + w) * 1200, 360 + Math.sin(an + w) * 1200); g.fill(); } g.globalAlpha = 1; }
+    for (let i = 0; i < 12; i++) { const l = 130 + i * 37 % 260, v = 9 + i * 7 % 13, x = ((i * 331 + t * v) % 1700) - 300; g.globalAlpha = .16; g.fillStyle = i % 3 ? '#ffffff' : f.C.col; g.fillRect(k ? 1280 - x - l : x, 40 + i * 57, l, 3 + i % 3 * 2); } g.globalAlpha = 1;
+    { const v = g.createLinearGradient(0, 380, 0, 720); v.addColorStop(0, '#0a061000'); v.addColorStop(1, '#0a0610d8'); g.fillStyle = v; g.fillRect(-140, 380, 1560, 380); }
+    const u = back(U(8 + k * 4, 28 + k * 4)), L = LOCK[f.id], w = U(50 + k * 22, 60 + k * 22), q = lerpPose(lerpPose(P({ h: 79, l: .03, ff: [20, 0], fn: [-20, 0], ...BUST[f.id] }), P({ ff: [20, 0], fn: [-20, 0], ...BUST[f.id], ...L[0], h: 76 }), Math.sin(U(50 + k * 22, 62 + k * 22) * 3.14)), P({ ff: [24, 0], fn: [-22, 0], ...BUST[f.id], ...L[1], h: 78 }), snap(U(58 + k * 22, 64 + k * 22))); q.f = w >= 1 ? L[1].f : 0; q.h += Math.sin(t * .09 + k) * 1.3;
+    g.imageSmoothingEnabled = false; const kk = 4.25, top = { terry: 158, energex: 150, ricky: 150, dan: 150 }[f.id] || 147; figBig(g, f.L, q, { ...f.cloth, d: 0, sw: Math.sin(t * .08) * 4 }, (k ? 975 : 305) + s * (1 - u) * 620 + s * 6 * Math.sin(t * .011), 318 + top * kk, kk, -s, 0); g.imageSmoothingEnabled = true;
+    { const n = out(U(36 + k * 8, 48 + k * 8)), nm = f.L.name, z = fit(nm, 430, 104), x = k ? 1236 : 44, tag = G.net ? G.net.names[k] : k === G.me ? 'YOU' : G.level < 0 ? 'DUMMY' : 'CPU'; if (n > 0) { g.save(); g.globalAlpha = n; g.translate((1 - n) * s * 300, 0); g.font = `italic ${z}px ${FONT}`; g.textAlign = k ? 'right' : 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = '#150b1c'; g.lineWidth = 18; g.strokeText(nm, x, 644); g.fillStyle = f.C.col; g.fillText(nm, x, 649); g.fillStyle = '#ffffff'; g.fillText(nm, x, 644); text(g, tag.toUpperCase(), x + s * -3, 680, 25, f.C.col, k ? 'right' : 'left', 7); g.restore(); } }
+    g.restore();
+  }
+  { const e = out(U(0, 16)), dx = go; if (e > .9 && dx < .05) { g.strokeStyle = '#ffe9b0'; g.lineWidth = 5; g.beginPath(); g.moveTo(708, -40); g.lineTo(572, 760); g.stroke(); } }
+  const v = U(22, 30); if (v > 0 && go < 1) { const hit = t - 30, z = v < 1 ? 5 - 4 * v * v : 1 + Math.max(0, .16 - hit * .02) + Math.sin(t * .08) * .012; // VS comes down on the beat
+    if (hit >= 0 && hit < 26) { g.strokeStyle = '#ffffff'; for (const [R0, lw] of [[620, 20], [380, 12]]) { const e = out(hit / 26); g.globalAlpha = 1 - hit / 26; g.lineWidth = lw * (1 - hit / 26) + 1; g.beginPath(); g.ellipse(640, 330, R0 * e, R0 * e * .7, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+    if (hit >= 0) for (let i = 0; i < 7; i++) { const an = i * .9 + (t >> 2) * 1.7, l = 110 + (i * 53 + (t >> 2) * 37) % 90; g.strokeStyle = i % 2 ? '#ffffff' : '#ffd23f'; g.globalAlpha = (1 - go) * .8; g.lineWidth = 3; g.beginPath(); g.moveTo(640 + Math.cos(an) * 90, 330 + Math.sin(an) * 70); g.lineTo(640 + Math.cos(an + .2) * l * .8, 330 + Math.sin(an + .2) * l * .62); g.lineTo(640 + Math.cos(an) * l * 1.15, 330 + Math.sin(an) * l * .9); g.stroke(); }
+    g.save(); g.globalAlpha = Math.min(1, v * 1.5) * (1 - go); g.translate(640, 330); g.rotate(-.08); g.scale(z * (1 + go * 2), z * (1 + go * 2)); bigWord(g, 'VS', 176, 1); g.restore(); }
+  { const n = out(U(66, 78)) * (1 - go); if (n > 0) { const nm = Stage.ALL[Stage.id].name.toUpperCase(); g.save(); g.globalAlpha = n; g.translate(640, 54 - (1 - n) * 70); g.font = `30px ${FONT}`; const w = g.measureText(nm).width + 76; g.fillStyle = '#150b1c'; g.beginPath(); g.moveTo(-w / 2 + 14, -27); g.lineTo(w / 2 + 14, -27); g.lineTo(w / 2 - 14, 27); g.lineTo(-w / 2 - 14, 27); g.fill(); g.fillStyle = '#ffd23f'; g.fillRect(-w / 2 - 10, 22, w - 6, 5); text(g, nm, 0, 1, 30, '#fff3e4', 'center', 0); g.restore(); } }
+  g.restore(); const h = t - 30; if (h >= 0 && h < 9) { g.globalAlpha = (calm ? .15 : .5) * (1 - h / 9); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; } const o = t < 8 ? 1 - t / 8 : U(VS - 10, VS); if (o > 0) { g.globalAlpha = o; g.fillStyle = '#000000'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; } if (G.vs === 1) G.lift = 14;
+}
 function nextRound() {
   G.round++; F.forEach(f => { f.dead = 0; f.flown = 0; f.landed = 0; f.reset(); }); shots = []; parts = []; pops = []; G.cine = null; G.end = null; G.fin = null; G.al = null; G.roast = null; G.mach = null; G.car = null; G.smash = null; G.zone = 0; G.wet = null; G.time = 5940; G.phase = 'intro'; G.pt = 0; G.cam = 160; Snd.tempo(1);
-  if (!G.demo) { const fin = F[0].wins && F[1].wins; banner(fin ? 'FINAL ROUND' : 'ROUND ' + G.round, '#fff3e4', 75, 0); Snd.play('gong'); Snd.say(fin ? 'Final round!' : 'Round, ' + (['one', 'two', 'three', 'four', 'five'][G.round - 1] || G.round) + '!', 1); }
+  if (!G.demo) { if (G.round === 1 && !G.novs) { G.vs = VS; G.vsSkip = 0; } else callRound(); }
+}
+function callRound() {
+  { const fin = F[0].wins && F[1].wins; banner(fin ? 'FINAL ROUND' : 'ROUND ' + G.round, '#fff3e4', 75, 0); Snd.play('gong'); Snd.say(fin ? 'Final round!' : 'Round, ' + (['one', 'two', 'three', 'four', 'five'][G.round - 1] || G.round) + '!', 1); }
 }
 function flow() {
   G.pt++;
@@ -1895,6 +1928,7 @@ function flow() {
   if (champ && G.pt === poseAt(champ) + 130) { G.timeWin = null; G.draw = 0; if (F.some(f => f.wins >= 2)) { G.phase = 'over'; result(); } else nextRound(); }
 }
 function update() {
+  if (G.vs) return stepVs();
   tick++; if (G.al && G.al.bub && !(G.freeze > 0) && --G.al.bub.l <= 0) G.al.bub = null; if (!(G.freeze > 0)) for (const f of F) if (f.bub && --f.bub.l <= 0) f.bub = null;
   if (G.fin && --G.fin.l <= 0) G.fin = null;
   if (G.freeze > 0 && !G.freezeBy.mv) G.freeze = 0;
@@ -2167,7 +2201,7 @@ const goBig = () => { // Android: fill the screen and turn it sideways. iPhones 
   const d = document.documentElement; if (!touch || !d.requestFullscreen) return;
   try { Promise.resolve(document.fullscreenElement || d.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
 };
-function begin() { let [a, b, g] = bout || [pick, rival, arena]; if (g === 'any') g = anyStage(); goBig(); letGo(); Snd.init(); Snd.play('begin'); save(); Stage.id = g; Snd.stage(g); newMatch(a, mode === 'train' ? -1 : level, false, b); paused = false; show(null); Snd.music(true, true); if (document.activeElement) document.activeElement.blur(); }
+function begin() { let [a, b, g] = bout || [pick, rival, arena]; if (g === 'any') g = anyStage(); goBig(); letGo(); Snd.init(); save(); Stage.id = g; Snd.stage(g); newMatch(a, mode === 'train' ? -1 : level, false, b); paused = false; show(null); Snd.music(G.vs ? 'versus' : true, true); if (document.activeElement) document.activeElement.blur(); }
 function home() { paused = false; $('#pausebtn').textContent = 'Pause'; flare = .9; sized = ''; newMatch('ricky', 1, true); bout = null; show('menu'); go('home'); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
 // browsers keep a page silent until the first tap, click or key, so the select theme starts on that
 // so the first thing you see is a title screen: that one tap brings the music in and the fighters with it
@@ -2175,7 +2209,7 @@ let onEnter = null; function enter() { if (!gate.contains('gate')) return; gate.
 $('#start').addEventListener('click', enter); addEventListener('keydown', e => { if (gate.contains('gate') && !['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'F5', 'F11', 'F12'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); enter(); } });
 for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden || !$('#online').hidden) { Snd.init(); Snd.music('menu'); } });
 document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden));
-function pause(on, by) { if (G && G.net) { if (!by || G.phase === 'over') return; letGo(); for (const k in held) held[k] = 0; if (on) $('#moves').innerHTML = moves(F[G.me].id); $('#pause .home').textContent = 'Leave game'; $('#livenote').hidden = false; show(on ? 'pause' : null); return; } $('#pause .home').textContent = 'Quit to menu'; $('#livenote').hidden = true; if (on === paused || !G || G.demo || G.phase === 'over') return; paused = on; for (const k in held) held[k] = 0; letGo(); if (!on) Snd.init(); if (on) { $('#moves').innerHTML = moves(F[G.me].id); } show(on ? 'pause' : null); Snd.music(!on); }
+function pause(on, by) { if (G && G.net) { if (!by || G.phase === 'over') return; letGo(); for (const k in held) held[k] = 0; if (on) $('#moves').innerHTML = moves(F[G.me].id); $('#pause .home').textContent = 'Leave game'; $('#livenote').hidden = false; show(on ? 'pause' : null); return; } $('#pause .home').textContent = 'Quit to menu'; $('#livenote').hidden = true; if (on === paused || !G || G.demo || G.phase === 'over') return; paused = on; for (const k in held) held[k] = 0; letGo(); if (!on) Snd.init(); if (on) { $('#moves').innerHTML = moves(F[G.me].id); } show(on ? 'pause' : null); Snd.music(on ? false : G.vs ? 'versus' : true); }
 function result() { const w = G.last, won = w.side === G.me; $('#again').disabled = false; $('#onlinenote').hidden = true; $('#over .home').textContent = G.net ? 'Back to lobby' : 'Change fighter'; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : G.net ? G.net.names[w.side] + ' took this one. Settle the score?' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); show('over'); }
 function moves(id) {
   const n = CHARS[id].names;
@@ -2207,12 +2241,12 @@ function frame(now) {
   for (const hz of [16.667, 8.333, 33.333]) if (Math.abs(dt - hz) < hz * .2) { dt = hz; break; }
   acc += dt; while (acc >= 16.2 && n < 3) { if (!paused) { if (!G.net) update(); else if (Net.on && Net.on.ready()) netStep(); else { acc = Math.min(acc, 16.667); n = Math.max(n, 1); acc -= 16.667; break; } } acc -= 16.667; n++; } if (n === 3) acc = 0;
   if (!n) return; heatTick(); stepBusts(); lens(); F.forEach(render); renderAl(); drawScene(); present();
-  const me = F[G.me], cr = !G.demo && me.rage && !me.rageUsed, cs = !G.demo && me.meter >= METER; document.body.classList.toggle('canrage', cr); document.body.classList.toggle('film', !!G.end); document.body.classList.toggle('cansuper', cs);
+  const me = F[G.me], cr = !G.demo && me.rage && !me.rageUsed, cs = !G.demo && me.meter >= METER; document.body.classList.toggle('canrage', cr); document.body.classList.toggle('film', !!(G.end || G.vs)); document.body.classList.toggle('cansuper', cs);
   const lab = cr ? 'Rage!' : cs ? 'Super' : 'Charge'; if (superBtn.textContent !== lab) superBtn.textContent = lab;
 }
 home(); requestAnimationFrame(frame);
 Net.init({ start: netMatch, stall, show, home, stop() { stall(null); home(); }, note(t) { $('#onlinenote').textContent = t; $('#onlinenote').hidden = false; }, score: () => [F[0].wins, F[1].wins, G.round], onEnter(f) { onEnter = f; },
   ids: Object.keys(CHARS), stages: Object.entries(Stage.ALL).map(([k, v]) => [k, v.name]), label: id => Object.hasOwn(CHARS, id) ? LOOK[id].name[0] + LOOK[id].name.slice(1).toLowerCase() : null, stage: id => Object.hasOwn(Stage.ALL, id) ? Stage.ALL[id].name : null,
   face: id => faces[id] && faces[id][0], pick: () => pick, press: (b, f) => chosen(b, f), thumb: (c, id) => { arena = id; tour(c); }, reel: (box, on) => reel(box, on), choose(from) { show('menu'); lobbied = from === true; choose('online'); }, arena: () => arena, venue: () => arena === 'any' ? anyStage() : arena, setArena(id) { arena = id; save(); } });
-window.__rvt = { CHARS, VINCE, SHIN, nrm: normals, get G() { return G; }, get F() { return F; }, get shots() { return shots; }, update, quip, shoot(q) { paused = q; }, HT, get tick() { return tick; }, tap(i, k) { F[i].tap = { k, t: tick }; }, sim(a, b, lv, seed, max) { let q = seed; const real = MX.random; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; const snd = Snd.play, say = Snd.say; Snd.play = Snd.say = () => {}; try { pick = a; newMatch(a, lv, false, b); G.sim = 1; show(null); paused = true; const st = { fr: 0, max: 0, sup: 0, rage: 0, maxD: [0, 0], dmg: [0, 0], by: [{}, {}] }; let hp = F.map(f => f.hp); while (G.phase !== 'over' && st.fr++ < max) { update(); F.forEach((f, i) => { if (f.combo > st.max) st.max = f.combo; if (f.comboDmg > st.maxD[i]) st.maxD[i] = f.comboDmg; if (f.st === 'atk' && f.t === 1 && !(G.freeze > 0)) st.by[i][f.nm] = (st.by[i][f.nm] || 0) + 1; const o = 1 - i; if (F[o].hp < hp[o]) st.dmg[i] += hp[o] - F[o].hp; }); hp = F.map(f => f.hp); } st.w = F.map(f => f.wins); return st; } finally { MX.random = real; Snd.play = snd; Snd.say = say; } }, netMatch, netStep, play(a, b, g, l) { pick = a; rival = b; arena = g; mode = l < 0 ? 'train' : 'cpu'; level = Math.max(0, l); Stage.id = g; Snd.stage(g); begin(); } };
+window.__rvt = { CHARS, VINCE, SHIN, nrm: normals, get G() { return G; }, get F() { return F; }, get shots() { return shots; }, update, quip, shoot(q) { paused = q; }, HT, get tick() { return tick; }, tap(i, k) { F[i].tap = { k, t: tick }; }, sim(a, b, lv, seed, max) { let q = seed; const real = MX.random; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; const snd = Snd.play, say = Snd.say; Snd.play = Snd.say = () => {}; try { pick = a; newMatch(a, lv, false, b); G.vs = 0; G.sim = 1; show(null); paused = true; const st = { fr: 0, max: 0, sup: 0, rage: 0, maxD: [0, 0], dmg: [0, 0], by: [{}, {}] }; let hp = F.map(f => f.hp); while (G.phase !== 'over' && st.fr++ < max) { update(); F.forEach((f, i) => { if (f.combo > st.max) st.max = f.combo; if (f.comboDmg > st.maxD[i]) st.maxD[i] = f.comboDmg; if (f.st === 'atk' && f.t === 1 && !(G.freeze > 0)) st.by[i][f.nm] = (st.by[i][f.nm] || 0) + 1; const o = 1 - i; if (F[o].hp < hp[o]) st.dmg[i] += hp[o] - F[o].hp; }); hp = F.map(f => f.hp); } st.w = F.map(f => f.wins); return st; } finally { MX.random = real; Snd.play = snd; Snd.say = say; } }, netMatch, netStep, play(a, b, g, l, vs) { pick = a; rival = b; arena = g; mode = l < 0 ? 'train' : 'cpu'; level = Math.max(0, l); Stage.id = g; Snd.stage(g); begin(); if (!vs) { G.vs = 0; callRound(); } } };
 }
