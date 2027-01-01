@@ -303,28 +303,12 @@ const Snd = (() => {
     if (step < 4) { drum(t, .35 + step * .14, step > 1); snare(t, .18 + step * .14); }
     if (step > 8 && step < 20) { for (const m of [65, 72]) held('sawtooth', m + (step % 2 ? 0 : 1), t, dur * .8, .035 + (step - 8) * .003, stringBus, .006); if (step % 4 === 0) drum(t, .4, 1); if (step > 15) snare(t, .1 + (step - 15) * .08); } // strings shivering under the long one
   }
-  // ---- menus and character select: "Choose Your Mate", original, F sharp minor: mid-tempo, tense, ticking along while you make up your mind
-  const KC = { Gm: [42, 3], Eb: [38, 4], F: [40, 4], D: [37, 4], Cm: [35, 3], Bb: [45, 4] };
-  const K0 = ['G4 - . A#4 - . D5 - C5 . A#4 . C5 - . .', 'D#5 - . D5 - . A#4 - C5 . D5 . G4 - . .', 'F4 - . A4 - . C5 - D5 . C5 . A4 - . .', 'D5 - . C5 - . A4 - F#4 - A4 - D5 - . .'], K0c = ['Gm', 'Eb', 'F', 'D'];
-  const K1 = ['G5 - - - F5 - D5 - A#4 - - - D5 - . .', 'C5 - - - D5 - D#5 - F5 - - - D5 - . .', 'D#5 - - - F5 - G5 - A#5 - - - G5 - D#5 -', 'A5 - - - F#5 - D5 - C5 - A4 - F#4 - . .', 'A#5 - . A5 - . G5 - F5 . D5 . F5 - . .', 'G5 - . F5 - . D#5 - D5 . C5 . D#5 - . .', 'C5 - D5 - D#5 - F5 - G5 - - - A5 - - -', 'F#5 - - - - - D5 - A4 - - - . . . .'], K1c = ['Gm', 'F', 'Cm', 'D', 'Bb', 'Eb', 'Cm', 'D'];
-  const roster = [...phrase(K0, K0c, 0), ...phrase(K0, K0c, 1), ...phrase(K1, K1c, 2)];
-  function rosterStep(t, dur) {
-    const B = roster[(step >> 4) % roster.length], s = step & 15, C = KC[B.c[0]], k = B.k, n = B.n[s], big = k === 2, tri = [0, C[1], 7]; let lo = C[0]; if (lo > 43) lo -= 12; const turn = B.last && s > 11;
-    if (n !== '.' && n !== '-') { const L = dur * run(B.n, s) * .9, m = midi(n) - 1; // nasal arcade lead, brass underneath, a faint echo behind
-      sung(m, t, L, .12, keyBus, 'square', .008); held('sawtooth', m, t, L, .11, brassBus, .008, 6); held('square', m, t, L, .3, reedBus, .004); held('sawtooth', m, t, L, .3, reedBus, .004, 5); held('sawtooth', m + 12, t, L, .17, reedBus, .004, -5); sung(m, t + dur * 3, L * .6, .05, keyBus, 'square', .008);
-      if (k) { let h = m - (big ? 12 : 5); if (!big) { const w = [0, C[1], 7].map(x => (C[0] + x) % 12); while (!w.includes(h % 12)) h--; } held('sawtooth', h, t, L, .1, brassBus, .008, -6); held('sawtooth', h, t, L, .08, brassBus, .008, 8); } }
-    if (s % 2 === 0) { const m = lo + 24 + [0, 7, 12, 7, 12 + C[1], 12, 7, 12][s >> 1]; osc(pulse12, mf(m + 12), mf(m + 12), t, .15, .16, reedBus); osc('triangle', mf(m), mf(m), t, .15, .12, keyBus); } // ticking mallets on every eighth
-    if ([0, 3, 6, 8, 11, 14].includes(s) && !(turn && s === 14)) { const m = lo + (s === 6 || s === 14 ? 7 : s === 11 ? 12 : 0); held('sawtooth', m, t, dur * (s % 8 ? .9 : 1.5), .2, bassBus, .005); held('square', m, t, dur * (s % 8 ? .9 : 1.5), .12, bassBus, .005); }
-    if (s === 0 || (s === 10 && !big)) for (const x of tri) { let m = lo + 24 + x; while (m < 57) m += 12; while (m > 69) m -= 12; for (const dt of [-8, 8]) held('sawtooth', m, t, dur * (big ? 14 : 1.4), big ? .035 : .075, big ? stringBus : brassBus, big ? .15 : .005, dt); }
-    if (turn) { drum(t, .55, s > 13); snare(t, .2 + (s - 12) * .13); } else { if (s === 0 || s === 6 || s === 10) kick(t, s ? .65 : .95); if (s === 4 || s === 12) { snare(t, .7); hiss(t, .05, .25, 'bandpass', 1700, 1300, 1.2, drumBus); } if ([3, 7, 14].includes(s)) osc('sine', s === 14 ? 300 : 220, s === 14 ? 210 : 150, t, .12, .34, drumBus); hiss(t, .03, s % 4 === 2 ? .2 : .1, 'highpass', 5200, 7800, .8, drumBus); }
-    if (s === 0 && B.i === 0) cymbal(t, k ? .24 : .32, 1.3);
-  }
   let stage = 'shed';
   const beats = []; // when each menu beat lands, so the fire can breathe with it
   function tick() {
     if (!playing || !ac || ac.state !== 'running') return; const menu = mode === 'menu'; if (next < ac.currentTime) next = ac.currentTime + .06;
     while (next < ac.currentTime + .2) {
-      if (menu) { const d = 60 / 97 / 4; if (!(step & 3)) beats.push(next); rosterStep(next, d); next += d; }
+      if (menu) { const d = 60 / 140 / 4; if (!(step & 3)) beats.push(next); epicStep(next, d); next += d; }
       else if (mode === 'versus') { const d = 60 / 136 / 4; versusStep(next, d); next += d; }
       else if (mode === 'shed') { const d = 60 / (123 * fast) / 4; cabinetStep(next, d); next += d; }
       else if (mode === 'street') { const d = 60 / (166 * fast) / 4; metalStep(next, d, kerb); next += d; }
