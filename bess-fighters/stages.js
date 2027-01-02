@@ -453,6 +453,6 @@ let G = null, F = []; // the match as it stands, handed over every frame so the 
     return { draw };
   })();
 
-  const ALL = { shed: { name: "Allan's Shed", ...shed }, yard: { name: "Clem's Backyard", ...yard }, street: { name: 'Erathema Pl', ...street }, maccas: { name: 'Maccas', ...maccas }, market: { name: 'Market Square', ...market } };
+  const ALL = { shed: { name: 'Shed', ...shed }, yard: { name: 'Backyard', ...yard }, street: { name: 'Erathema Pl', ...street }, maccas: { name: 'Maccas', ...maccas }, market: { name: 'Market Square', ...market } };
   return { ALL, id: 'shed', see(g, f) { G = g; F = f; }, draw(g, cam, t) { ALL[this.id].draw(g, cam, t); }, thumb(c, id) { const [a, g] = mk(640, 360); ALL[id].draw(g, { shed: 200, yard: 110, street: 150, maccas: 250, market: 318 }[id], 60); const q = c.getContext('2d'); q.clearRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high'; q.drawImage(a, 0, 30, 640, 280, 0, 0, c.width, c.height); } };
 })();
