@@ -116,10 +116,16 @@ const NORMAL = {
 const PM_HAND = { LP: 'redpen', MP: 'clipboard', HP: 'gantt', cLP: 'stickies', cMP: 'budget', cHP: 'megaphone', jLP: 'deadline', jMP: 'deadline', jHP: 'deadline' }, PM_KICK = { LK: ['SCOPE CREEP!', 'REVISED'], MK: ['FOLLOW-UP!', 'URGENT'], HK: ['KICK-OFF MEETING!', 'APPROVED'], cLK: ['CUT THE RED TAPE!', 'REJECTED'], cMK: ['CUT THE RED TAPE!', 'REJECTED'], cHK: ['CUT THE RED TAPE!', 'REJECTED'], jLK: ['DROP-IN MEETING!', 'OVERDUE'], jMK: ['DROP-IN MEETING!', 'OVERDUE'], jHK: ['DROP-IN MEETING!', 'OVERDUE'] };
 const LAUNCH = { ricky: ['steak', 'Sirloin Uppercut'], terry: ['golf', 'Tee Off'], james: ['spanner', 'Torque Up'], song: ['helmet', 'Heads Up'], clem: ['paddle', 'Lob Shot'], arbess: ['megaphone', 'Toolbox Talk'], dan: ['torch', 'Lights Up'], energex: ['hotstick', 'Power Trip'], vince: ['shaker', 'Shake It Up'], shin: ['neckpillow', 'Extra Legroom'] };
 const NSET = {}; // made on first use, once the pose tables exist
+const TUNE = { ricky: { plus: 'MP', heavy: 1 }, terry: { plus: 'MK', quick: 1 }, james: { plus: 'MP', heavy: 1 }, song: { plus: 'MK', quick: 1 }, clem: { plus: 'MP' }, arbess: { plus: 'MK', heavy: 1 }, vince: { plus: 'MP' }, shin: { plus: 'MK', quick: 1 }, energex: { plus: 'MP' }, dan: { plus: 'MK' } };
 function normals(id) {
   if (NSET[id]) return NSET[id]; let T = { ...(id === 'james' ? NORMAL_J : NORMAL) };
   if (id === 'arbess') T = Object.fromEntries(Object.entries(T).map(([k, m]) => { if (PM_KICK[k]) return [k, { ...m, pm: PM_KICK[k] }]; const l = m.k.at(-1), hand = LIMB[l]; return [k, { ...m, item: PM_HAND[k], hand, k: m.air ? m.k : [m.cr ? 'cpkt' : hand === 'wF' ? 'pktF' : 'pkt', l] }]; }));
-  T.cHP = { ...NORMAL.cHP, item: LAUNCH[id][0], hand: 'wF', k: ['cpkt', 'chp'], launch: LAUNCH[id][1] }; return NSET[id] = T;
+  T.cHP = { ...NORMAL.cHP, item: LAUNCH[id][0], hand: 'wF', k: ['cpkt', 'chp'], launch: LAUNCH[id][1] };
+  const U = TUNE[id] || {}, tw = (k, o) => { T[k] = { ...T[k], ...o, box: o.box || T[k].box }; }; // quick ones get a faster medium, big hitters a slower, longer heavy, and everyone one slow normal that is +2 on block
+  if (U.quick) { tw('MP', { s: 5, r: 10 }); tw('MK', { s: 7, r: 12 }); }
+  if (U.heavy) { tw('HP', { s: 11, d: T.HP.d + 12, box: [10, T.HP.box[1] + 14, T.HP.box[2], T.HP.box[3]], push: 8 }); tw('HK', { s: 13, d: T.HK.d + 10, box: [10, T.HK.box[1] + 12, T.HK.box[2], T.HK.box[3]], push: 9 }); }
+  tw(U.plus, { s: T[U.plus].s + 2, bs: T[U.plus].bs + (U.plus === 'MP' ? 3 : U.quick ? 4 : 6), plusOB: 1 });
+  return NSET[id] = T;
 }
 const CHARS = {
   ricky: { hp: 950, walk: 3.1, back: 2.45, v: 'R', col: '#ff8a2b', names: { fire: 'Snag Blast', rise: 'Barbie Flare', spin: 'Pillow Cyclone', vape: 'Vape', super: 'Tech Support', rage: 'Old School' } },
@@ -294,7 +300,7 @@ let F = [], shots = [], parts = [], pops = [], G = null, tick = 0;
 const [bufC, bufG] = mk(340, 300); bufC.getContext('2d');
 class Fighter {
   constructor(id, side) {
-    this.id = id; this.L = LOOK[id]; this.C = CHARS[id]; this.S = SPECIAL(id); this.side = side; this.wins = 0; this.meter = 0; this.trail = [0, 1, 2].map(() => mk(340, 300));
+    this.id = id; this.L = LOOK[id]; this.C = CHARS[id]; this.S = SPECIAL(id); this.side = side; this.wins = 0; this.meter = 0; this.cbUsed = false; this.trail = [0, 1, 2].map(() => mk(340, 300));
     this.reset();
   }
   reset() {
@@ -328,24 +334,41 @@ class Fighter {
 
 // ---------- combo strings: the same four for everyone, each ending in its own finisher ----------
 const FIN = {
-  PPPK: { s: 9, a: 5, r: 20, d: 84, hs: 0, bs: 17, box: [0, 118, 40, 190], k: ['hk0', 'sp'], lv: 2, up: 1, call: 'SEND IT!' },
-  PPKK: { s: 10, a: 5, r: 19, d: 100, hs: 0, bs: 17, box: [0, 124, 40, 160], k: ['jmk0', 'jmk'], twirl: 1, lv: 2, kd: 1, vx: 7.4, vy: 7.6, call: 'FOUR ON THE FLOOR!' },
-  PKK: { s: 10, a: 5, r: 15, d: 82, hs: 40, bs: 16, box: [0, 120, 40, 160], k: ['mk0', 'bt'], lv: 2, stun: 1, push: 1.2, call: 'QUICK SMOKO!' },
-  KKPP: { s: 11, a: 5, r: 19, d: 106, hs: 0, bs: 18, box: [0, 118, 0, 176], k: ['lp3', 'lp4'], lv: 2, kd: 1, vx: 1.4, vy: 10.4, bounce: 1, call: 'BOOTS AND ALL!' }
+  PPPK: { s: 9, a: 5, r: 20, d: 122, hs: 0, bs: 17, box: [0, 118, 40, 190], k: ['hk0', 'sp'], lv: 2, up: 1, call: 'SEND IT!' },
+  PPKK: { s: 10, a: 5, r: 19, d: 140, hs: 0, bs: 17, box: [0, 124, 40, 160], k: ['jmk0', 'jmk'], twirl: 1, lv: 2, kd: 1, vx: 7.4, vy: 7.6, call: 'FOUR ON THE FLOOR!' },
+  PKK: { s: 10, a: 5, r: 15, d: 118, hs: 40, bs: 16, box: [0, 120, 40, 160], k: ['mk0', 'bt'], lv: 2, stun: 1, push: 1.2, call: 'QUICK SMOKO!' },
+  KKPP: { s: 11, a: 5, r: 19, d: 140, hs: 0, bs: 18, box: [0, 118, 0, 176], k: ['lp3', 'lp4'], lv: 2, kd: 1, vx: 1.4, vy: 10.4, bounce: 1, call: 'BOOTS AND ALL!' }
 }, NEXT = { PP: 'MP', PPP: 'HP', PPK: 'MK', PK: 'MK', KK: 'MK', KKP: 'MP', KKK: 'HK' };
-const string = (f, k) => { const q = (f.seq || '') + k; return (!f.crouch || f.foe.st === 'kd') && (FIN[q] || NEXT[q]) ? '#' + q : null; };
+// each fighter's own two strings on top of the shared four: K P K is the easy one, P K P P the hard one (its last link has a tight window and pays more)
+const SF = (k, d, o) => ({ s: 10, a: 5, r: 18, d, hs: 0, bs: 17, box: [0, 120, 30, 170], k, lv: 2, ...o });
+const SIG = {
+  ricky: [SF(['mUp', 'bigDn'], 132, { kd: 1, vx: 2, vy: 7.4, bounce: 1, call: 'BULK BUY!' }), SF(['dp0', 'dp'], 150, { up: 1, call: 'CLEARANCE SALE!' })],
+  terry: [SF(['hk0', 'ax'], 132, { kd: 1, vx: 1.6, vy: 7, bounce: 1, call: 'MARKET CRASH!' }), SF(['eh0', 'eh'], 146, { hs: 44, stun: 1, wire: 1, push: 1.2, call: 'HOSTILE TAKEOVER!' })],
+  james: [SF(['td1', 'td2'], 136, { kd: 1, vx: -5.6, vy: 8.4, call: 'SANDBAGGED!' }), SF(['jmk0', 'jmk'], 152, { kd: 1, vx: 8.4, vy: 6.4, twirl: 1, call: 'FULL SEND!' })],
+  song: [SF(['chk0', 'chk'], 128, { low: 1, kd: 1, vx: 3, vy: 5.6, box: [0, 112, 0, 40], call: 'DOWNHILL!' }), SF(['flk0', 'flk1'], 150, { up: 1, call: 'SPRINT FINISH!' })],
+  clem: [SF(['stm0', 'stm1'], 124, { hs: 44, stun: 1, push: 1.2, call: 'DINKED!' }), SF(['jhp0', 'jhp'], 152, { kd: 1, vx: 1.8, vy: 7.4, bounce: 1, call: 'ERNE!' })],
+  arbess: [SF(['gt0', 'gt'], 130, { up: 1, call: 'ESCALATED!' }), SF(['wave1', 'wave2'], 148, { hs: 44, stun: 1, wire: 1, push: 1.2, call: 'SIGNED OFF!' })],
+  vince: [SF(['jhp0', 'jhp'], 132, { kd: 1, vx: 1.8, vy: 7.4, bounce: 1, call: 'DROP SET!' }), SF(['sl1', 'sl2'], 148, { hs: 44, stun: 1, push: 1.2, call: 'PERSONAL BEST!' })],
+  shin: [SF(['bt0', 'bt'], 130, { kd: 1, vx: 7.2, vy: 6.4, twirl: 1, call: 'EXPRESS SERVICE!' }), SF(['cb0', 'cb'], 148, { hs: 44, stun: 1, push: 1.2, call: 'DELAYED DEPARTURE!' })],
+  energex: [SF(['eh0', 'eh'], 128, { hs: 44, stun: 1, wire: 1, push: 1.2, call: 'ISOLATED!' }), SF(['hk0', 'ax'], 152, { kd: 1, vx: 1.6, vy: 7, bounce: 1, call: 'SHUT DOWN!' })],
+  dan: [SF(['lz0', 'lz'], 128, { hs: 44, stun: 1, wire: 1, live: 1, push: 1.2, call: 'LIVE WIRE!' }), SF(['chk0', 'chk'], 150, { low: 1, kd: 1, vx: 2, vy: 7, bounce: 1, box: [0, 112, 0, 40], call: 'EARTH FAULT!' })]
+};
+const STR = {}; // every fighter's string table: the shared four, then their two
+const strings = id => STR[id] || (STR[id] = { FIN: { ...FIN, KPK: { ...SIG[id][0], sig: 1 }, PKPP: { ...SIG[id][1], sig: 2, tight: 1 } }, NEXT: { ...NEXT, KP: 'MP', PKP: 'HP' } });
+const string = (f, k) => { const q = (f.seq || '') + k, T = strings(f.id); return (!f.crouch || f.foe.st === 'kd') && (T.FIN[q] || T.NEXT[q]) ? '#' + q : null; };
 // someone in the air gets hit from below: rising punch, a knee, or both fists over the top on a heavy
 const upw = (f, mv, key) => { const o = f.foe; if (!(o.st === 'kd' && o.y > 40 && f.ground) || mv.sp || mv.air || !mv.k) return mv; const pk = ['pkt', 'pktF', 'cpkt'].includes(mv.k[0]) ? mv.k[0] : null;
   const [a, b] = key === 'K' ? ['mk0', 'mk0'] : mv.lv === 2 ? ['mUp', 'bigDn'] : ['chp0', 'chp']; return { ...mv, k: pk ? [pk, b] : [a, b], upw: 1 }; };
 function stringOn(f, c) { // the next hit of a string, stepping in so it always reaches
-  const m = f.mv, q = c.slice(1), T = normals(f.id); if (!(f.st === 'atk' && m && !m.sp && !m.grab && f.touched && f.t >= m.s + 2 && f.t <= m.s + m.a + 10)) return;
-  const e = FIN[q], mv = e ? { ...e, k: e.k || T.HK.k, ...(f.id === 'arbess' ? { pm: [null, 'SIGNED OFF'] } : {}) } : T[NEXT[q]], n = (f.chain || 0) + 1, hand = !e && !mv.item && LIMB[mv.k.at(-1)]; let use = mv;
+  const m = f.mv, q = c.slice(1), T = normals(f.id), ST_ = strings(f.id); if (!(f.st === 'atk' && m && !m.sp && !m.grab && f.touched && f.t >= m.s + 2 && f.t <= m.s + m.a + 10)) return;
+  const e = ST_.FIN[q]; if (e && e.tight && f.t > m.s + m.a + 3) return; // the hard one: late is too late
+  const perfect = e && f.t <= m.s + 4, mv = e ? { ...e, k: e.k || T.HK.k, ...(f.id === 'arbess' && !e.sig ? { pm: [null, 'SIGNED OFF'] } : {}), ...(perfect ? { perfect: 1 } : {}) } : T[ST_.NEXT[q]], n = (f.chain || 0) + 1, hand = !e && !mv.item && LIMB[mv.k.at(-1)]; let use = mv;
   if (hand) { const bag = POCKET[f.id].filter(q => !(f.used || []).includes(q)), it = bag[MX.random() * bag.length | 0]; f.used = [it, ...(f.used || [])].slice(0, 4); use = { ...mv, item: it, hand, k: [hand === 'wF' ? 'pktF' : 'pkt', mv.k.at(-1)] }; }
   if (!e) use = upw(f, use, q.at(-1)); f.want = f.tap = null; f.start(use, q); f.chain = n; f.seq = q; f.vx = f.face * clamp((Math.abs(f.foe.x - f.x) - 64) / 4.5, 0, 8);
   if (e) { Snd.play('v' + f.C.v); f.finT = 1; }
 }
 // a long combo should look huge without ending the round by itself, so damage tapers once it has done its share. Rage arts keep their own fixed total
-const taper = (a, dm) => a.comboDmg > 520 ? Math.max(1, Math.round(dm * .15)) : a.comboDmg > 330 ? Math.max(1, Math.round(dm * .42)) : dm;
+const taper = (a, dm) => a.comboDmg > 560 ? Math.max(1, Math.round(dm * .15)) : a.comboDmg > 380 ? Math.max(1, Math.round(dm * .45)) : dm;
 // ---------- chaining supers and rage arts ----------
 const caught = o => ['hit', 'kd'].includes(o.st) && !o.dead;
 // frames the opponent still can't act for, against what the move needs to get there
@@ -446,7 +469,8 @@ function tryAct(f) {
   if (sp) {
     if (air) { if (sp.serve && f.st === 'jump' && !f.jatk) { go(sp, c); f.vx = 0; f.vy = Math.min(f.vy, -9); return; } if (sp.air && f.st === 'jump' && !f.jatk && (f.t > 5 || sp.devil)) { const vx = f.vx, vy = f.vy; go(sp, c); f.vx = vx; f.vy = vy; f.jatk = 1; } return; }
     const m = f.mv, cancel = f.st === 'atk' && m && f.touched && f.t <= m.s + m.a + 8 && (!m.sp || (sp.sp > m.sp && !m.rise)), link = sp.sp > 1 && f.combo > 0 && f.comboT > 0 && caught(f.foe) && f.ground && (f.free || (f.st === 'atk' && m && !((m.sp || 0) >= sp.sp) && !m.grab && f.t > m.s));
-    if ((f.free && (!(sp.proj || sp.lob || sp.chook) || !shots.some(s => s.own === f))) || link || (cancel && !sp.grab && (!(sp.proj || sp.lob || sp.chook) || !shots.some(s => s.own === f)))) go(cancel && c === 'vape' ? { ...sp, s: 15 } : sp, c); // a quicker puff mid-combo
+    const mash = cancel && sp.sp === 1 && f.tap && 'PK'.includes(f.tap.k);
+    if ((f.free && (!(sp.proj || sp.lob || sp.chook) || !shots.some(s => s.own === f))) || link || (cancel && !sp.grab && (!(sp.proj || sp.lob || sp.chook) || !shots.some(s => s.own === f)))) { go(cancel && c === 'vape' ? { ...sp, s: 15 } : sp, c); if (mash) f.mashAt = tick; } // a quicker puff mid-combo
     return;
   }
   const nm = (air ? 'j' : f.crouch ? 'c' : '') + c, mv = normals(f.id)[nm];
@@ -481,6 +505,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   const still_ = human(d) && !G.demo && ['idle', 'block'].includes(d.st) && d.dir === 5 && !d.crouch && !m.low && !(d.tap && tick - d.tap.t <= 13) && !d.want; // no stick, no buttons: hands come up by themselves, only now
   const holding = [1, 4].includes(d.dir) || d.ai.block > 0 || d.guard || still_;
   if (guardable && holding && !d.open && !m.nab && (d.guard || (m.low ? d.crouch : m.oh ? !d.crouch : true))) {
+    if (G.level < 0 && a.side === G.me && !isShot) G.fd = { nm: a.nm, s: m.s, dm: 0, how: 'BLOCK', t: tick };
     d.set('block', { stun: m.bs, low: d.crouch }); d.vx = -a.face * (2.6 + (m.lv || 0) * 1.1); G.hitstop = 6; for (const q of F) q.jolt0 = 0; d.jolt0 = 6; Snd.play('block'); parts.push({ k: 'guard', x: d.x + d.face * 26, y: py, f: d.face, l: 13, m: 13 }); spark(px, py, 2, 0); a.meter = Math.min(METER, a.meter + 2);
     if (m.sp === 3) { if (tick - (a.rChip ?? -999) > 90) { a.rChip = tick; d.hp = Math.max(1, d.hp - 25); } } // a blocked rage chips the same for everyone
     else if (m.chip) { d.hp = Math.max(1, d.hp - Math.round(m.d * .12)); }
@@ -489,13 +514,16 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (d.st === 'atk' && d.mv.armour && d.t < d.mv.s + (d.mv.sp === 3 ? d.mv.a : 6) && m.sp !== 3) { d.hp = Math.max(1, d.hp - Math.round(m.d * .4)); d.flash = 6; G.hitstop = 7; Snd.play('hitM'); spark(px, py, 1); return true; }
   const juggling = d.st === 'kd', stunned = juggling || d.st === 'hit' || (lying && d.t < 24);
   const solo = ray && !stunned; if (solo) m = { ...m, kd: 1, d: 104, vx: 5.4, vy: 6.4 };
-  if (!stunned) { a.combo = 0; a.comboDmg = 0; d.juggle = 0; a.cs = a.cr = 0; } if (m.sp > 1) { a.hold = 0; if (m.sp === 3) a.cr = 1; else a.cs = 1; } if (a.finT && !isShot && m.call) { a.finT = 0; pop(m.call, '#ffffff', a.side); }
+  if (!stunned) { a.combo = 0; a.comboDmg = 0; d.juggle = 0; a.cs = a.cr = 0; } if (m.sp > 1) { a.hold = 0; if (m.sp === 3) a.cr = 1; else a.cs = 1; } if (a.finT && !isShot && m.call) { a.finT = 0; pop(m.perfect ? 'PERFECT! ' + m.call : m.call, m.perfect ? '#ffd23f' : '#ffffff', a.side); if (m.perfect) { a.meter = Math.min(METER, a.meter + 12); Snd.play('link'); } }
   d.away = !m.up && (m.kd || (m.kdLast && last)) && (m.vx || 3) > 2.5 && !(m.sp > 1) ? 1 : 0; const counter = d.st === 'atk' && d.t < d.mv.s + d.mv.a && !stunned;
-  a.combo++; if (juggling) d.juggle++; if (a.combo === 1) a.stuns = a.ew = 0; const weak = (a.ew || 0) >= 2 && !(m.sp > 1) ? .5 : 1; if (m.ew) { a.ew = (a.ew || 0) + 1; m = { ...m, vx: [2.2, 4, 9][Math.min(a.ew, 3) - 1], vy: a.ew === 1 ? m.vy : Math.max(6.4, MX.pow(1.12 * Math.max(20, 165 - d.y), .5)) }; if (a.ew > 1) pop(a.ew === 2 ? 'DOUBLE VOLTAGE!' : 'TRIPLE VOLTAGE!', a.C.col, a.side); } const hs = m.stun && a.stuns++ ? 16 : m.hs;
+  a.combo++; if (juggling) d.juggle++; if (!human(d) && G.level >= 0 && !d.cbUsed && a.combo === 4 && MX.random() < [0, .15, .35][G.level]) d.ai.cbAt = tick + 3 + (MX.random() * 6 | 0); if (a.combo === 1) a.stuns = a.ew = 0; const weak = (a.ew || 0) >= 2 && !(m.sp > 1) ? .5 : 1; if (m.ew) { a.ew = (a.ew || 0) + 1; m = { ...m, vx: [2.2, 4, 9][Math.min(a.ew, 3) - 1], vy: a.ew === 1 ? m.vy : Math.max(6.4, MX.pow(1.12 * Math.max(20, 165 - d.y), .5)) }; if (a.ew > 1) pop(a.ew === 2 ? 'DOUBLE VOLTAGE!' : 'TRIPLE VOLTAGE!', a.C.col, a.side); } const hs = m.stun && a.stuns++ ? 16 : m.hs;
   const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)]; let dm = Math.round(m.d * (lying ? .6 : 1) * Math.max(scale, m.sp > 1 ? .5 : 0) * weak * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
+  if (m.perfect) dm = Math.round(dm * 1.2); if (m.sp === 1 && tick - (a.mashAt ?? -999) < 70 && (isShot || (a.st === 'atk' && a.mv && a.mv.sp === 1))) dm = Math.max(1, Math.round(dm * .3)); // a special that only came out because a button was mashed hits soft
   dm = taper(a, dm); const rg = m.sp === 3 && !m.al; if (rg) { if (tick - (a.rgT ?? -999) > 90) { a.rgT = tick; a.rgAll = rageHurt(d.hp); } dm = m.cine ? Math.min(d.hp - 1, Math.round(a.rgAll * .13)) : Math.round(a.rgAll / 5); }
+  if (G.level < 0 && a.side === G.me) G.fd = { nm: a.nm, s: isShot ? null : m.s, dm, how: 'HIT', t: tick, combo: a.combo, total: a.comboDmg + dm };
   d.hp = Math.max(0, d.hp - dm); a.comboDmg += dm; a.comboT = 70; a.meter = Math.min(METER, a.meter + (m.sp > 1 ? 0 : 3 + (m.lv || 0) * 2.5)); d.meter = Math.min(METER, d.meter + 3);
   const wind = counter && d.ground && !m.kd && !m.up && !m.cine && !(m.kdLast && last) && !(m.sp > 1); if (counter) pop(wind ? 'COUNTER! WINDED!' : 'COUNTER!', '#ffd23f', a.side);
+  if (m.stun && m.call && d.hp > dm) { G.freeHit = { by: a, t: tick }; parts.push({ k: 'stamp', x: d.x, y: FLOOR - 190, vx: 0, vy: -.3, g: 0, l: 40, m: 40, r: 0, t: 'FREE HIT!', a: -.08 }); }
   const lv = m.lv || 0; Snd.play(['hitL', 'hitM', 'hitH'][lv]); if (lv || MX.random() < .4) Snd.play('o' + d.C.v);
   if (d.side === G.me || lv === 2) buzz(d.side === G.me ? 18 + lv * 14 : 14);
   const big = (!!m.call && !m.up) || m.sp > 1 || (a.combo >= 4 && !!(m.kd || m.stun) && !m.up); G.hitstop = (big ? 14 : m.up && a.combo > 1 ? 9 : Math.max(3, [3, 5, 7][lv] - (a.combo > 2 ? 1 : 0) - (a.combo > 5 ? 1 : 0))) + (counter ? 3 : 0); G.shake = big ? 8 : [2, 3, 5][lv]; if (big) G.kick = Math.max(G.kick || 0, .12); d.flash = 4; for (const q of F) q.jolt0 = 0; d.jolt0 = G.hitstop; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
@@ -893,6 +921,21 @@ const buzz = n => { if (touch && navigator.vibrate) try { navigator.vibrate(n); 
 const pop = (txt, col, side) => { pops = pops.filter(p => p.side !== side); pops.push({ txt, col, side, l: 60 }); };
 const banner = (txt, col, l, big) => { G.ban = { txt, col, l, m: l, big }; };
 
+// ---------- getting out: a grab answered with a grab, and the once-a-match Circuit Breaker ----------
+function breakThrow(a, d) {
+  d.tap = null; d.y = 0; d.face = -a.face; a.set('block', { stun: 14, low: false }); d.set('block', { stun: 14, low: false }); a.vx = -a.face * 7; d.vx = a.face * 7; a.combo = 0;
+  const X = (a.x + d.x) / 2; G.hitstop = 9; Snd.play('parry'); Snd.play('clack'); spark(X, FLOOR - 110, 3); ring(X, FLOOR - 110, '#ffffff'); pop('THROW BREAK!', '#ffffff', d.side);
+}
+function breaker(f) { // knocks the attacker clear and ends the combo, once per match
+  const o = f.foe, X = (f.x + o.x) / 2, Y = FLOOR - Math.max(f.y, o.y) - 96; f.cbUsed = true; f.tap = null; f.ai.cbAt = 0;
+  o.combo = o.comboT = o.comboDmg = 0; o.hold = 0; o.set('kd', { air: 'spin' }); o.y = Math.max(o.y, 10); o.vy = 6.4; o.vx = Math.sign(o.x - f.x || -f.face) * 7.5; o.juggle = 9; o.away = 1; o.elec = 0;
+  f.combo = 0; f.elec = f.zap = 0; f.juggle = 0; f.hold = 0; f.inv = 34; f.vx = 0; if (f.ground) { f.y = 0; f.set('idle'); } else { f.set('jump', { jd: 0, hi: false }); f.t = 6; f.jatk = 1; f.vy = Math.min(f.vy, 2); }
+  G.hitstop = 16; G.white = 3; G.shake = 12; G.kick = .22; Snd.play('volt'); Snd.play('parry'); Snd.play('v' + f.C.v);
+  ring(X, Y, '#8ff0ff'); ring(X, Y, '#ffffff'); shards(X, Y, 1, '#8ff0ff', 12); shards(X, Y, -1, '#ffffff', 12); for (let i = 0; i < 10; i++) parts.push({ k: 'bolt', x: X, y: Y, a: i * .63, l: 16, m: 16, r: 60 + i % 3 * 24, c: VOLT[i % 3], s: i * 11 }); o.zap = 24;
+  pop('CIRCUIT BREAKER!', '#8ff0ff', f.side); banner('CIRCUIT BREAKER', '#8ff0ff', 40);
+}
+const reads = f => human(f) || !!(G.drive && G.drive.own(f)); // a person (or a test script) is pressing the buttons
+const canBreak = f => !f.cbUsed && !f.dead && !G.cine && !(G.freeze > 0) && G.phase === 'fight' && ['hit', 'kd'].includes(f.st) && f.foe.combo >= 3 && f.foe.comboT > 0 && !f.foe.dead && !(f.foe.st === 'atk' && f.foe.mv && f.foe.mv.sp > 1);
 // ---------- one fighter, one step ----------
 function step(f) {
   const o = f.foe; f.t++;
@@ -910,6 +953,7 @@ function step(f) {
   if (f.tint > 0) f.tint--;
   if (f.rage && live && !f.wasRage && !G.cine && f.st !== 'thrown') { f.wasRage = true; G.hitstop = Math.max(G.hitstop, 12); G.shake = 8; G.kick = .2; Snd.play('rage'); ring(f.x, FLOOR - f.y - 90, '#ff3b2e'); ring(f.x, FLOOR - f.y - 90, '#ffb02e'); shards(f.x, FLOOR - 90, 1, '#ff5a3c', 9); shards(f.x, FLOOR - 90, -1, '#ff5a3c', 9); pop('RAGE!', '#ff5a3c', f.side); }
   if (f.rage && !f.dead && tick % 2 === 0) parts.push({ k: 'au', b: 1, x: f.x + rnd(-32, 32), y: FLOOR - f.y - rnd(0, 130), vx: 0, vy: -rnd(1.4, 3.4), g: 0, l: rnd(12, 24), m: 24, r: rnd(5, 10) });
+  if (canBreak(f) && (reads(f) ? f.tap && f.tap.k === 'X' && tick - f.tap.t <= 8 : f.ai.cbAt && tick >= f.ai.cbAt)) breaker(f);
   if (live) tryAct(f);
   switch (f.st) {
     case 'idle':
@@ -987,12 +1031,12 @@ function step(f) {
         if (overlap(f.x, f.face, m.far ? [laserX(f) - 24, laserX(f) + 26, 0, 92] : m.devil ? [laserX(f) - 70, laserX(f) + 20, 0, 118] : m.laser ? [20, Math.max(24, (f.t - m.s) * 52), 118, 150] : bx, o)) { const hx = clamp(o.x - f.face * 12, Math.min(f.x, f.x + f.face * m.box[1]), Math.max(f.x, f.x + f.face * m.box[1])), hy = FLOOR - clamp((bx[2] + bx[3]) / 2, o.y + 20, o.y + 145); if (strike(f, o, m, hx, hy, f.hitN + 1 >= (m.hits || 1))) { f.touched = 1; f.hitN++; f.nextHit = f.t + (m.gap || 99); } }
       }
       if (f.st !== 'atk') break;
-      if (m.grab && f.t === m.s && o.ground && Math.abs(o.x - f.x) < (m.range || 72) && ['idle', 'block', 'dash', 'atk'].includes(o.st) && !(o.mv && o.mv.sp) && !o.inv) { f.set('throwing'); o.set('thrown'); f.combo = 0; o.face = -f.face; Snd.play('v' + f.C.v); break; }
+      if (m.grab && f.t === m.s && o.ground && Math.abs(o.x - f.x) < (m.range || 72) && ['idle', 'block', 'dash', 'atk'].includes(o.st) && !(o.mv && o.mv.sp) && !o.inv) { f.set('throwing'); o.set('thrown', { tech: !human(o) && G.level >= 0 && MX.random() < [.08, .25, .45][G.level] ? 4 + (MX.random() * 4 | 0) : 0 }); f.combo = 0; o.face = -f.face; Snd.play('v' + f.C.v); break; }
       if (!m.air && !m.rise && f.t >= end) f.set('idle');
       break;
     }
     case 'throwing': f.vx = 0; if (f.t === 20) { const d = Math.min(o.hp - 0, f.id === 'james' ? 150 : 130); o.set('kd'); o.y = 60; o.vy = 5; o.vx = f.face * 5.4; o.juggle = 9; o.hp = Math.max(0, o.hp - d); f.combo = 1; f.comboDmg = d; f.meter = Math.min(METER, f.meter + 8); Snd.play('hitH'); G.shake = 6; G.hitstop = 6; if (o.hp <= 0) ko(f, o, 2); } if (f.st === 'throwing' && f.t > 40) f.set('idle'); break;
-    case 'thrown': f.x += (o.x + o.face * (f.t < 8 ? 40 : 8) - f.x) * .4; f.y = f.t < 6 ? 0 : Math.min(96, (f.t - 6) * 12); f.vy = 0; f.vx = 0; break;
+    case 'thrown': if (f.t <= 8 && G.phase === 'fight' && (reads(f) ? f.tap && f.tap.k === 'T' && tick - f.tap.t <= 11 : f.tech && f.t === f.tech)) { breakThrow(o, f); break; } f.x += (o.x + o.face * (f.t < 8 ? 40 : 8) - f.x) * .4; f.y = f.t < 6 ? 0 : Math.min(96, (f.t - 6) * 12); f.vy = 0; f.vx = 0; break;
     case 'parry': f.vx = 0; if (f.t > 9) f.set('idle'); break;
     case 'block': f.vx *= .84; if (f.t >= f.stun) f.set('idle'); break;
     case 'hit': f.vx *= .86; if (f.how === 'wnd' && f.t % 15 === 8) { Snd.play('whiffL'); for (let i = 0; i < 3; i++) parts.push({ k: 'vp', x: f.x + f.face * 34, y: FLOOR - 104, vx: f.face * rnd(1, 2.2), vy: rnd(-.6, .4), g: 0, l: 16, m: 16, r: rnd(3, 6), dr: .93 }); } if (f.t >= f.stun) { f.set('idle'); } break;
@@ -1349,6 +1393,7 @@ function drawScene() {
   for (const f of F) for (const T of f.trail) if (T.l > 0) { blit(g, T[0], T.x - G.cam, T.y, T.f, T.l / 14 * .36); if (!paused) T.l--; }
   const ord = [...F].sort((a, b) => (a.st === 'atk' || a.lead ? 1 : 0) - (b.st === 'atk' || b.lead ? 1 : 0));
   yard(g); for (const f of ord) { if (inCar(f) || f.flown) continue; if (f.inv && f.st === 'getup' && tick % 4 < 2) g.globalAlpha = .8; blit(g, bufs[f.side][0], f.x - G.cam + jolt(f), f.y, f.face, 1); }
+  if (G.boxes && G.level < 0) drawBoxes(g);
   budhiGear(g, 0); if (G.al) blit(g, alC, G.al.x - G.cam, G.al.y, G.al.face, 1); budhiGear(g, 1); for (const f of F) if (f.J && f.st === 'atk' && f.mv && f.mv.ew) swoosh(g, f);
   drawFront(g);
 }
@@ -1961,6 +2006,7 @@ function gauge(g, f) {
   const al = f.side ? 'right' : 'left', X = v => f.side ? 1280 - v : v;
   text(g, f.L.name, X(122), 93, 25, '#fff3e4', al); const nameW = g.measureText(f.L.name).width; if (G.net || f.side !== G.me) text(g, G.net ? G.net.names[f.side] : G.level < 0 ? 'DUMMY' : 'CPU', X(134 + nameW), 94, G.net ? 21 : 16, G.net ? '#ffd23f' : '#c9b6d8', al, 5);
   text(g, full ? 'SUPER READY' : 'SUPER', X(touch ? 396 : 108), touch ? 121 : 654, 19, full ? f.C.col : '#fff3e4', al, 5);
+  if (!G.demo && !f.cbUsed) { const live = canBreak(f) && f.side === G.me; text(g, live ? (touch ? 'TAP SUPER TO BREAK!' : GP.on ? 'TRIANGLE TO BREAK!' : 'SPACE TO BREAK!') : 'BREAKER', X(touch ? 396 : 300), touch ? 146 : 654, live ? 21 : 16, live ? (tick % 12 < 6 ? '#8ff0ff' : '#ffffff') : '#8fb4dc', al, 5); }
   if (rg && !f.rageUsed) text(g, 'RAGE', X(12), 121, 26, tick % 14 < 7 ? '#ff3d70' : '#ffd3dc', al, 6);
   if (rg && !f.rageUsed && f.side === G.me && G.phase === 'fight') text(g, touch ? 'TAP RAGE!' : 'SPACE FOR RAGE MOVE', X(touch ? 24 : 108), touch ? 160 : 624, 24, tick % 20 < 10 ? '#ff7a4c' : '#fff1a8', al, 6);
   if (f.combo > 1 && f.comboT > 0 && !(f.bub && f.bub.shout)) { heatHud(g, f, X, al); }
@@ -1977,9 +2023,25 @@ function drawHud(g) {
   if (!G.demo) {
     for (const f of F) gauge(g, f);
     { const late = G.time < 660 && G.level >= 0, tz = (o, c) => { g.beginPath(); g.moveTo(586 - o * 1.25, 16 - o); g.lineTo(694 + o * 1.25, 16 - o); g.lineTo(680 + o, 84 + o); g.lineTo(600 - o, 84 + o); g.closePath(); g.fillStyle = c; g.fill(); }; g.globalAlpha = .12; for (const o of [16, 12, 8]) tz(o, late ? '#ff1f5a' : '#ff9a1e'); g.globalAlpha = 1; tz(5, '#150b1c'); tz(3, late ? '#e8224a' : '#ffb52e'); tz(1.6, late ? '#ffb0bc' : '#fff0a0'); tz(0, '#1a0d1c'); g.globalAlpha = .5; g.fillStyle = '#3a1626'; g.beginPath(); g.moveTo(593, 50); g.lineTo(687, 50); g.lineTo(680, 84); g.lineTo(600, 84); g.fill(); g.globalAlpha = 1; } const s = G.level < 0 ? '--' : String(Math.ceil(G.time / 60)).padStart(2, '0'); text(g, s, 640, 55, 48, G.time < 660 && G.level >= 0 ? '#ff5a3c' : '#ffd23f', 'center', 0);
+    if (G.level < 0) trainHud(g);
     for (const p of pops) text(g, p.txt, p.side ? 1256 - Math.max(0, p.l - 54) * 14 : 24 + Math.max(0, p.l - 54) * 14, HT.n > 1 && heatFor() === F[p.side] ? HT.k >= 0 ? 332 : 292 : 292, 29, p.col, p.side ? 'right' : 'left', 7);
   }
   drawBanner(g);
+}
+// training: who gets to move first after the hit or block
+function frameWatch(q) {
+  const a = F[G.me], d = a.foe; if (tick - q.t > 120) { q.adv = '?'; return; } if (d.st === 'kd' || d.st === 'down') { q.adv = 'KD'; return; }
+  if (q.af == null && (a.free || a.st === 'block')) q.af = tick; if (q.df == null && (d.free || d.st === 'atk')) q.df = tick; if (q.af != null && q.df != null) q.adv = q.df - q.af;
+}
+function trainHud(g) {
+  const q = G.fd; if (!q || tick - q.t > 240) return; const adv = typeof q.adv === 'number' ? (q.adv > 0 ? '+' : '') + q.adv : q.adv || '...';
+  const line = `${q.nm}   ${q.s != null ? 'STARTS ' + q.s : 'PROJECTILE'}   ON ${q.how} ${adv}   ${q.how === 'HIT' ? 'DAMAGE ' + q.dm + (q.combo > 1 ? '  (' + q.total + ' COMBO)' : '') : ''}`;
+  g.fillStyle = 'rgba(21,11,28,.72)'; g.fillRect(340, 600, 600, 34); text(g, line, 640, 617, 18, typeof q.adv === 'number' ? q.adv > 0 ? '#5dffa0' : q.adv < 0 ? '#ff7a6a' : '#fff3e4' : '#fff3e4', 'center', 4);
+  text(g, G.boxes ? 'H: HIDE BOXES' : 'H: SHOW HITBOXES', 640, 646, 14, '#c9b6d8', 'center', 4);
+}
+function drawBoxes(g) { // training only: red is where the move hits, blue is where you can be hit
+  for (const f of F) { const h = hurt(f); g.strokeStyle = 'rgba(80,170,255,.9)'; g.lineWidth = 1; g.strokeRect(f.x + h[0] - G.cam, FLOOR - h[3], h[1] - h[0], h[3] - h[2]);
+    const m = f.st === 'atk' && f.mv; if (m && m.box && f.t >= m.s && f.t < m.s + m.a) { const b = m.box, x0 = f.x + f.face * b[0], x1 = f.x + f.face * b[1]; g.fillStyle = 'rgba(255,60,60,.35)'; g.fillRect(Math.min(x0, x1) - G.cam, FLOOR - f.y - b[3], Math.abs(x1 - x0), b[3] - b[2]); } }
 }
 function drawBanner(g) {
   if (G.ban) { const b = G.ban, a = b.m - b.l, z = a < 8 ? 2.4 - a / 8 * 1.4 : 1, sz = b.big === 2 ? 170 : b.big ? 74 : 92; g.globalAlpha = Math.min(1, b.l / 8, a / 5); g.save(); g.translate(640, b.big === 1 ? G.freeze > 0 && G.freezeBy.id === 'james' && G.freezeBy.mv.sp === 3 ? 612 : 560 : b.big === 2 ? 330 : 470); g.scale(z, z); if (b.big === 1) slab(g, -520, -48, 1040, 96, 20, '#150b1ccc'); g.transform(1, -.04, -.08, 1, 0, 0); text(g, b.txt, 6, 8, sz, '#150b1c', 'center', 16); text(g, b.txt, 0, 0, sz, b.col, 'center', 14); g.restore(); g.globalAlpha = 1; }
@@ -2115,13 +2177,13 @@ function update() {
   const me = F[G.me]; if (G.net) F.forEach((f, i) => act(f, G.net.now[i])); else if (G.drive) F.forEach(f => { const q = G.drive(f); if (q) act(f, q); }); else readInput(me);
   stepParts();
   if (G.end) { stepEnd(); return; }
-  if (G.hitstop > 0) { G.hitstop--; for (const f of F) if (f.flash > 0) f.flash--; for (const f of G.net ? F : [me]) if (f.tap) f.tap.t++; return; }
+  if (G.hitstop > 0) { G.hitstop--; for (const f of F) if (f.flash > 0) f.flash--; for (const f of G.net ? F : F.filter(reads)) if (f.tap) f.tap.t++; return; }
   if (G.smash) { stepSmash(); return; }
   if (G.phase === 'ko' && G.pt < (G.timeWin ? 70 : 26) && tick % 3) return; // slow-motion knockout
   flow(); if (G.phase === 'over') { F.forEach(f => f.t++); return; }
   stepAl(); if (G.mach && !G.cine && ++G.mach.t > 0) { if ((G.mach.gone = (G.mach.gone || 0) + 1) > 30) G.mach = null; }
   if (G.cine) { if (!linkOut(G.cine)) cineStep(); } else if (!G.net) { for (const f of F) if ((f.side !== G.me || G.sim) && !(G.drive && G.drive.own(f))) think(f); }
-  caughtOut(1); (tick & 1 ? F : [F[1], F[0]]).forEach(step); F.forEach(hang); stepCar(); stepShots(); separate(); stepRoast(); smashCheck();
+  caughtOut(1); (tick & 1 ? F : [F[1], F[0]]).forEach(step); if (G.fd && G.fd.adv == null) frameWatch(G.fd); F.forEach(hang); stepCar(); stepShots(); separate(); stepRoast(); smashCheck();
   const t = clamp((F[0].x + F[1].x) / 2 - W / 2, 0, STAGE_W - W); G.cam += (t - G.cam) * .2; G.cam = Math.round(G.cam * 2) / 2;
 }
 function stepParts() { for (const p of parts) { p.l--; if (p.vx !== undefined) { if (p.rv) { p.rt += p.rv; if (p.y > FLOOR - 6 && p.vy > 0) { p.vy *= -.35; p.vx *= .6; p.rv *= .5; } } if (p.dr) { p.vx *= p.dr; p.vy *= p.dr; } p.x += p.vx; p.y += p.vy; p.vy += p.g; } } stepWet(); parts = parts.filter(p => p.l > 0); if (parts.length > 260) parts.splice(0, parts.length - 260); }
@@ -2133,6 +2195,7 @@ const press = k => { if (G && G.net) { if (Net.on && G.phase !== 'over' && $('#p
 addEventListener('keydown', e => {
   const m = MAP[e.code], playing = G && !G.demo && G.phase !== 'over';
   if ((e.code === 'Escape' || e.code === 'KeyP') && playing) { pause(G.net ? $('#pause').hidden : !paused, 1); e.preventDefault(); return; }
+  if (e.code === 'KeyH' && playing && G.level < 0 && !G.net) { G.boxes = !G.boxes; return; }
   if (!m || !playing || paused) return; e.preventDefault(); if (e.repeat) return;
   if (/[lrudBX]/.test(m)) held[m] = 1; if (/[A-Z]/.test(m) && m !== 'B') press(m);
 });
