@@ -131,6 +131,10 @@ function snapper(L) {
   };
 }
 for (const k in LOOK) LOOK[k].snap = snapper(LOOK[k]);
+// Allan's big cat mask for his super: same fighter underneath, a leopard head on top
+const CATPAL = ['#f0b040', '#f8d882', '#c07a22', '#8a4e16', '#3a2210', '#fff3e4', '#e8c8a0', '#e0607a', '#5a1020', '#c8e84a'];
+function catLook(L) { if (L.cat) return L; if (!L.catV) { const q = { ...L, cat: 1, base: L, pal: [...L.pal, ...CATPAL] }; q.snap = snapper(q); L.catV = q; } return L.catV; }
+
 let PXB = new Uint32Array(0);
 function pixelate(c, g, L, ink, flash, X = 0, Y = 0, w = c.width, h = c.height) {
   const im = g.getImageData(X, Y, w, h), d = im.data, N = w * h, q = new Uint32Array(d.buffer), out = PXB.length === N ? PXB.fill(0) : (PXB = new Uint32Array(N)), A = 118, AA = 119 * 16777216, S = L.snap;
@@ -345,6 +349,23 @@ function binArt(g, open) { // kerbside wheelie bin, 50 tall, centred on 0
 function droneArt(g, t = 0) { // four-rotor camera drone, 96 wide, grips hang under the middle
   for (const x of [-40, 40]) { ln(g, INK, 7, 0, 0, x, -7); ln(g, '#8d9099', 3.6, 0, 0, x, -7); RB(g, INK, x - 4, -14, 8, 11); const w = 24 * Math.abs(Math.cos(t * 1.3)) + 5; g.globalAlpha = .35; el(g, '#bfe4ff', x, -16, 26, 4); g.globalAlpha = 1; ln(g, INK, 4, x - w, -16, x + w, -16); ln(g, '#d5dbe8', 1.8, x - w, -16, x + w, -16); }
   const o = [[-19, -8], [19, -8], [23, 2], [13, 10], [-13, 10], [-23, 2]]; ob(g, o, 3); fb(g, '#d5dbe8', o); fb(g, '#ffffff', [[-16, -6], [15, -6], [18, 0], [-18, 0]]); el(g, INK, 9, 7, 5.4, 5.4); el(g, '#58c8ff', 9.6, 7, 3, 3); el(g, t % 10 < 5 ? '#ff3b2e' : '#3ddc84', -12, 3, 2, 2);
+}
+// the leopard mask: an original big-cat head, mouth open in a roar. f 1 and 2 roar wider
+function headCat(g, f) {
+  const [fu, lt, dk, dd, sp, wh, cr, tg, mo, ey] = CATPAL, o = f === 1 || f === 2 || f === 4 ? 9 : 5;
+  for (const [x, y, s] of [[-17, -31, .9], [4, -36, 1]]) { const e = [[x - 8 * s, y + 8], [x - 2 * s, y - 10 * s], [x + 9 * s, y + 6]]; ob(g, e, 2.4); fb(g, fu, e); fb(g, tg, [[x - 4 * s, y + 5], [x - 1 * s, y - 4 * s], [x + 5 * s, y + 4]]); }
+  const ruff = [[-26, 4], [-24, 26], [-16, 22], [-10, 31], [-2, 24], [5, 31], [11, 22], [8, 14], [-6, 16], [-20, 10]]; ob(g, ruff, 2.4); fb(g, lt, ruff); fb(g, cr, [[-20, 14], [-16, 21], [-10, 27], [-3, 21], [4, 26], [6, 18], [-8, 18]]);
+  const jaw = [[12, 9], [36, 8 + o], [35, 14 + o], [24, 20 + o * .5], [10, 20], [4, 14]]; ob(g, jaw, 2.4); fb(g, fu, jaw); fb(g, wh, [[18, 12 + o * .6], [34, 10 + o], [33, 14 + o], [24, 18 + o * .5], [16, 17]]);
+  fb(g, mo, [[13, 9], [38, 3], [36, 9 + o], [20, 12 + o * .4]]); el(g, tg, 27, 8 + o * .6, 7, 2.6 + o * .2, -.12);
+  for (const [x, y, h] of [[33, 4, 6], [23, 6.6, 5]]) { fb(g, '#ffffff', [[x - 2, y], [x + 2, y - .4], [x, y + h]]); } for (const [x, y, h] of [[32, 8 + o, -5], [24, 10 + o * .6, -4]]) fb(g, '#ffffff', [[x - 2, y], [x + 2, y + .4], [x, y + h]]);
+  const top = [[-25, 8], [-26, -10], [-20, -26], [-8, -35], [6, -37], [18, -32], [26, -22], [30, -13], [38, -9], [41, -2], [38, 4], [30, 5], [14, 9], [4, 14], [-8, 16], [-20, 12]]; ob(g, top, 2.6); fb(g, fu, top);
+  fb(g, lt, [[-6, -30], [6, -33], [17, -29], [24, -20], [27, -12], [14, -14], [2, -20], [-8, -22]]); fb(g, dk, [[-24, 4], [-25, -10], [-20, -20], [-16, -6], [-14, 8]]);
+  fb(g, wh, [[22, -6], [36, -8], [40, -2], [37, 3], [28, 4], [20, 4]]); fb(g, cr, [[14, 2], [22, -2], [26, 3], [16, 8]]);
+  fb(g, '#2a1a14', [[34, -11], [40, -8], [41, -3], [36, -4]]); ln(g, '#2a1a14', 1.4, 38, -3, 37, 2);
+  for (const [x, y] of [[-14, -18], [-4, -26], [6, -28], [-18, -4], [-8, -12], [3, -18], [-10, 4], [14, -24], [-20, -14], [-2, -4], [10, -12]]) { el(g, sp, x, y, 3.4, 2.7, .3); el(g, dd, x + .3, y, 1.8, 1.3, .3); }
+  for (const [x, y] of [[18, -20], [22, -14], [16, -16]]) el(g, sp, x, y, 1, 1);
+  fb(g, ey, [[13, -17], [19, -21], [26, -18], [19, -14.5]]); ln(g, INK, 1.6, 19.5, -20.4, 19.5, -15); ln(g, sp, 2.6, 11, -20, 19, -24, 27, -19.5); ln(g, sp, 1.6, 26, -16, 32, -11);
+  for (const y of [-1, 2, 5]) ln(g, '#ffffff', .8, 33, y, 44, y * 1.6 - 2);
 }
 // Allan: side-swept fringe, black rectangular glasses, moustache and chin stubble
 function headAllan(g, f) {
@@ -779,7 +800,7 @@ Object.assign(ITEMS, {
   megaphone: { l: 'TOOLBOX TALK!', s: 'horn', c: ['#ff8a2b', '#ffffff', '#ffd23f'], d(g) { RB(g, INK, 4, 2, 9, 19); RB(g, '#3b3d45', 6, 2, 5, 17); fb(g, INK, [[-4, -9], [12, -10], [46, -25], [46, 25], [12, 10], [-4, 9]]); fb(g, '#ff8a2b', [[-1, -6], [13, -7], [43, -20], [43, 20], [13, 7], [-1, 6]]); fb(g, '#ffc890', [[-1, -6], [13, -7], [43, -20], [43, -10], [13, -3], [-1, -3]]); el(g, INK, 46, 0, 7, 26); el(g, '#e8ecf4', 46, 0, 4.6, 22); el(g, '#8a94a8', 46, 0, 2.4, 11); } },
   deadline: { l: 'DEADLINE!', s: 'slam', c: ['#ff3b2e', '#ffffff', '#24365e'], d(g) { RB(g, INK, 0, -24, 46, 48); RB(g, '#ffffff', 2, -22, 42, 44); RB(g, '#d92a2a', 2, -22, 42, 12); for (const x of [10, 32]) RB(g, INK, x, -28, 4, 9); for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) RB(g, '#b9c2d4', 6 + x * 7.6, -5 + y * 8.4, 4.6, 4.6); g.strokeStyle = '#ff3b2e'; g.lineWidth = 3.4; g.beginPath(); g.ellipse(31, 6, 8.4, 7.4, 0, 0, 7); g.stroke(); } }
 });
-const POCKET = { allan: ['keyboard', 'phone', 'seccam', 'latte', 'meter', 'battery', 'camera'], arbess: ['latte', 'plans', 'hardhat', 'ream', 'phone', 'keyboard', 'daypack'], dan: ['driver', 'pliers', 'breaker', 'meter', 'tape', 'torch', 'battery'], clem: ['clip', 'bag', 'paddle', 'drone', 'vacuum', 'battery', 'noodles'], ricky: ['steak', 'drumstick', 'noodles', 'seccam', 'latte', 'torch', 'battery', 'pizza'], song: ['bank', 'phone', 'bidon', 'helmet', 'minipanel', 'torch', 'battery'], james: ['binder', 'canteen', 'boot', 'spanner', 'curry', 'torch', 'battery'], terry: ['whisky', 'keyboard', 'pho', 'camera', 'golf', 'portafilter', 'wine', 'pizza'] };
+const POCKET = { allan: ['phone', 'torch', 'bank', 'latte', 'whisky', 'meter', 'driver'], arbess: ['latte', 'plans', 'hardhat', 'ream', 'phone', 'keyboard', 'daypack'], dan: ['driver', 'pliers', 'breaker', 'meter', 'tape', 'torch', 'battery'], clem: ['clip', 'bag', 'paddle', 'drone', 'vacuum', 'battery', 'noodles'], ricky: ['steak', 'drumstick', 'noodles', 'seccam', 'latte', 'torch', 'battery', 'pizza'], song: ['bank', 'phone', 'bidon', 'helmet', 'minipanel', 'torch', 'battery'], james: ['binder', 'canteen', 'boot', 'spanner', 'curry', 'torch', 'battery'], terry: ['whisky', 'keyboard', 'pho', 'camera', 'golf', 'portafilter', 'wine', 'pizza'] };
 // ---------- Energex: the electrical inspector, and the crew who turn up when she calls ----------
 const YEL = '#f7b718', TAPE = ['#eef0ea', '#c9ccc4', '#8f938c'], GLV = ['#f3ead6', '#d3c6a8', '#94866a'];
 function hardHat(g, flap, wide = 1) { // white hard hat with a wide sun brim and a cloth flap down the back
@@ -1154,7 +1175,7 @@ function drawFigure(g, L, p, cloth) {
   } else if (J || N || S || K) { const w = J ? 10.5 : 10; capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [w, w, w]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [w, w, w], L.skin); if (!N) ln(g, L.top[0], 2, ...at(-9, -T + 1), ...at(4, -T + 8), ...at(14, -T + 1)); else { fb(g, L.top[0], [at(-12, -T - 6), at(-3, -T - 3), at(2, -T + 6), at(-6, -T + 7)]); fb(g, L.top[0], [at(15, -T - 5), at(11, -T - 2), at(11, -T + 6), at(17, -T + 4)]); }
   } else if (R) { capInk(g, at(1, -T + 2), [hc[0] - 3, hc[1] + 10], [11, 11, 11]); capTone(g, at(1, -T + 1), [hc[0] - 3, hc[1] + 10], [11, 11, 11], L.skin); ln(g, L.top[0], 2, ...at(-9, -T + 1), ...at(3, -T + 8), ...at(14, -T + 1)); }
   else { capInk(g, at(2, -T - 2), [hc[0] - 3, hc[1] + 10], [8, 8, 8]); capTone(g, at(2, -T - 1), [hc[0] - 3, hc[1] + 10], [8, 8, 8], L.skin); fb(g, '#ffffff', [at(-7, -T - 5), at(3, -T), at(6, -T + 3), at(1, -T + 5), at(-6, -T + 1)]); fb(g, '#d5dbe8', [at(12, -T - 5), at(8, -T), at(7, -T + 3), at(11, -T + 4), at(14, -T)]); }
-  g.save(); g.translate(hc[0], hc[1]); g.rotate(p.l * .35 + p.hd); g.scale(L.head, L.head); HEAD[L.id](g, p.f, D); g.restore();
+  g.save(); g.translate(hc[0], hc[1]); g.rotate(p.l * .35 + p.hd); g.scale(L.head, L.head); (L.cat ? headCat : HEAD[L.id])(g, p.f, D); g.restore();
   if (cloth.prop) drawProp(g, cloth.prop, wN, wF, p.pr);
   arm(sN, eN, wN, false, 2);
   if (p.f === 6 && L === LOOK.terry) {
