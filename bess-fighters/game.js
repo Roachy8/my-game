@@ -114,9 +114,9 @@ const NORMAL = {
 };
 // Arbess's normals: punches come with something off his desk, kicks leave a rubber stamp behind
 const PM_HAND = { LP: 'redpen', MP: 'clipboard', HP: 'gantt', cLP: 'stickies', cMP: 'budget', cHP: 'megaphone', jLP: 'deadline', jMP: 'deadline', jHP: 'deadline' }, PM_KICK = { LK: ['SCOPE CREEP!', 'REVISED'], MK: ['FOLLOW-UP!', 'URGENT'], HK: ['KICK-OFF MEETING!', 'APPROVED'], cLK: ['CUT THE RED TAPE!', 'REJECTED'], cMK: ['CUT THE RED TAPE!', 'REJECTED'], cHK: ['CUT THE RED TAPE!', 'REJECTED'], jLK: ['DROP-IN MEETING!', 'OVERDUE'], jMK: ['DROP-IN MEETING!', 'OVERDUE'], jHK: ['DROP-IN MEETING!', 'OVERDUE'] };
-const LAUNCH = { ricky: ['steak', 'Sirloin Uppercut'], terry: ['golf', 'Tee Off'], james: ['spanner', 'Torque Up'], song: ['helmet', 'Heads Up'], clem: ['paddle', 'Lob Shot'], arbess: ['megaphone', 'Toolbox Talk'], dan: ['torch', 'Lights Up'], energex: ['hotstick', 'Power Trip'], vince: ['shaker', 'Shake It Up'], shin: ['neckpillow', 'Extra Legroom'] };
+const LAUNCH = { allan: ['keyboard', 'Reboot'], ricky: ['steak', 'Sirloin Uppercut'], terry: ['golf', 'Tee Off'], james: ['spanner', 'Torque Up'], song: ['helmet', 'Heads Up'], clem: ['paddle', 'Lob Shot'], arbess: ['megaphone', 'Toolbox Talk'], dan: ['torch', 'Lights Up'], energex: ['hotstick', 'Power Trip'], vince: ['shaker', 'Shake It Up'], shin: ['neckpillow', 'Extra Legroom'] };
 const NSET = {}; // made on first use, once the pose tables exist
-const TUNE = { ricky: { plus: 'MP', heavy: 1 }, terry: { plus: 'MK', quick: 1 }, james: { plus: 'MP', heavy: 1 }, song: { plus: 'MK', quick: 1 }, clem: { plus: 'MP', quick: 1 }, arbess: { plus: 'MK', heavy: 1 }, vince: { plus: 'MP' }, shin: { plus: 'MK', quick: 1 }, energex: { plus: 'MP', quick: 1 }, dan: { plus: 'MK' } };
+const TUNE = { allan: { plus: 'MP', heavy: 1 }, ricky: { plus: 'MP', heavy: 1 }, terry: { plus: 'MK', quick: 1 }, james: { plus: 'MP', heavy: 1 }, song: { plus: 'MK', quick: 1 }, clem: { plus: 'MP', quick: 1 }, arbess: { plus: 'MK', heavy: 1 }, vince: { plus: 'MP' }, shin: { plus: 'MK', quick: 1 }, energex: { plus: 'MP', quick: 1 }, dan: { plus: 'MK' } };
 function normals(id) {
   if (NSET[id]) return NSET[id]; let T = { ...(id === 'james' ? NORMAL_J : NORMAL) };
   if (id === 'arbess') T = Object.fromEntries(Object.entries(T).map(([k, m]) => { if (PM_KICK[k]) return [k, { ...m, pm: PM_KICK[k] }]; const l = m.k.at(-1), hand = LIMB[l]; return [k, { ...m, item: PM_HAND[k], hand, k: m.air ? m.k : [m.cr ? 'cpkt' : hand === 'wF' ? 'pktF' : 'pkt', l] }]; }));
@@ -135,13 +135,15 @@ const CHARS = {
   clem: { hp: 990, walk: 3.15, back: 2.5, v: 'C', col: '#c99aff', names: { fire: 'Paper Clip Install', rise: 'Does It Fly?', spin: 'Flying Chook', crab: 'Crab Mode', serve: 'Pickle Serve', alt: 'Kick the Trash Out', phone: 'Takeaway Drop', super: 'Budhi, Come Now', rage: 'Brutally Honest', heckle: 'Heckle' } },
   arbess: { hp: 1015, walk: 3.2, back: 2.55, v: 'A', col: '#ff6a5c', names: { fire: 'Energised', rise: 'Transmission Tower', spin: 'Cable Drum', alt: 'Transformer Drop', phone: 'Paperwork', super: 'Nuvolt Combo', rage: "Captain's Orders" } },
   vince: { hp: 1025, walk: 3.3, back: 2.65, v: 'I', col: '#ffa8c0', names: { fire: 'Read the Chart', rise: 'One More Rep', spin: 'Sled Push', alt: 'Puff Test', phone: 'Medium Rare', super: 'Wrist Check', rage: 'Well Done' } },
+  allan: { hp: 1120, walk: 3.2, back: 2.55, v: 'J', col: '#2a7fff', boss: 1, names: { fire: 'Ticket Logged', rise: 'Firmware Update', spin: 'Cable Management', alt: 'Factory Reset', super: 'Remote Session', rage: 'System Upgrade' } },
   shin: { hp: 1085, walk: 3.3, back: 2.65, v: 'H', col: '#9db0ff', names: { fire: 'Reply All', rise: 'Power Up', spin: 'Bullet Train', alt: 'Driverless', phone: 'Carry-On', super: 'Conference Call', rage: 'Window Seat' } },
   energex: { hp: 1085, walk: 3.35, back: 2.7, v: 'E', col: '#fff05a', names: { fire: 'Defect Notice', rise: 'Volt Stick', spin: 'Exclusion Zone', alt: 'Lock Out, Tag Out', phone: 'Meter Reading', super: 'Non-Compliant', rage: 'Lights Out' } },
   dan: { hp: 1010, walk: 3.3, back: 2.65, v: 'D', col: '#ffcf3a', names: { fire: 'Loose Wires', rise: 'Short Circuit', spin: 'Conduit Spin', alt: 'Arc Flash', phone: 'Tripped Breaker', super: 'Call Sergie', rage: 'Nuvolt Home Install' } }
 };
-const BG = { vince: '#b5607e', shin: '#3c4796', energex: '#56607a', ricky: '#e8703a', terry: '#3f8fd8', james: '#6f8a3a', song: '#2a9d78', clem: '#7d55c0', arbess: '#a83a3c', dan: '#c4861f' };
+const BG = { allan: '#24304a', vince: '#b5607e', shin: '#3c4796', energex: '#56607a', ricky: '#e8703a', terry: '#3f8fd8', james: '#6f8a3a', song: '#2a9d78', clem: '#7d55c0', arbess: '#a83a3c', dan: '#c4861f' };
 // lines from the boys' group chat
 const SAY = {
+  allan: { intro: ['Have you tried turning it off and on again?', 'Welcome to my shed', 'Ticket number one: you'], hit: ['Logged', 'That one is on you', 'Patched'], hurt: ['Rude', 'Not the laptop!'], win: ['Closing the ticket', 'Working as intended', 'My shed, my rules'], lose: ['Reopening the ticket', 'Fair enough'], big: ['Update complete', 'Restarting you now'] },
   ricky: { intro: ['Morning boys!', "I'm ready either way haha", "Hell yeh... I'm too old to fight"], hit: ['So goot aye', 'Deow deow!', 'Easy peezy', 'Yerrrp', 'Wtfrack... powerful as'], hurt: ['Wtfrack!', 'Holy moly', 'Omgoot', 'Not today', 'Holy fudge!'], big: ['DEOW DEOW!', 'TOODARLOOT!'], win: ['Toodarloot!', 'Bonus win, ding ding ding', 'So easy', 'Hahaha so goot'], lose: ['OK u win', "I'm tired OK", "I'm going to sleep now haha"] },
   terry: { intro: ['Sup boys', "I'll smash u Ricky", "Where's Ricky?", "It's not a fight"], hit: ['Moit!', 'So goot man', 'Super easy', 'Rekt hahahaha', 'Smashed it all'], hurt: ['Fmlizzle', 'Stop it dude', 'Hurts so bad', 'Awwwww', 'Lies'], big: ['MOITTTTTT!', 'LETS GO!'], win: ['Smashed Ricky', 'This bloke aye', 'I smashed it', "It's rekt now"], lose: ['OK OK u win Ricky', 'Fmlizzle brah', "There's no winner"] },
   james: { intro: ['Here we go', 'Roger ty', 'Hold up let me check', 'Feel free to chime in'], hit: ['Easy', 'Rip', 'Looks professional', 'Lol this guy', 'Fits like a charm', 'Clean install', 'So huge'], hurt: ['Oof', 'Not good', 'Ewww', 'Level is broken'], big: ['CHEAP MAN PAYS TWICE!', 'U GET WHAT U PAY FOR!'], win: ['Cheap man pays twice', 'Haters gonna hate', 'Smart move', 'The charts say otherwise'], lose: ['Lol fair enough', 'Rip', 'Nope'] },
@@ -172,9 +174,10 @@ function heckle(f) { // one insult, thrown as a solid object
   const R = ROAST[f.foe.id], n = f.hkN = (f.hkN ?? (MX.random() * 6 | 0)) + 1, txt = n % 2 && R ? R.w[(n >> 1) % R.w.length] : JAB[(n >> 1) % JAB.length]; f.hkAt = tick;
   shots.push({ own: f, it: 'word', txt, n, x: f.x + f.face * 44, y: 148, vx: f.face * 7.4, dy: 0, t: 0, hits: 1, cd: 0, m: { shot: 1, word: 1, d: 34, hs: 20, bs: 12, lv: 1, chip: 1, sp: 1, push: 2 } }); Snd.play(n % 2 ? 'oC' : 'vC');
 }
+const MASTER = { win: ['Too easy boys', 'Certified', 'Run it back?'], intro: ['Back again?', 'I have been practising'], big: ['Textbook'] }; // mastery 3 unlocks these
 function quip(f, kind, l = 105, force = true) { // never repeats the last line, and leaves gaps during play
   if (!force && (tick - (f.quipAt || -999) < 260 || (f.foe.bub && f.foe.bub.l > 0))) return; f.quipAt = tick;
-  const key = f.id + kind, own = f.id === 'clem' && ROAST[f.foe.id] && ROAST[f.foe.id][kind], A = (own && MX.random() < .75 ? own : SAY[f.id][kind]).filter(q => q !== said[key] && (f.foe.id === 'ricky' || !/ricky/i.test(q))), t = A.length ? A[MX.random() * A.length | 0] : said[key]; said[key] = t; f.bub = { t, l, m: l }; return t;
+  const key = f.id + kind, own = f.id === 'clem' && ROAST[f.foe.id] && ROAST[f.foe.id][kind], A = (own && MX.random() < .75 ? own : f.mst >= 3 && MASTER[kind] ? [...(SAY[f.id][kind] || []), ...MASTER[kind]] : SAY[f.id][kind] || []).filter(q => q !== said[key] && (f.foe.id === 'ricky' || !/ricky/i.test(q))), t = A.length ? A[MX.random() * A.length | 0] : said[key]; said[key] = t; f.bub = { t, l, m: l }; return t;
 }
 // James strikes his own way: palm, body shot, hammer blow, shin kick, thrust kick, back-leg stomp
 const JAMES_K = { LP: ['jlp'], MP: ['jmp0', 'jmp'], HP: ['jhp0', 'jhp'], LK: ['jlk'], MK: ['jmk0', 'jmk'], HK: ['jhk0', 'jhk'] };
@@ -210,7 +213,7 @@ const TERRY = {
   phone: { sp: 1, s: 9, a: 2, r: 16, k: ['toss0', 'jp'], lob: 'bottle', item: 'aged21', hand: 'wN', air: 1 }
 };
 // every rage art opens the same way: one lunging punch or kick. Block it and that's all it was. Get caught and you're in the film
-const LUNGE = { ricky: ['hp0', 'hp', 'chun'], terry: ['hk0', 'hk', 'banh'], james: ['jhk0', 'jhk', 'cruise'], song: ['hk0', 'hk', 'bike', { kit: 1 }], clem: ['hp0', 'hp', 'roast'], arbess: ['hp0', 'hp', 'bush'], dan: ['hp0', 'hp', 'install'], energex: ['hp0', 'hp', 'crew'], vince: ['hp0', 'hp', 'fryer'], shin: ['hk0', 'hk', 'plane'] };
+const LUNGE = { allan: ['hp0', 'hp', 'install'], ricky: ['hp0', 'hp', 'chun'], terry: ['hk0', 'hk', 'banh'], james: ['jhk0', 'jhk', 'cruise'], song: ['hk0', 'hk', 'bike', { kit: 1 }], clem: ['hp0', 'hp', 'roast'], arbess: ['hp0', 'hp', 'bush'], dan: ['hp0', 'hp', 'install'], energex: ['hp0', 'hp', 'crew'], vince: ['hp0', 'hp', 'fryer'], shin: ['hk0', 'hk', 'plane'] };
 const lunge = ([a, b, cine, x]) => ({ sp: 3, s: 5, a: 22, r: 36, d: 60, hs: 40, bs: 22, box: [0, 94, 30, 156], k: [a, b], armour: 1, lv: 2, dash: 13, lunge: 1, free: 1, cine, ...x });
 const SPECIAL = id => ({ ...SPECIAL0(id), rage: lunge(LUNGE[id]) });
 const SPECIAL0 = id => id === 'vince' ? { ...SHARED(id), ...VINCE } : id === 'shin' ? { ...SHARED(id), ...SHIN } : id === 'energex' ? { ...SHARED(id), ...ENERGEX } : id === 'terry' ? { ...SHARED(id), ...TERRY } : id === 'song' ? { ...SHARED(id), ...SONG } : id === 'clem' ? { ...SHARED(id), ...CLEM } : id === 'arbess' ? { ...SHARED(id), ...ARBESS } : id === 'dan' ? { ...SHARED(id), ...DAN } : SHARED(id);
@@ -295,7 +298,7 @@ const CLEM = {
 const INSULT = ['NEGUD!', 'NOOB AF!', 'WEAK!', 'COOKED!', 'PUNY!', 'APPRENTICE SPECIAL!', 'REKT!'];
 // ---------- fighters ----------
 const mucking = f => G.phase === 'ko' && !f.dead && f.foe.dead && !G.timeWin && !G.draw && human(f) && G.pt >= 8 && G.pt < POSE, canAct = f => G.phase === 'fight' || mucking(f), POSE = 165, poseAt = w => human(w) && w.foe.dead && !G.timeWin ? POSE : 105;
-const human = f => !!G.net || (f.side === G.me && !G.sim);
+const human = f => !!G.net || !!G.duo || (f.side === G.me && !G.sim);
 let F = [], shots = [], parts = [], pops = [], G = null, tick = 0;
 const [bufC, bufG] = mk(340, 300); bufC.getContext('2d');
 class Fighter {
@@ -305,7 +308,7 @@ class Fighter {
   }
   reset() {
     this.x = this.side ? 590 : 370; this.y = 0; this.vx = this.vy = 0; this.face = this.side ? -1 : 1; this.hp = this.red = this.C.hp; this.rageUsed = false; this.combo = 0; this.comboDmg = 0; this.juggle = 0;
-    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.tap = null; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.arc = []; this.surge = this.elec = this.dv = 0; this.vt = []; this.L = LOOK[this.id]; this.chg = 0; this.set('idle');
+    this.pose = this.from = ST; this.cloth = { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0] }; this.hist = []; this.tap = null; this.L = this.alt ? altLook(this.id) : LOOK[this.id]; this.guard = false; this.dir = 5; this.pw = 0; this.tapF = -99; this.tapB = -99; this.inv = 0; this.stop = 0; this.flash = 0; this.bub = null; this.wasRage = false; this.arc = []; this.surge = this.elec = this.dv = 0; this.vt = []; this.L = this.alt ? altLook(this.id) : LOOK[this.id]; this.chg = 0; this.set('idle');
     this.ai = { t: 30, dir: 5, hold: 0, block: 0, seen: null, q: [] };
   }
   set(st, o) { this.st = st; this.t = 0; this.from = this.pose; if (Math.abs(this.from.r) > 3.2) { this.from = lerpPose(this.from, this.from, 0); this.from.r -= Math.sign(this.from.r) * Math.PI * 2; } this.mv = null; this.hitN = 0; this.nextHit = 0; Object.assign(this, o || {}); }
@@ -342,6 +345,7 @@ const FIN = {
 // each fighter's own two strings on top of the shared four: K P K is the easy one, P K P P the hard one (its last link has a tight window and pays more)
 const SF = (k, d, o) => ({ s: 10, a: 5, r: 18, d, hs: 0, bs: 17, box: [0, 120, 30, 170], k, lv: 2, ...o });
 const SIG = {
+  allan: [SF(['mp0', 'bigDn'], 134, { kd: 1, vx: 1.8, vy: 7.4, bounce: 1, call: 'BLUE SCREEN!' }), SF(['eh0', 'eh'], 150, { hs: 44, stun: 1, wire: 1, push: 1.2, call: 'SAFE MODE!' })],
   ricky: [SF(['mUp', 'bigDn'], 132, { kd: 1, vx: 2, vy: 7.4, bounce: 1, call: 'BULK BUY!' }), SF(['dp0', 'dp'], 150, { up: 1, call: 'CLEARANCE SALE!' })],
   terry: [SF(['hk0', 'ax'], 132, { kd: 1, vx: 1.6, vy: 7, bounce: 1, call: 'MARKET CRASH!' }), SF(['eh0', 'eh'], 146, { hs: 44, stun: 1, wire: 1, push: 1.2, call: 'HOSTILE TAKEOVER!' })],
   james: [SF(['td1', 'td2'], 136, { kd: 1, vx: -5.6, vy: 8.4, call: 'SANDBAGGED!' }), SF(['jmk0', 'jmk'], 152, { kd: 1, vx: 8.4, vy: 6.4, twirl: 1, call: 'FULL SEND!' })],
@@ -505,7 +509,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   const still_ = human(d) && !G.demo && ['idle', 'block'].includes(d.st) && d.dir === 5 && !d.crouch && !m.low && !(d.tap && tick - d.tap.t <= 13) && !d.want; // no stick, no buttons: hands come up by themselves, only now
   const holding = [1, 4].includes(d.dir) || d.ai.block > 0 || d.guard || still_;
   if (guardable && holding && !d.open && !m.nab && (d.guard || (m.low ? d.crouch : m.oh ? !d.crouch : true))) {
-    if (G.level < 0 && a.side === G.me && !isShot) G.fd = { nm: a.nm, s: m.s, dm: 0, how: 'BLOCK', t: tick };
+    if (G.level < 0 && a.side === G.me && !isShot) G.fd = { nm: a.nm, s: m.s, dm: 0, how: 'BLOCK', t: tick }; if (d.side === G.me && G.stats) G.stats.blocks++;
     d.set('block', { stun: m.bs, low: d.crouch }); d.vx = -a.face * (2.6 + (m.lv || 0) * 1.1); G.hitstop = 6; for (const q of F) q.jolt0 = 0; d.jolt0 = 6; Snd.play('block'); parts.push({ k: 'guard', x: d.x + d.face * 26, y: py, f: d.face, l: 13, m: 13 }); spark(px, py, 2, 0); a.meter = Math.min(METER, a.meter + 2);
     if (m.sp === 3) { if (tick - (a.rChip ?? -999) > 90) { a.rChip = tick; d.hp = Math.max(1, d.hp - 25); } } // a blocked rage chips the same for everyone
     else if (m.chip) { d.hp = Math.max(1, d.hp - Math.round(m.d * .12)); }
@@ -519,7 +523,9 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   a.combo++; if (juggling) d.juggle++; if (!human(d) && G.level >= 0 && !d.cbUsed && a.combo === 4 && MX.random() < [0, .15, .35][G.level]) d.ai.cbAt = tick + 3 + (MX.random() * 6 | 0); if (a.combo === 1) a.stuns = a.ew = 0; const weak = (a.ew || 0) >= 2 && !(m.sp > 1) ? .5 : 1; if (m.ew) { a.ew = (a.ew || 0) + 1; m = { ...m, vx: [2.2, 4, 9][Math.min(a.ew, 3) - 1], vy: a.ew === 1 ? m.vy : Math.max(6.4, MX.pow(1.12 * Math.max(20, 165 - d.y), .5)) }; if (a.ew > 1) pop(a.ew === 2 ? 'DOUBLE VOLTAGE!' : 'TRIPLE VOLTAGE!', a.C.col, a.side); } const hs = m.stun && a.stuns++ ? 16 : m.hs;
   const scale = [1, 1, .85, .72, .62, .54, .47, .41, .36][Math.min(8, a.combo - 1)]; let dm = Math.round(m.d * (lying ? .6 : 1) * Math.max(scale, m.sp > 1 ? .5 : 0) * weak * (counter ? 1.2 : 1) * (a.rage ? 1.1 : 1));
   if (m.perfect) dm = Math.round(dm * 1.2); if (m.sp === 1 && tick - (a.mashAt ?? -999) < 70 && (isShot || (a.st === 'atk' && a.mv && a.mv.sp === 1))) dm = Math.max(1, Math.round(dm * .3)); // a special that only came out because a button was mashed hits soft
+  if (G.twist === 'double' && m.sp !== 3) dm *= 2;
   dm = taper(a, dm); const rg = m.sp === 3 && !m.al; if (rg) { if (tick - (a.rgT ?? -999) > 90) { a.rgT = tick; a.rgAll = rageHurt(d.hp); } dm = m.cine ? Math.min(d.hp - 1, Math.round(a.rgAll * .13)) : Math.round(a.rgAll / 5); }
+  if (!G.demo) { const S = G.stats || (G.stats = { best: 0, strings: 0, sig: 0, perfect: 0, thrown: 0, blocks: 0, taken: 0 }); if (a.side === G.me) { S.best = Math.max(S.best, a.combo); if (m.call) { S.strings++; if (m.sig) S.sig++; if (m.perfect) S.perfect++; } } else S.taken = Math.max(S.taken, a.combo); } trialCheck(a, m);
   if (G.level < 0 && a.side === G.me) G.fd = { nm: a.nm, s: isShot ? null : m.s, dm, how: 'HIT', t: tick, combo: a.combo, total: a.comboDmg + dm };
   d.hp = Math.max(0, d.hp - dm); a.comboDmg += dm; a.comboT = 70; a.meter = Math.min(METER, a.meter + (m.sp > 1 ? 0 : 3 + (m.lv || 0) * 2.5)); d.meter = Math.min(METER, d.meter + 3);
   const wind = counter && d.ground && !m.kd && !m.up && !m.cine && !(m.kdLast && last) && !(m.sp > 1); if (counter) pop(wind ? 'COUNTER! WINDED!' : 'COUNTER!', '#ffd23f', a.side);
@@ -1035,7 +1041,7 @@ function step(f) {
       if (!m.air && !m.rise && f.t >= end) f.set('idle');
       break;
     }
-    case 'throwing': f.vx = 0; if (f.t === 20) { const d = Math.min(o.hp - 0, f.id === 'james' ? 150 : 130); o.set('kd'); o.y = 60; o.vy = 5; o.vx = f.face * 5.4; o.juggle = 9; o.hp = Math.max(0, o.hp - d); f.combo = 1; f.comboDmg = d; f.meter = Math.min(METER, f.meter + 8); Snd.play('hitH'); G.shake = 6; G.hitstop = 6; if (o.hp <= 0) ko(f, o, 2); } if (f.st === 'throwing' && f.t > 40) f.set('idle'); break;
+    case 'throwing': f.vx = 0; if (f.t === 20) { if (o.side === G.me && G.stats) G.stats.thrown++; const d = Math.min(o.hp - 0, f.id === 'james' ? 150 : 130); o.set('kd'); o.y = 60; o.vy = 5; o.vx = f.face * 5.4; o.juggle = 9; o.hp = Math.max(0, o.hp - d); f.combo = 1; f.comboDmg = d; f.meter = Math.min(METER, f.meter + 8); Snd.play('hitH'); G.shake = 6; G.hitstop = 6; if (o.hp <= 0) ko(f, o, 2); } if (f.st === 'throwing' && f.t > 40) f.set('idle'); break;
     case 'thrown': if (f.t <= 8 && G.phase === 'fight' && (reads(f) ? f.tap && f.tap.k === 'T' && tick - f.tap.t <= 11 : f.tech && f.t === f.tech)) { breakThrow(o, f); break; } f.x += (o.x + o.face * (f.t < 8 ? 40 : 8) - f.x) * .4; f.y = f.t < 6 ? 0 : Math.min(96, (f.t - 6) * 12); f.vy = 0; f.vx = 0; break;
     case 'parry': f.vx = 0; if (f.t > 9) f.set('idle'); break;
     case 'block': f.vx *= .84; if (f.t >= f.stun) f.set('idle'); break;
@@ -1254,7 +1260,7 @@ function posed(f) {
     case 'getup': return t < 10 ? lerpPose(PO.dn, PO.up, ease(t / 10)) : lerpPose(PO.up, S0, ease((t - 10) / 8));
     case 'throwing': if (f.id === 'james') return t < 5 ? to(PO.td0, 4) : t < 18 ? lerpPose(PO.td0, PO.td1, snap((t - 5) / 13)) : t < 30 ? lerpPose(PO.td1, PO.td2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.td2, S0, ease((t - 30) / 10));
       return t < 6 ? to(PO.th0, 4) : t < 18 ? lerpPose(PO.th0, PO.th1, snap((t - 6) / 12)) : t < 28 ? lerpPose(PO.th1, PO.th2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.th2, S0, ease((t - 28) / 12));
-    case 'win': { const q = to(f.id === 'ricky' ? PO.win : f.id === 'james' ? PO.sal : f.id === 'song' ? PO.thumb : f.id === 'clem' ? PO.toast : f.id === 'dan' ? PO.thumb : f.id === 'energex' ? PO.fold : f.id === 'vince' ? PO.wchk : f.id === 'shin' ? PO.cst : f.id === 'arbess' ? PO.call : f.id === 'terry' ? PO.cocky : PO.win2, 14, ease); if (f.id === 'ricky') q.hfy += MX.sin(tick * .2) * 5 * clamp(t / 14, 0, 1); return q; }
+    case 'win': { if (f.mst >= 2 && f.side === G.me && G.round % 2 === 0) { const q = to(PO.pow, 14, ease); q.hfy += MX.sin(tick * .2) * 4 * clamp(t / 14, 0, 1); return q; } const q = to(f.id === 'ricky' ? PO.win : f.id === 'james' ? PO.sal : f.id === 'song' ? PO.thumb : f.id === 'clem' ? PO.toast : f.id === 'dan' ? PO.thumb : f.id === 'energex' ? PO.fold : f.id === 'vince' ? PO.wchk : f.id === 'shin' ? PO.cst : f.id === 'arbess' ? PO.call : f.id === 'terry' ? PO.cocky : PO.win2, 14, ease); if (f.id === 'ricky') q.hfy += MX.sin(tick * .2) * 5 * clamp(t / 14, 0, 1); return q; }
   }
   if ((f.guard || f.prox) && f.st === 'idle' && canAct(f)) return to(f.crouch ? PO.cbl : PO.bl, 4);
   // idle, walking, crouching
@@ -1572,8 +1578,8 @@ function drawCrew(g, ox, oy) {
 // ---------- every rage art is a film: black bars, a title card, no way out ----------
 // ---------- the finisher: when a rage art takes the last of their health, it ends like a film ----------
 const END = { flight: 30, stare: 104, blow: 172, hit: 196, hero: 218, done: 352 }, ABGR = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
-const LAST = { ricky: ['TOODARLOOT!', 'Toodarloot!'], terry: ["IT'S REKT NOW", "It's wrecked now."], james: ['CHEAP MAN PAYS TWICE', 'Cheap man pays twice.'], song: ["LET'S|DO IT", "Let's do it."], clem: ['COOKED', 'Cooked.'], arbess: ['MEETING ADJOURNED', 'Meeting adjourned.'], energex: ['INSPECTION COMPLETE', 'Inspection complete.'], vince: ['DONE LIKE A DINNER', 'Done like a dinner.'], shin: ['MEETING OVER', 'Meeting over.'], dan: ['FULLY COMMISSIONED', 'Fully commissioned.'] };
-const FINAL = { ricky: ['fb0', 'fb'], terry: ['eh0', 'eh'], james: ['dp0', 'dp'], song: ['pre', 'jk'], clem: ['dp0', 'dp'], arbess: ['toss0', 'toss'], energex: ['pre', 'jk'], vince: ['mUp', 'mDn'], shin: ['ck0', 'ck'], dan: ['mc0', 'mc1'] }, STAND = { ricky: 'win', terry: 'cocky', james: 'sal', song: 'thumb', clem: 'toast', dan: 'thumb', energex: 'fold', arbess: 'call', vince: 'wchk', shin: 'cst' };
+const LAST = { allan: ['HAVE YOU TRIED|TURNING IT OFF', 'Have you tried turning it off?'], ricky: ['TOODARLOOT!', 'Toodarloot!'], terry: ["IT'S REKT NOW", "It's wrecked now."], james: ['CHEAP MAN PAYS TWICE', 'Cheap man pays twice.'], song: ["LET'S|DO IT", "Let's do it."], clem: ['COOKED', 'Cooked.'], arbess: ['MEETING ADJOURNED', 'Meeting adjourned.'], energex: ['INSPECTION COMPLETE', 'Inspection complete.'], vince: ['DONE LIKE A DINNER', 'Done like a dinner.'], shin: ['MEETING OVER', 'Meeting over.'], dan: ['FULLY COMMISSIONED', 'Fully commissioned.'] };
+const FINAL = { allan: ['mp0', 'mp'], ricky: ['fb0', 'fb'], terry: ['eh0', 'eh'], james: ['dp0', 'dp'], song: ['pre', 'jk'], clem: ['dp0', 'dp'], arbess: ['toss0', 'toss'], energex: ['pre', 'jk'], vince: ['mUp', 'mDn'], shin: ['ck0', 'ck'], dan: ['mc0', 'mc1'] }, STAND = { allan: 'fold', ricky: 'win', terry: 'cocky', james: 'sal', song: 'thumb', clem: 'toast', dan: 'thumb', energex: 'fold', arbess: 'call', vince: 'wchk', shin: 'cst' };
 function stepEnd() { // runs on the same clock for both players, so online stays together
   const c = G.end, { a, d } = c, me = F[G.me]; let t = ++c.t; G.hitstop = 0; G.white = 0;
   if (!G.net && !G.sim && me.tap && me.tap.t > c.t0 + 45 && t > 45 && t < END.hero) { t = c.t = END.hero; me.tap = null; } // a tap skips ahead to the last shot
@@ -2036,7 +2042,7 @@ function drawHud(g) {
   if (!G.demo) {
     for (const f of F) gauge(g, f);
     { const late = G.time < 660 && G.level >= 0, tz = (o, c) => { g.beginPath(); g.moveTo(586 - o * 1.25, 16 - o); g.lineTo(694 + o * 1.25, 16 - o); g.lineTo(680 + o, 84 + o); g.lineTo(600 - o, 84 + o); g.closePath(); g.fillStyle = c; g.fill(); }; g.globalAlpha = .12; for (const o of [16, 12, 8]) tz(o, late ? '#ff1f5a' : '#ff9a1e'); g.globalAlpha = 1; tz(5, '#150b1c'); tz(3, late ? '#e8224a' : '#ffb52e'); tz(1.6, late ? '#ffb0bc' : '#fff0a0'); tz(0, '#1a0d1c'); g.globalAlpha = .5; g.fillStyle = '#3a1626'; g.beginPath(); g.moveTo(593, 50); g.lineTo(687, 50); g.lineTo(680, 84); g.lineTo(600, 84); g.fill(); g.globalAlpha = 1; } const s = G.level < 0 ? '--' : String(Math.ceil(G.time / 60)).padStart(2, '0'); text(g, s, 640, 55, 48, G.time < 660 && G.level >= 0 ? '#ff5a3c' : '#ffd23f', 'center', 0);
-    if (G.level < 0) trainHud(g);
+    if (G.level < 0) { trainHud(g); if (!G.net) trialHud(g); }
     for (const p of pops) text(g, p.txt, p.side ? 1256 - Math.max(0, p.l - 54) * 14 : 24 + Math.max(0, p.l - 54) * 14, HT.n > 1 && heatFor() === F[p.side] ? HT.k >= 0 ? 332 : 292 : 292, 29, p.col, p.side ? 'right' : 'left', 7);
   }
   drawBanner(g);
@@ -2112,7 +2118,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- match flow ----------
 function newMatch(me, level, demo, foe) {
-  const others = Object.keys(CHARS).filter(k => k !== me), ids = [me, others.includes(foe) ? foe : demo ? others[0] : others[MX.random() * others.length | 0]]; G = { me: 0, level, demo, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, time: 5940, phase: 'intro', pt: 0 };
+  const others = Object.keys(CHARS).filter(k => k !== me), pool = roster().filter(k => k !== me), ids = [me, others.includes(foe) ? foe : demo ? pool[0] : pool[MX.random() * pool.length | 0]]; G = { me: 0, level, demo, round: 0, cam: 160, hitstop: 0, shake: 0, white: 0, freeze: 0, time: 5940, phase: 'intro', pt: 0 };
   F = ids.map((id, i) => new Fighter(id, i)); nextRound();
 }
 // ---------- online: the same fight on two screens ----------
@@ -2159,6 +2165,7 @@ function drawVs(g) {
 }
 function nextRound() {
   G.round++; F.forEach(f => { f.dead = 0; f.flown = 0; f.landed = 0; f.reset(); }); shots = []; parts = []; pops = []; G.cine = null; G.end = null; G.fin = null; G.al = null; G.roast = null; G.mach = null; G.car = null; G.smash = null; G.zone = 0; G.wet = null; G.time = 5940; G.phase = 'intro'; G.pt = 0; G.cam = 160; Snd.tempo(1);
+  if (G.twist === 'rage') for (const f of F) f.hp = f.red = Math.round(f.C.hp * .26);
   if (!G.demo) { if (G.round === 1 && !G.novs) { G.vs = VS; G.vsSkip = 0; } else callRound(); }
 }
 function callRound() {
@@ -2172,11 +2179,11 @@ function flow() {
   if (G.phase === 'fight') {
     if (G.level >= 0 && !G.cine && --G.time <= 0) { const [a, b] = F, d = a.hp / a.C.hp - b.hp / b.C.hp; G.phase = 'ko'; G.pt = 60; G.draw = Math.abs(d) < .002; G.timeWin = d >= 0 ? a : b; banner('TIME UP', '#ffd23f', 80, 0); }
     if (G.level < 0) for (const f of F) { if (f.comboT <= 0 && f.st === 'idle' && f.hp < f.C.hp && f.foe.combo === 0) { f.idleT = (f.idleT || 0) + 1; if (f.idleT > 70) { f.hp = Math.min(f.C.hp, f.hp + 14); f.red = f.hp; f.rageUsed = false; } } else f.idleT = 0; F[0].meter = Math.min(METER, F[0].meter + .4); }
-    if (F.some(f => f.rage) && F.some(f => f.wins)) Snd.tempo(1.12);
+    if (F.some(f => f.rage) && F.some(f => f.wins)) Snd.tempo(1.12); if (G.twist === 'meter') for (const f of F) f.meter = METER;
   }
   const champ = G.phase === 'ko' ? G.timeWin || F.find(f => !f.dead) || F[0] : null;
   if (champ && G.pt === poseAt(champ)) { const w = champ; if (human(w) && w.foe.dead) { w.tap = w.want = null; w.vy = Math.min(0, w.vy); if (w.st !== 'cine') w.set('win'); } if (w.ground && w.st !== 'cine') w.set('win'); w.vx = 0; w.wins++; if (G.draw) w.foe.wins++; const perf = w.foe.dead ? G.perf : w.hp >= w.C.hp; banner(G.draw ? 'DRAW' : perf ? 'PERFECT!' : w.L.name + ' WINS', w.C.col, 100, 0); { const nm = w.L.name[0] + w.L.name.slice(1).toLowerCase(); Snd.say(G.draw ? 'Draw!' : perf ? 'Perfect!' : nm + ' wins!', 1); } G.last = w; if (!G.draw) { G.line = quip(w, 'win', 125); if (w.foe.dead) quip(w.foe, 'lose', 125); } }
-  if (champ && G.pt === poseAt(champ) + 130) { G.timeWin = null; G.draw = 0; if (F.some(f => f.wins >= 2)) { G.phase = 'over'; result(); } else nextRound(); }
+  if (champ && G.pt === poseAt(champ) + 130) { G.timeWin = null; G.draw = 0; if (F.some(f => f.wins >= (G.twist === 'sudden' ? 1 : 2))) { G.phase = 'over'; result(); } else nextRound(); }
 }
 function update() {
   if (G.vs) return stepVs();
@@ -2187,7 +2194,7 @@ function update() {
   if (G.demo) { G.phase = 'demo'; F.forEach(f => { f.dir = 5; step(f); }); return; }
   if (G.white > 0) G.white--; if (G.shake > .5) G.shake *= .86; else G.shake = 0;
   if (G.ban && --G.ban.l <= 0) G.ban = null; pops.forEach(p => p.l--); pops = pops.filter(p => p.l > 0);
-  const me = F[G.me]; if (G.net) F.forEach((f, i) => act(f, G.net.now[i])); else if (G.drive) F.forEach(f => { const q = G.drive(f); if (q) act(f, q); }); else readInput(me);
+  const me = F[G.me]; if (G.net) F.forEach((f, i) => act(f, G.net.now[i])); else if (G.drive) F.forEach(f => { const q = G.drive(f); if (q) act(f, q); }); else if (G.duo) F.forEach(f => act(f, sampleDuo(f.side))); else readInput(me);
   stepParts();
   if (G.end) { stepEnd(); return; }
   if (G.hitstop > 0) { G.hitstop--; for (const f of F) if (f.flash > 0) f.flash--; for (const f of G.net ? F : F.filter(reads)) if (f.tap) f.tap.t++; return; }
@@ -2195,7 +2202,7 @@ function update() {
   if (G.phase === 'ko' && G.pt < (G.timeWin ? 70 : 26) && tick % 3) return; // slow-motion knockout
   flow(); if (G.phase === 'over') { F.forEach(f => f.t++); return; }
   stepAl(); if (G.mach && !G.cine && ++G.mach.t > 0) { if ((G.mach.gone = (G.mach.gone || 0) + 1) > 30) G.mach = null; }
-  if (G.cine) { if (!linkOut(G.cine)) cineStep(); } else if (!G.net) { for (const f of F) if ((f.side !== G.me || G.sim) && !(G.drive && G.drive.own(f))) think(f); }
+  if (G.cine) { if (!linkOut(G.cine)) cineStep(); } else if (!G.net && !G.duo) { for (const f of F) if ((f.side !== G.me || G.sim) && !(G.drive && G.drive.own(f))) think(f); }
   caughtOut(1); (tick & 1 ? F : [F[1], F[0]]).forEach(step); if (G.fd && G.fd.adv == null) frameWatch(G.fd); F.forEach(hang); stepCar(); stepShots(); separate(); stepRoast(); smashCheck();
   const t = clamp((F[0].x + F[1].x) / 2 - W / 2, 0, STAGE_W - W); G.cam += (t - G.cam) * .2; G.cam = Math.round(G.cam * 2) / 2;
 }
@@ -2205,14 +2212,20 @@ function stepParts() { for (const p of parts) { p.l--; if (p.vx !== undefined) {
 const held = {}, stick = { x: 0, y: 0 }; let touch = matchMedia('(pointer:coarse)').matches;
 const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyJ: 'P', KeyK: 'K', KeyL: 'S', KeyU: 'T', KeyI: 'B', KeyO: 'X', Space: 'X' };
 const press = k => { if (G && G.net) { if (Net.on && G.phase !== 'over' && $('#pause').hidden) Net.on.tap(k); return; } if (G && !G.demo && !paused) { F[G.me].tap = { k, t: tick }; F[G.me].hitP = F[G.me].hitK; F[G.me].hitK = tick; } };
+// same screen: player 1 on the left of the keyboard, player 2 on the arrows and the usual letters
+const MAP1 = { KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', KeyF: 'P', KeyG: 'K', KeyH: 'S', KeyR: 'T', KeyY: 'B', KeyT: 'X' }, MAP2 = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyJ: 'P', KeyK: 'K', KeyL: 'S', KeyU: 'T', KeyI: 'B', KeyO: 'X', Enter: 'X' };
+const HD = [{}, {}], DP = [{ x: 0, y: 0, b: [] }, { x: 0, y: 0, b: [] }];
+function sampleDuo(i) { const h = HD[i], p = DP[i]; let x = (h.r ? 1 : 0) - (h.l ? 1 : 0) + p.x, y = (h.d ? 1 : 0) - (h.u ? 1 : 0) + p.y; const g = !!(h.B || p.b[5]); if (g) x = y = 0; return { x: Math.sign(x), y: Math.sign(y), g, h: !!(h.X || p.b[3] || p.b[7]) }; }
+const pressDuo = (i, k) => { if (G && G.duo && !paused && G.phase !== 'over') { F[i].tap = { k, t: tick }; F[i].hitP = F[i].hitK; F[i].hitK = tick; } };
 addEventListener('keydown', e => {
+  if (G && G.duo && !G.demo && G.phase !== 'over' && !paused) { const i = MAP1[e.code] ? 0 : MAP2[e.code] ? 1 : -1, m = i ? MAP2[e.code] : MAP1[e.code]; if (i >= 0) { e.preventDefault(); if (e.repeat) return; if (/[lrudBX]/.test(m)) HD[i][m] = 1; if (/[A-Z]/.test(m) && m !== 'B') pressDuo(i, m); return; } }
   const m = MAP[e.code], playing = G && !G.demo && G.phase !== 'over';
   if ((e.code === 'Escape' || e.code === 'KeyP') && playing) { pause(G.net ? $('#pause').hidden : !paused, 1); e.preventDefault(); return; }
   if (e.code === 'KeyH' && playing && G.level < 0 && !G.net) { G.boxes = !G.boxes; return; }
   if (!m || !playing || paused) return; e.preventDefault(); if (e.repeat) return;
   if (/[lrudBX]/.test(m)) held[m] = 1; if (/[A-Z]/.test(m) && m !== 'B') press(m);
 });
-addEventListener('keyup', e => { const m = MAP[e.code]; if (m) held[m] = 0; });
+addEventListener('keyup', e => { const m = MAP[e.code]; if (m) held[m] = 0; if (MAP1[e.code]) HD[0][MAP1[e.code]] = 0; if (MAP2[e.code]) HD[1][MAP2[e.code]] = 0; });
 // controllers: read once a frame. Square punch, cross kick, circle special, triangle or R2 super, L1 or L2 grab, R1 block, Options pause
 const GP = { on: false, x: 0, y: 0, b: [], id: null, wait: 0 }, GPK = { 0: 'K', 1: 'S', 2: 'P', 3: 'X', 4: 'T', 6: 'T', 7: 'X' };
 function readPad(gp) { // everything in the standard order, even from browsers that hand a DualSense over raw
@@ -2264,11 +2277,51 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('#touch')) 
 let wasAt = null, pick = 'ricky', rival = 'terry', level = 1, arena = 'shed';
 try { const s = JSON.parse(localStorage.getItem('rvt') || '{}'); if (CHARS[s.pick]) pick = s.pick; if (CHARS[s.rival] || s.rival === 'any') rival = s.rival; if (rival === pick) rival = 'any'; if ([0, 1, 2].includes(s.level)) level = s.level; if (Stage.ALL[s.arena] || s.arena === 'any') arena = s.arena; if (s.music === false) Snd.opt.music = false; if (s.sfx === false) Snd.opt.sfx = false; } catch (e) {}
 const save = () => { try { localStorage.setItem('rvt', JSON.stringify({ pick, rival, level, arena, music: Snd.opt.music, sfx: Snd.opt.sfx })); } catch (e) {} };
+// ---------- what the game remembers between visits: wins, trial stars, Allan, the daily best, scores against mates ----------
+const PROG = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('bessProg') || '{}') || {}; } catch (e) {} return { wins: {}, stars: {}, rivals: {}, daily: {}, alt: true, ...p }; })();
+const keep = () => { try { localStorage.setItem('bessProg', JSON.stringify(PROG)); } catch (e) {} };
+const roster = () => Object.keys(CHARS).filter(k => k !== 'allan' || PROG.allan);
+const mastery = id => { const w = PROG.wins[id] || 0, st = (PROG.stars[id] || []).filter(Boolean).length; return Math.max(w >= 25 ? 3 : w >= 10 ? 2 : w >= 3 ? 1 : 0, st >= 7 ? 2 : st >= 4 ? 1 : 0); };
+const RIVAL = { ricky: 'terry', terry: 'ricky', james: 'song', song: 'james', clem: 'arbess', arbess: 'dan', dan: 'energex', energex: 'dan', vince: 'shin', shin: 'vince', allan: 'ricky' };
+let LAD = null, DAY = null; // the arcade run in progress, and today's challenge
+function startLadder() { // eight fights: six of the others getting harder, your rival, then Allan in his shed
+  const rv = RIVAL[pick] || 'terry', pool = Object.keys(CHARS).filter(k => k !== pick && k !== rv && k !== 'allan').sort(() => Math.random() - .5).slice(0, 6), boss = pick === 'allan' ? 'ricky' : 'allan';
+  const stages = Object.keys(Stage.ALL); LAD = { me: pick, list: [...pool, rv === boss ? pool[0] : rv, boss], lv: [0, 0, 1, 1, 1, 2, 2, 2], st: [...pool.map(() => stages[Math.random() * stages.length | 0]), stages[Math.random() * stages.length | 0], 'shed'], i: 0 };
+  ladderFight();
+}
+function ladderFight() { const i = LAD.i; bout = [LAD.me, LAD.list[i], Stage.ALL[LAD.st[i]] ? LAD.st[i] : Object.keys(Stage.ALL)[0]]; wipe(begin); }
+const TWISTS = [['double', 'Double damage'], ['meter', 'Super always ready'], ['sudden', 'One round, sudden death'], ['rage', 'Everyone starts in rage']];
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function startDaily() { // the same match-up and twist for everyone today
+  const key = today(); let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const r = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296;
+  const ids = Object.keys(CHARS).filter(k => k !== 'allan'), a = ids[r() * ids.length | 0], b = ids.filter(k => k !== a)[r() * (ids.length - 1) | 0], stages = Object.keys(Stage.ALL), st = stages[r() * stages.length | 0], tw = TWISTS[r() * TWISTS.length | 0];
+  DAY = { key, a, b, st, tw: tw[0], name: tw[1], lv: 2 }; mode = 'daily'; bout = [a, b, st]; pick = a; wipe(begin);
+}
+const dailyScore = () => { const me = F[G.me]; return Math.round(me.hp / me.C.hp * 5000 + G.time / 6 + (G.stats ? G.stats.best * 120 + G.stats.perfect * 250 : 0)); };
+// combo trials in training: the shared four, your two, then the full launch route
+const TRIALS = id => { const T = strings(id).FIN; return [['PPPK', T.PPPK.call], ['PPKK', T.PPKK.call], ['PKK', T.PKK.call], ['KKPP', T.KKPP.call], ['KPK', T.KPK.call], ['PKPP', T.PKPP.call + ' (tight timing on the last hit)'], ['LAUNCH', 'Launch route: P, P, P, K, then P, P, K, K while they are in the air']]; };
+function trialCheck(a, m) {
+  if (G.level >= 0 || a.side !== G.me || !m.call) return; const L = TRIALS(a.id), st = PROG.stars[a.id] || (PROG.stars[a.id] = []), i = G.trial ?? 0, [q] = L[i] || [];
+  const done = q === 'LAUNCH' ? a.nm === 'PPKK' && a.combo >= 8 : a.nm === q; if (!done) return;
+  if (!st[i]) { st[i] = 1; keep(); } pop('TRIAL CLEAR!', '#ffd23f', a.side); Snd.play('tier'); G.trialT = tick; const nx = L.findIndex((_, k) => k > i && !st[k]); G.trial = nx >= 0 ? nx : (i + 1) % L.length;
+}
+const keyOf = k => (document.body.classList.contains('padon') ? { P: '□', K: '✕' } : touch ? { P: 'Punch', K: 'Kick' } : { P: 'J', K: 'K' })[k] || k;
+function trialHud(g) {
+  const f = F[G.me], L = TRIALS(f.id), i = G.trial ?? 0, st = PROG.stars[f.id] || [], [q, nm] = L[i]; const keys = q === 'LAUNCH' ? 'P P P K, then P P K K' : [...q].join(' ');
+  g.fillStyle = 'rgba(21,11,28,.72)'; g.fillRect(360, 112, 560, 62); text(g, `TRIAL ${i + 1} OF ${L.length}:  ${keys.replace(/[PK]/g, c => keyOf(c))}`, 640, 132, 20, tick - (G.trialT ?? -99) < 50 ? '#5dffa0' : '#fff3e4', 'center', 4);
+  text(g, nm, 640, 156, 15, '#c9b6d8', 'center', 4); text(g, L.map((_, k) => st[k] ? '★' : '☆').join(' '), 640, 190, 20, '#ffd23f', 'center', 4);
+}
+function gradeOf(won) { const me = F[G.me], s = G.stats || {}; if (!won) return me.wins ? 'C' : 'D'; const h = me.hp / me.C.hp; return G.perf || (h > .6 && (s.best || 0) >= 5) ? 'S' : h > .35 ? 'A' : 'B'; }
+function tipOf() { const s = G.stats || {}, me = F[G.me];
+  if ((s.thrown || 0) >= 2) return 'Tip: press Grab the moment they grab you to break it.'; if ((s.taken || 0) >= 6 && !me.cbUsed) return 'Tip: caught in a long combo? Press Super to use your Circuit Breaker, once a match.';
+  if (!s.strings) return 'Tip: learned strings hit harder than mashing. Try ' + keyOf('P') + ' ' + keyOf('P') + ' ' + keyOf('P') + ' ' + keyOf('K') + '.'; if (!s.sig) return 'Tip: try your own string, ' + keyOf('K') + ' ' + keyOf('P') + ' ' + keyOf('K') + ', or the harder ' + keyOf('P') + ' ' + keyOf('K') + ' ' + keyOf('P') + ' ' + keyOf('P') + '.';
+  if (!s.perfect) return 'Tip: press the last hit of a string just as the one before lands. That is a perfect link, with extra damage.'; if ((s.blocks || 0) < 4) return 'Tip: block, then hit back while they recover. Blocked specials leave them open.'; return 'Tip: after a stun string the next hit is free. Follow it with a launcher.'; }
 const faces = {};
 for (const id in CHARS) faces[id] = [0, 1, 2, 3].map(d => { const [c] = mk(52, 52), g = c.getContext('2d', { willReadFrequently: true }); g.save(); g.translate(id === 'terry' ? 26 : 23, 32); { const q = id === 'energex' ? .76 : .92; if (id === 'energex') g.translate(1, 5); g.scale(q, q); } HEAD[id](g, d > 2 ? 1 : 0, d); g.restore(); pixelate(c, g, LOOK[id]); return c; });
 // portraits: still on the card until you point at one, then each runs his own little routine. [frame, pose changes]
-const BUST = { vince: { hf: [34, 30], hn: [12, 38] }, shin: { hf: [30, 26], hn: [8, 40] }, energex: { hf: [36, 28], hn: [8, 42] }, ricky: { hf: [40, 14], hn: [16, 26] }, terry: { hf: [30, 34], hn: [10, 40] }, james: { hf: [10, 37], hn: [24, 31] }, song: { hf: [50, 6], hn: [4, 42] }, clem: { hf: [34, 22], hn: [2, 44] }, arbess: { hf: [30, 34], hn: [6, 42] }, dan: { hf: [44, 16], hn: [4, 42] } };
+const BUST = { allan: { hf: [30, 28], hn: [10, 40] }, vince: { hf: [34, 30], hn: [12, 38] }, shin: { hf: [30, 26], hn: [8, 40] }, energex: { hf: [36, 28], hn: [8, 42] }, ricky: { hf: [40, 14], hn: [16, 26] }, terry: { hf: [30, 34], hn: [10, 40] }, james: { hf: [10, 37], hn: [24, 31] }, song: { hf: [50, 6], hn: [4, 42] }, clem: { hf: [34, 22], hn: [2, 44] }, arbess: { hf: [30, 34], hn: [6, 42] }, dan: { hf: [44, 16], hn: [4, 42] } };
 const ALIVE = {
+  allan: [[0, { f: 0 }], [40, { f: 1, hd: .08 }], [60, { hf: [50, 10], l: .14, f: 1 }], [90, { f: 0 }], [150, { f: 0 }]],
   vince: [[0, { f: 0 }], [26, { hf: [30, 8], hn: [32, 14], hd: .14, f: 0 }], [58, { hf: [30, 8], hn: [32, 12], hd: .16, f: 0 }], [72, { hf: [22, -22], hn: [2, 42], hd: -.06, f: 4 }], [100, { hf: [24, -26], hn: [2, 42], hd: -.1, f: 4 }], [116, { hf: [48, 12], hd: .04, f: 1 }], [130, { f: 0 }], [150, { f: 0 }]],
   shin: [[0, { f: 0 }], [22, { hf: [34, 4], hd: .15, f: 0 }], [60, { hf: [34, 2], hd: .18, f: 0 }], [72, { hf: [34, 6], hd: -.08, f: 0 }], [84, { hf: [48, -4], l: .08, f: 1 }], [96, { hf: [44, 2], l: .05, f: 1 }], [112, { hf: [28, 34], hn: [-4, 42], hd: -.06, f: 4 }], [140, { f: 4 }], [150, { f: 0 }]],
   energex: [[0, { f: 0 }], [26, { hf: [40, 6], hd: .12, f: 0 }], [44, { hf: [42, 2], hd: .16, f: 0 }], [58, { hf: [46, 8], hd: -.12, f: 2 }], [74, { hf: [54, 0], l: .12, f: 1 }], [84, { hf: [46, -4], l: .06, f: 1 }], [94, { hf: [55, 2], l: .13, f: 1 }], [116, { hf: [34, -14], hn: [6, 42], hd: -.08, f: 4 }], [150, { f: 0 }]],
@@ -2283,6 +2336,7 @@ const ALIVE = {
 const gate = $('#menu').classList; let mode = 'cpu', step_ = 'home', who = 'me', lobbied = false, duo = null, bout = null, busy = false, hot = null, bt = 0, drawn = ''; const still = matchMedia('(prefers-reduced-motion:reduce)');
 // locked in: wind up, throw it, hold it. [wind-up, the pose they freeze on]
 const LOCK = {
+  allan: [{ hf: [16, 20], hn: [-22, 14], l: -.14, h: 58, f: 0 }, { hf: [52, -4], hn: [-18, 34], l: .12, h: 60, f: 1 }],
   vince: [{ hf: [14, 22], hn: [-20, 16], l: -.14, h: 58, f: 0 }, { hf: [46, -10], hn: [-20, 34], l: .12, h: 60, f: 1 }],
   shin: [{ hf: [14, 18], hn: [-22, 18], l: -.14, h: 58, f: 0 }, { hf: [50, 2], hn: [-20, 36], l: .12, h: 60, f: 0 }],
   energex: [{ hf: [16, 20], hn: [-22, 16], l: -.14, h: 58, f: 0 }, { hf: [49, -8], hn: [-18, 34], l: .12, h: 60, f: 1 }],
@@ -2385,7 +2439,8 @@ function stepFire() {
   // then bring the lights down, most of all in the middle, so the menu always wins
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; const dim = clamp(c.d - flare * .12, 0, .9); g.fillStyle = `rgba(5,8,16,${dim})`; g.fillRect(0, 0, w, h); const vg = g.createRadialGradient(w / 2, h * .56, Math.min(w, h) * .1, w / 2, h * .5, Math.hypot(w, h) * .56); vg.addColorStop(0, 'rgba(5,8,16,.3)'); vg.addColorStop(.5, 'rgba(5,8,16,.08)'); vg.addColorStop(1, 'rgba(3,5,10,.72)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
 }
-bust('allan', 0); // on the poster, not in the ring yet
+if (PROG.allan) { const sc = document.querySelector('.card.soon'); if (sc) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = 'allan'; b.innerHTML = '<canvas id="bust-allan" width="230" height="230"></canvas><b>Allan</b><i></i>'; sc.replaceWith(b); } }
+bust('allan', 0); // on the poster until you beat him in Arcade
 let sized = '';
 function stepBusts() {
   if (!makeIn.hidden && fireC.parentNode !== makeIn) makeIn.prepend(fireC); else if (makeIn.hidden && fireC.parentNode === makeIn) $('#menu').prepend(fireC);
@@ -2413,7 +2468,7 @@ function wipe(f) { // a slash across the screen, with the fight behind it
   if (busy) return; const w = $('#wipe'); if (still.matches) return f(); w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); Snd.play('whiffH'); busy = true; setTimeout(() => { busy = false; f(); }, 260); setTimeout(() => { w.hidden = true; w.classList.remove('go'); }, 640);
 }
 function quick() { // shuffle the lot, land on a match-up, go
-  if (busy) return; mode = 'cpu'; const ids = Object.keys(CHARS), any = L => L[Math.random() * L.length | 0], deal = () => { const a = any(ids); return [a, any(ids.filter(q => q !== a)), any(AREN.slice(1))]; }, end = deal(); let n = 0;
+  if (busy) return; mode = 'cpu'; const ids = roster(), any = L => L[Math.random() * L.length | 0], deal = () => { const a = any(ids); return [a, any(ids.filter(q => q !== a)), any(AREN.slice(1))]; }, end = deal(); let n = 0;
   duo = end; go('set'); $('#menu').classList.add('roll'); $('#rollto').textContent = ''; busy = true;
   const land = () => { duo = bout = end; menu(); [0, 1].forEach(k => bust(end[k], 4, -1, $(k ? '#vfoe' : '#vme'), 40)); $('#menu').classList.add('landed'); $('#rollto').textContent = Stage.ALL[end[2]].name; Snd.play('hitH'); setTimeout(() => { busy = false; wipe(() => { begin(); duo = null; $('#menu').classList.remove('roll', 'landed'); }); }, 850); };
   const spin1 = () => { if (++n > 13 || still.matches) return land(); duo = deal(); faceOff(); Snd.play('move'); setTimeout(spin1, 45 + n * 6); }; spin1();
@@ -2422,7 +2477,7 @@ function choose(m) { mode = m; go('pick'); }
 function back() { if (busy) return; Snd.play('move'); if (step_ === 'set') go('pick', 'foe'); else if (step_ === 'pick' && who === 'foe') go('pick'); else if (step_ === 'pick' && mode === 'online' && lobbied) Net.open(); else go('home'); }
 function took(id) { // a tap on a card
   Snd.init(); Snd.play('move');
-  if (who === 'me') { if (rival === id) rival = pick !== id ? pick : 'any'; pick = id; save(); if (mode === 'online') { menu(); return Net.open(); } return go('pick', 'foe'); }
+  if (who === 'me') { if (rival === id) rival = pick !== id ? pick : 'any'; pick = id; save(); if (mode === 'online') { menu(); return Net.open(); } if (mode === 'arcade') return startLadder(); return go('pick', 'foe'); }
   if (id === pick) return go('pick'); rival = id; save(); go('set');
 }
 const [tourC, tourG] = mk(640, 360); let tt = 0; // the real stage, live, with the camera wandering up and down it
@@ -2440,16 +2495,16 @@ const BIG = [{ id: 0, t: 0, h: null }, { id: 0, t: 0, h: null }], locked = k => 
 const bigs = () => duo ? duo : step_ === 'set' ? [pick, rival] : who === 'me' ? [tapped || hot || pick, null] : [pick, tapped || (hot !== pick && hot) || fpick];
 function faceOff() {
   const V = document.querySelectorAll('.vcard'); bigs().slice(0, 2).forEach((id, k) => { const B = BIG[k], c = $(k ? '#vfoe' : '#vme'); const lk = !!id && id !== 'any' && !duo && locked(k); if (lk && (B.h === null || B.id !== id)) { B.h = still.matches ? 40 : 0; if (B.id === id && still.matches) bust(id, 4, -1, c, 40); } else if (!lk) B.h = null; if (B.id === id && B.m === mode) return; B.id = id; B.m = mode; B.t = -2; const blank = !id, any = id === 'any';
-    V[k].querySelector('b').textContent = blank ? 'Opponent' : nameOf(id); V[k].style.setProperty('--c', BG[id] || '#565560'); if (k) V[1].querySelector('u').textContent = mode === 'online' ? 'Online' : 'CPU'; V[k].classList.toggle('none', blank); V[k].classList.toggle('any', any || blank);
+    V[k].querySelector('b').textContent = blank ? 'Opponent' : nameOf(id); V[k].style.setProperty('--c', BG[id] || '#565560'); if (k) V[1].querySelector('u').textContent = mode === 'online' ? 'Online' : mode === 'duo' ? 'Player 2' : 'CPU'; V[k].classList.toggle('none', blank); V[k].classList.toggle('any', any || blank);
     if (blank || any) { const g = c.getContext('2d'); g.clearRect(0, 0, 340, 230); g.fillStyle = blank ? '#8d7a9c' : '#ffd23f'; g.font = `150px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 170, 112); } else if (duo) { const g = c.getContext('2d'); g.clearRect(0, 0, 340, 230); g.drawImage($('#bust-' + id), 55, 0); } else bust(id, 4, -1, c, B.h);
     if (!duo) { c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap'); } });
 }
 function menu() {
   const second = who === 'foe' && step_ === 'pick', F_ = tapped && second ? tapped : fpick; if (!thumbs) { thumbs = true; for (const id in BUST) bust(id, CHARS[id] ? 0 : 4); }
-  document.querySelectorAll('.card:not(.soon)').forEach(b => { const id = b.dataset.id, me = second && id === pick, foe = second && !me && id === F_; b.classList.toggle('me', me); b.classList.toggle('foe', foe); b.setAttribute('aria-pressed', me || foe); b.querySelector('i').textContent = me ? 'You' : foe ? 'CPU' : ''; });
+  document.querySelectorAll('.card:not(.soon)').forEach(b => { const id = b.dataset.id, me = second && id === pick, foe = second && !me && id === F_; b.classList.toggle('me', me); b.classList.toggle('foe', foe); b.setAttribute('aria-pressed', me || foe); b.querySelector('i').textContent = me ? (mode === 'duo' ? 'P1' : 'You') : foe ? (mode === 'duo' ? 'P2' : 'CPU') : ''; const lv = mastery(id); let sb = b.querySelector('.mst'); if (lv && !sb) { sb = document.createElement('s'); sb.className = 'mst'; b.appendChild(sb); } if (sb) sb.textContent = lv ? 'LV ' + lv : ''; });
   $('#ask').textContent = step_ === 'set' ? 'Pick your stage' : second ? mode === 'train' ? 'Pick who to train on' : 'Now pick your opponent' : 'Pick your fighter'; $('#any').style.visibility = second ? 'visible' : 'hidden';
   if (arena !== 'any') { Stage.id = arena; Snd.stage(arena); }
-  $('#ststage b').textContent = placeOf(arena); $('#stlevel b').textContent = LEVELS[level]; $('#stlevel').hidden = mode === 'train'; if (drawn !== arena) { drawn = arena; $('#ststage .pips').innerHTML = AREN.map(k => `<i${k === arena ? ' class="on"' : ''}></i>`).join(''); } if (step_ === 'set') { reel($('#streel'), toStage); tour(); }
+  $('#ststage b').textContent = placeOf(arena); $('#stlevel b').textContent = LEVELS[level]; $('#stlevel').hidden = mode === 'train' || mode === 'duo'; if (drawn !== arena) { drawn = arena; $('#ststage .pips').innerHTML = AREN.map(k => `<i${k === arena ? ' class="on"' : ''}></i>`).join(''); } if (step_ === 'set') { reel($('#streel'), toStage); tour(); }
   faceOff();
   document.querySelectorAll('[data-snd]').forEach(b => { const on = Snd.opt[b.dataset.snd]; b.setAttribute('aria-pressed', on); b.textContent = (b.dataset.snd === 'music' ? 'Music ' : 'Sound ') + (on ? 'on' : 'off'); });
 }
@@ -2458,8 +2513,10 @@ const goBig = () => { // Android: fill the screen and turn it sideways. iPhones 
   const d = document.documentElement; if (!touch || !d.requestFullscreen) return;
   try { Promise.resolve(document.fullscreenElement || d.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
 };
-function begin() { let [a, b, g] = bout || [pick, rival, arena]; if (g === 'any') g = anyStage(); goBig(); letGo(); Snd.init(); save(); Stage.id = g; Snd.stage(g); newMatch(a, mode === 'train' ? -1 : level, false, b); paused = false; show(null); Snd.music(G.vs ? 'versus' : true, true); if (document.activeElement) document.activeElement.blur(); }
-function home() { document.body.classList.remove('watching'); $('#again').hidden = false; paused = false; $('#pausebtn').textContent = 'Pause'; flare = .9; sized = ''; newMatch('ricky', 1, true); bout = null; show('menu'); go('home'); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
+const ALTL = {}, hue = (h, d) => { const n = parseInt(h.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const a = [[r, g, b], [b, r, g], [g, b, r]][d]; return '#' + a.map(v => v.toString(16).padStart(2, '0')).join(''); };
+const altLook = id => ALTL[id] || (ALTL[id] = { ...LOOK[id], top: LOOK[id].top.map(c => hue(c, 1)), leg: LOOK[id].leg.map(c => hue(c, 2)), pal: [...LOOK[id].pal, ...LOOK[id].top.map(c => hue(c, 1)), ...LOOK[id].leg.map(c => hue(c, 2))] });
+function begin() { let [a, b, g] = bout || [pick, rival, arena]; if (g === 'any') g = anyStage(); goBig(); letGo(); Snd.init(); save(); Stage.id = g; Snd.stage(g); newMatch(a, mode === 'train' ? -1 : mode === 'arcade' && LAD ? LAD.lv[LAD.i] : mode === 'daily' && DAY ? DAY.lv : mode === 'duo' ? 1 : level, false, b); G.duo = mode === 'duo' ? 1 : 0; G.twist = mode === 'daily' && DAY ? DAY.tw : null; G.arcade = mode === 'arcade' && !!LAD; if (G.twist) banner(DAY.name.toUpperCase(), '#ffd23f', 140, 0); if (G.arcade && LAD.list[LAD.i] === 'allan') { F[1].hp = F[1].red = F[1].C.hp = Math.round(CHARS.allan.hp * 1.1); } for (const f of F) { f.mst = mastery(f.id); if ((f.side === G.me && f.mst && PROG.alt) || (f.side && F[0].id === f.id)) { f.alt = 1; f.L = altLook(f.id); } } paused = false; show(null); Snd.music(G.vs ? 'versus' : true, true); if (document.activeElement) document.activeElement.blur(); }
+function home() { if (unlockedNow) { location.reload(); return; } LAD = null; DAY = null; document.body.classList.remove('watching'); $('#again').hidden = false; paused = false; $('#pausebtn').textContent = 'Pause'; flare = .9; sized = ''; newMatch('ricky', 1, true); bout = null; show('menu'); go('home'); if (Snd.live) Snd.music('menu', true); else Snd.music(false); }
 // browsers keep a page silent until the first tap, click or key, so the select theme starts on that
 // so the first thing you see is a title screen: that one tap brings the music in and the fighters with it
 let onEnter = null; function enter() { if (!gate.contains('gate')) return; gate.remove('gate'); $('#start').hidden = true; flare = 1; Snd.init(); Snd.music('menu'); if (onEnter) onEnter(); }
@@ -2467,7 +2524,20 @@ $('#start').addEventListener('click', enter); addEventListener('keydown', e => {
 for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (!$('#menu').hidden || !$('#online').hidden) { Snd.init(); Snd.music('menu'); } });
 document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden));
 function pause(on, by) { if (G && G.net) { if (!by || G.phase === 'over') return; letGo(); for (const k in held) held[k] = 0; if (on) $('#moves').innerHTML = moves(F[G.me].id); $('#pause .home').textContent = 'Leave game'; $('#livenote').hidden = false; show(on ? 'pause' : null); return; } $('#pause .home').textContent = 'Quit to menu'; $('#livenote').hidden = true; if (on === paused || !G || G.demo || G.phase === 'over') return; paused = on; for (const k in held) held[k] = 0; letGo(); if (!on) Snd.init(); if (on) { $('#moves').innerHTML = moves(F[G.me].id); } show(on ? 'pause' : null); Snd.music(on ? false : G.vs ? 'versus' : true); }
-function result() { const w = G.last, won = w.side === G.me; const W = !!(G.net && G.net.watch); $('#again').disabled = false; $('#again').hidden = W; $('#onlinenote').hidden = !W; if (W) $('#onlinenote').textContent = 'Stick around. If they go again, it starts here by itself.'; $('#over .home').textContent = G.net ? 'Back to lobby' : 'Change fighter'; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = W ? G.net.names[w.side] + ' took it ' + w.wins + ' rounds to ' + w.foe.wins + '.' : won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : G.net ? G.net.names[w.side] + ' took this one. Settle the score?' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); show('over'); }
+function result() { const w = G.last, won = w.side === G.me; const W = !!(G.net && G.net.watch); $('#again').disabled = false; $('#again').hidden = W; $('#onlinenote').hidden = !W; if (W) $('#onlinenote').textContent = 'Stick around. If they go again, it starts here by itself.'; $('#over .home').textContent = G.net ? 'Back to lobby' : 'Change fighter'; $('#over h2').textContent = w.L.name[0] + w.L.name.slice(1).toLowerCase() + ' wins!'; $('#over q').textContent = G.line || ''; $('#over p').textContent = W ? G.net.names[w.side] + ' took it ' + w.wins + ' rounds to ' + w.foe.wins + '.' : won ? 'You took it ' + F[G.me].wins + ' rounds to ' + F[1 - G.me].wins + '.' : G.net ? G.net.names[w.side] + ' took this one. Settle the score?' : 'The CPU took this one. Settle the score?'; Snd.tempo(1); afterMatch(w, won, W); show('over'); }
+let unlockedNow = false;
+function afterMatch(w, won, W) { // the grade, the scores that last, and what comes next
+  const me = F[G.me], S = G.stats || {}, rep_ = $('#report'), lad = $('#ladder'), again = $('#again'), P = $('#over p'); lad.hidden = true; rep_.hidden = !!W; again.textContent = G.net ? 'Rematch' : 'Rematch'; $('#over .home').textContent = G.net ? 'Back to lobby' : G.arcade ? 'Quit arcade' : 'Change fighter';
+  if (G.duo) P.textContent = (w.side ? 'Player 2' : 'Player 1') + ' took it ' + w.wins + ' rounds to ' + w.foe.wins + '.';
+  if (!W) { $('#grade').textContent = G.duo ? '' : gradeOf(won); const rows = [['Best combo', (S.best || 0) + ' hits'], ['Strings landed', S.strings || 0], ['Perfect links', S.perfect || 0], ['Health left', Math.round(me.hp / me.C.hp * 100) + '%']]; $('#facts').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); $('#tip').textContent = G.duo ? '' : tipOf(); }
+  if (won && !G.net && !G.duo && G.level >= 0) { PROG.wins[me.id] = (PROG.wins[me.id] || 0) + 1; keep(); }
+  if (G.net && !W) { const nm = G.net.names[1 - G.me] || 'them', r = PROG.rivals[nm] || (PROG.rivals[nm] = [0, 0]); r[won ? 0 : 1]++; keep(); P.textContent += ' ' + (r[0] > r[1] ? `You lead ${nm} ${r[0]} to ${r[1]}.` : r[0] < r[1] ? `${nm} leads you ${r[1]} to ${r[0]}.` : `You and ${nm} are level at ${r[0]} all.`); }
+  if (G.twist && DAY) { if (won) { const sc = dailyScore(), best = Math.max(PROG.daily[DAY.key] || 0, sc); PROG.daily[DAY.key] = best; keep(); P.textContent = `Daily score ${sc.toLocaleString()}. Your best today: ${best.toLocaleString()}.`; } else P.textContent = 'Today: ' + DAY.name + '. Win it to post a score.'; again.textContent = 'Try again'; }
+  if (G.arcade && LAD) { if (won) LAD.i++; const done = LAD.i >= LAD.list.length, nm = id => CHARS[id] ? LOOK[id].name[0] + LOOK[id].name.slice(1).toLowerCase() : id;
+    lad.innerHTML = LAD.list.map((id, i) => `<li class="${i < LAD.i ? 'done' : i === LAD.i ? 'now' : ''}">${i + 1}. ${nm(id)}${i === LAD.list.length - 1 ? ' (boss)' : i === LAD.list.length - 2 ? ' (rival)' : ''}</li>`).join(''); lad.hidden = false;
+    if (done) { const beat = LAD.list.at(-1) === 'allan'; if (beat && !PROG.allan) { PROG.allan = true; unlockedNow = true; keep(); P.textContent = 'You beat Allan in his own shed. Allan is now a playable fighter.'; } else P.textContent = 'Arcade cleared with ' + nm(LAD.me) + '!'; PROG.arcade = PROG.arcade || {}; PROG.arcade[LAD.me] = 1; keep(); again.textContent = 'Arcade again'; LAD.done = 1; }
+    else again.textContent = won ? `Next fight (${LAD.i + 1} of ${LAD.list.length})` : 'Try again'; }
+}
 function moves(id) {
   const n = CHARS[id].names;
   const k = document.body.classList.contains('padon') ? { P: '□', K: '✕', S: '○', X: '△ or R2', T: 'L1', B: 'R1' } : touch ? { P: 'Punch', K: 'Kick', S: 'Special', X: 'Super', T: 'Grab', B: 'Block' } : { P: 'J', K: 'K', S: 'L', X: 'O or Space', T: 'U', B: 'I' };
@@ -2477,13 +2547,13 @@ function moves(id) {
     + '<br>' + sec('Combos', [['Air start', seq(`Jump, ${k.K}`, `${k.P} x3`)], ['Send it (launches)', `${k.P} x3, ${k.K}`], ['Four on the floor (knocks away)', `${k.P} x2, ${k.K} x2`], ['Quick smoko (stuns)', `${k.P}, ${k.K} x2`], ['Boots and all (big bounce)', `${k.K} x2, ${k.P} x2`], ['Extend it', `Super or rage straight after a hit that leaves them reeling or launched (not one that knocks them away), then attack again while they're in the air`], ['Basic', `${k.P} x3, then ${k.S}`], ...(n.volt ? [['Wired up', seq(`← + ${k.P}`, `${k.P} x3`)], ['Board meeting', seq(`→ + ${k.P}`, `${k.P} x2`, `↓ + ${k.K}`)], ['Lightning storm (up to 3, each throws them further)', `Wave dash, ${k.P}, → →, ${k.P}, → →, ${k.P}`], ['Storm finish', seq('Wave dash', k.P, `${k.P}`)]] : []), ['Kick rush', `${k.K} x4`], ['Launch combo', seq(`↓ + ${k.P}`, `${k.P} x3`, k.K)], ['Launch out of punches', seq(`${k.P} x2`, `↓ + ${k.P}`, `${k.P} x2`, `${k.K} x2`)], ['Knockdown', seq(k.P, k.P, `↓ + ${k.K}`)], [alt + ' finish', seq(`${k.P} x3`, `← + ${k.S}`, ...(n.follow ? [k.P] : []))], [n.spin + ' finish', seq(`${k.P} x3`, `→ + ${k.S}`)], ['Big one (full gauge)', seq(`${k.P} x3`, k.S, k.X)]]) + '</div>';
 }
 document.querySelectorAll('.card:not(.soon)').forEach(b => b.addEventListener('click', () => { if (busy) return; Snd.init(); if (who === 'foe' && b.dataset.id === pick) return took(b.dataset.id); Snd.play('chosen'); { const v = 'v' + CHARS[b.dataset.id].v; setTimeout(() => Snd.play(v), 190); } tapped = b.dataset.id; faceOff(); chosen(b, () => took(b.dataset.id), who === 'foe' ? 720 : 520); })); $('#any').addEventListener('click', () => { if (!busy) { Snd.init(); Snd.play('chosen'); took('any'); } });
-const tapMode = (q, f) => $(q).addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($(q), f); }); tapMode('#cpu', () => choose('cpu')); tapMode('#train', () => choose('train')); $('#cog').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); go('opts'); }); $('#quick').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($('#quick'), quick); });
+const tapMode = (q, f) => $(q).addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($(q), f); }); tapMode('#cpu', () => choose('cpu')); tapMode('#arcade', () => choose('arcade')); tapMode('#duo', () => choose('duo')); tapMode('#daily', startDaily); tapMode('#train', () => choose('train')); $('#cog').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); go('opts'); }); $('#quick').addEventListener('click', () => { if (busy) return; Snd.init(); Snd.play('move'); chosen($('#quick'), quick); });
 document.querySelectorAll('.sback').forEach(b => b.addEventListener('click', back)); addEventListener('keydown', e => { if (e.code === 'Escape' && !$('#menu').hidden && !gate.contains('gate') && step_ !== 'home' && !busy) { e.preventDefault(); back(); } });
 const spin = (q, f) => { for (const b of document.querySelectorAll(q + ' button')) b.addEventListener('click', () => { Snd.init(); Snd.play('move'); f(+b.dataset.d); save(); menu(); }); $(q + ' .mid0').addEventListener('click', () => $(q + ' [data-d="1"]').click()); };
 $('#ststage canvas').addEventListener('click', () => $('#ststage [data-d="1"]').click()); spin('#ststage', d => { const c = $('#ststage'); c.classList.remove('nx', 'pv'); void c.offsetWidth; c.classList.add(d > 0 ? 'nx' : 'pv'); arena = AREN[(AREN.indexOf(arena) + d + AREN.length) % AREN.length]; }); spin('#stlevel', d => { level = (level + d + 3) % 3; });
 document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const asleep = !Snd.live; Snd.init(); if (!asleep || !Snd.opt[b.dataset.snd]) Snd.set(b.dataset.snd, !Snd.opt[b.dataset.snd]); save(); menu(); }));
 if (!document.documentElement.requestFullscreen) $('#full').hidden = true;
-$('#go').addEventListener('click', () => { Snd.init(); wipe(begin); }); $('#again').addEventListener('click', () => { if (!G.net) return begin(); if (Net.on) { $('#again').disabled = true; Net.on.again(); } }); $('#resume').addEventListener('click', () => pause(false, 1)); $('#pausebtn').addEventListener('click', () => pause(true, 1));
+$('#go').addEventListener('click', () => { Snd.init(); wipe(begin); }); $('#again').addEventListener('click', () => { if (!G.net && mode === 'arcade' && LAD) return LAD.done ? startLadder() : ladderFight(); if (!G.net && mode === 'daily' && DAY) return wipe(begin); if (!G.net) return begin(); if (Net.on) { $('#again').disabled = true; Net.on.again(); } }); $('#resume').addEventListener('click', () => pause(false, 1)); $('#pausebtn').addEventListener('click', () => pause(true, 1));
 document.querySelectorAll('.home').forEach(b => b.addEventListener('click', () => { if (G.net) return Net.leave(); const again = !$('#over').hidden, m = mode; home(); if (again) choose(m); }));
 $('#full').addEventListener('click', () => { const d = document; try { (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} });
 addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
@@ -2519,6 +2589,7 @@ function padMoveTo(box, dx, dy) { // to the nearest thing in that direction
 function padTick() {
   requestAnimationFrame(padTick); let all = []; try { all = navigator.getGamepads ? [...navigator.getGamepads()].filter(q => q && q.connected !== false) : []; } catch (e) {}
   if (!all.length) { if (GP.on) { GP.on = false; GP.x = GP.y = 0; GP.b = []; padMode(false); if (G && !G.demo && !G.net && G.phase !== 'over') pause(true, 1); } return; } // it died or got unplugged mid-fight: hold everything
+  if (G && G.duo && !G.demo && gate && !gate.contains('gate') && !padPanel()) { const P_ = all.sort((a, b) => a.index - b.index).map(readPad); const slots = P_.length >= 2 ? [0, 1] : [1]; slots.forEach((side, n) => { const q = P_[n], was = DP[side].b; DP[side].x = q.x; DP[side].y = q.y; DP[side].b = q.b; if (!paused) for (const i in GPK) if (q.b[i] && !was[i]) pressDuo(side, GPK[i]); if (q.b[9] && !was[9]) pause(!paused, 1); }); GP.on = true; padMode(true); return; }
   const R_ = all.map(q => [q, readPad(q)]), busy_ = R_.find(([, q]) => q.b.some(Boolean) || q.x || q.y); if (busy_ && busy_[0].index !== GP.id) { GP.id = busy_[0].index; GP.b = []; }
   const [gp, q] = R_.find(([e]) => e.index === GP.id) || R_[0], was = GP.b, hit = i => q.b[i] && !was[i], px = GP.x, py = GP.y; GP.x = q.x; GP.y = q.y; GP.b = q.b; GP.on = true; const any = q.b.some((v, i) => v && !was[i]) || ((q.x || q.y) && !(px || py)); if (any) { padMode(true); if (G && G.vs && !paused) G.vsSkip = 1; }
   if (!gate.contains('gate')) { if (any) Snd.init(); } else { if (hit(0) || hit(1) || hit(2) || hit(3) || hit(9)) enter(); GP.wait = performance.now() + 250; return; }
