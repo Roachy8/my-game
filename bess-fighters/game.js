@@ -328,17 +328,20 @@ class Fighter {
 
 // ---------- combo strings: the same four for everyone, each ending in its own finisher ----------
 const FIN = {
-  PPPK: { s: 9, a: 5, r: 20, d: 84, hs: 0, bs: 17, box: [0, 118, 40, 190], K: 1, lv: 2, up: 1, call: 'SEND IT!' },
-  PPKK: { s: 10, a: 5, r: 19, d: 100, hs: 0, bs: 17, box: [0, 124, 40, 160], K: 1, lv: 2, kd: 1, vx: 7.4, vy: 7.6, call: 'FOUR ON THE FLOOR!' },
-  PKK: { s: 10, a: 5, r: 15, d: 82, hs: 40, bs: 16, box: [0, 120, 40, 160], K: 1, lv: 2, stun: 1, push: 1.2, call: 'QUICK SMOKO!' },
-  KKPP: { s: 11, a: 5, r: 19, d: 106, hs: 0, bs: 18, box: [0, 118, 0, 176], k: ['lp3', 'lp4'], lv: 2, kd: 1, vx: 1.4, vy: 10.4, call: 'BOOTS AND ALL!' }
+  PPPK: { s: 9, a: 5, r: 20, d: 84, hs: 0, bs: 17, box: [0, 118, 40, 190], k: ['hk0', 'sp'], lv: 2, up: 1, call: 'SEND IT!' },
+  PPKK: { s: 10, a: 5, r: 19, d: 100, hs: 0, bs: 17, box: [0, 124, 40, 160], k: ['jmk0', 'jmk'], twirl: 1, lv: 2, kd: 1, vx: 7.4, vy: 7.6, call: 'FOUR ON THE FLOOR!' },
+  PKK: { s: 10, a: 5, r: 15, d: 82, hs: 40, bs: 16, box: [0, 120, 40, 160], k: ['mk0', 'bt'], lv: 2, stun: 1, push: 1.2, call: 'QUICK SMOKO!' },
+  KKPP: { s: 11, a: 5, r: 19, d: 106, hs: 0, bs: 18, box: [0, 118, 0, 176], k: ['lp3', 'lp4'], lv: 2, kd: 1, vx: 1.4, vy: 10.4, bounce: 1, call: 'BOOTS AND ALL!' }
 }, NEXT = { PP: 'MP', PPP: 'HP', PPK: 'MK', PK: 'MK', KK: 'MK', KKP: 'MP', KKK: 'HK' };
 const string = (f, k) => { const q = (f.seq || '') + k; return (!f.crouch || f.foe.st === 'kd') && (FIN[q] || NEXT[q]) ? '#' + q : null; };
+// someone in the air gets hit from below: rising punch, a knee, or both fists over the top on a heavy
+const upw = (f, mv, key) => { const o = f.foe; if (!(o.st === 'kd' && o.y > 40 && f.ground) || mv.sp || mv.air || !mv.k) return mv; const pk = ['pkt', 'pktF', 'cpkt'].includes(mv.k[0]) ? mv.k[0] : null;
+  const [a, b] = key === 'K' ? ['mk0', 'mk0'] : mv.lv === 2 ? ['mUp', 'bigDn'] : ['chp0', 'chp']; return { ...mv, k: pk ? [pk, b] : [a, b], upw: 1 }; };
 function stringOn(f, c) { // the next hit of a string, stepping in so it always reaches
   const m = f.mv, q = c.slice(1), T = normals(f.id); if (!(f.st === 'atk' && m && !m.sp && !m.grab && f.touched && f.t >= m.s + 2 && f.t <= m.s + m.a + 10)) return;
   const e = FIN[q], mv = e ? { ...e, k: e.k || T.HK.k, ...(f.id === 'arbess' ? { pm: [null, 'SIGNED OFF'] } : {}) } : T[NEXT[q]], n = (f.chain || 0) + 1, hand = !e && !mv.item && LIMB[mv.k.at(-1)]; let use = mv;
   if (hand) { const bag = POCKET[f.id].filter(q => !(f.used || []).includes(q)), it = bag[MX.random() * bag.length | 0]; f.used = [it, ...(f.used || [])].slice(0, 4); use = { ...mv, item: it, hand, k: [hand === 'wF' ? 'pktF' : 'pkt', mv.k.at(-1)] }; }
-  f.want = f.tap = null; f.start(use, q); f.chain = n; f.seq = q; f.vx = f.face * clamp((Math.abs(f.foe.x - f.x) - 64) / 4.5, 0, 8);
+  if (!e) use = upw(f, use, q.at(-1)); f.want = f.tap = null; f.start(use, q); f.chain = n; f.seq = q; f.vx = f.face * clamp((Math.abs(f.foe.x - f.x) - 64) / 4.5, 0, 8);
   if (e) { Snd.play('v' + f.C.v); f.finT = 1; }
 }
 // a long combo should look huge without ending the round by itself, so damage tapers once it has done its share. Rage arts keep their own fixed total
@@ -434,7 +437,7 @@ function tryAct(f) {
   if (c[0] === '#') return stringOn(f, c);
   if (c[0] === '^') { // they're in the air: come straight out of the launcher and start a fresh string on them
     const m = f.mv; if (f.st !== 'atk' || !m || !m.up || !f.touched) { f.want = null; return; } if (f.t < m.s + 8) { if (f.tap) f.tap.t = tick; return; }
-    const k = c[1], T = normals(f.id); go(T[k === 'P' ? 'LP' : 'MK'], k); f.chain = 1; f.seq = k; f.vx = f.face * clamp((Math.abs(f.foe.x - f.x) - 62) / 4, 0, 8); return;
+    const k = c[1], T = normals(f.id); go(upw(f, T[k === 'P' ? 'LP' : 'MK'], k), k); f.chain = 1; f.seq = k; f.vx = f.face * clamp((Math.abs(f.foe.x - f.x) - 62) / 4, 0, 8); return;
   }
   if (c === 'follow') { // the punch waits for the leg to come through, so an early press is never lost
     const m = f.st === 'atk' && f.mv; if (!m || !m.sweep) f.want = f.tap = null; else if (f.t >= m.s + m.a + 2 && f.t <= m.s + m.a + 17) { go(sp, c); f.foe.elec = 0; } else if (f.tap) f.tap.t = tick; return;
@@ -453,7 +456,7 @@ function tryAct(f) {
   const m = f.mv; if (f.st === 'atk' && m && !m.sp && !m.air && !m.grab && f.touched && f.t >= m.s + 2 && f.t <= m.s + m.a + 9 && (mv.lv > m.lv || (mv.lv === 0 && m.lv === 0 && (f.chain || 0) < 3))) {
     const n = (f.chain || 0) + 1, hand = !mv.item && LIMB[mv.k.at(-1)]; let use = mv;
     if (hand) { const bag = POCKET[f.id].filter(q => !(f.used || []).includes(q)), it = bag[MX.random() * bag.length | 0]; f.used = [it, ...(f.used || [])].slice(0, 4); use = { ...mv, item: it, hand, k: [mv.cr ? 'cpkt' : hand === 'wF' ? 'pktF' : 'pkt', mv.k.at(-1)] }; } // never one of the last four
-    const q = f.seq || ''; go(use, nm); f.chain = n; f.seq = f.crouch || !q ? '' : q + nm.at(-1);
+    const q = f.seq || ''; go(upw(f, use, nm.at(-1)), nm); f.chain = n; f.seq = f.crouch || !q ? '' : q + nm.at(-1);
   }
 }
 
@@ -462,6 +465,8 @@ const hurt = f => f.st === 'down' ? f.face > 0 ? [-92, 16, 0, 34] : [-16, 92, 0,
 function overlap(ax, fc, bx, f) { const x0 = Math.min(ax + fc * bx[0], ax + fc * bx[1]), x1 = Math.max(ax + fc * bx[0], ax + fc * bx[1]), h = hurt(f); return x1 > f.x + h[0] && x0 < f.x + h[1] && bx[3] > h[2] && bx[2] < h[3]; }
 // rage arts all hit equally hard: 40% of whatever health the opponent has when it lands, plus 50. RW is what each finisher's hits add up to, so they share that total out
 const rageHurt = hp => Math.round(50 + hp * .4), RW = { cheap: 384, banh: 374, cruise: 384, bike: 372, roast: 354, smash: 384, install: 384, crew: 374, fryer: 374, plane: 374, bush: 374, chun: 374 };
+// how a body goes up: a spin off the big kicks, folded over a body shot, otherwise the plain tumble
+const air_ = (m, a, d) => m.spin || m.twirl || (m.kd && (m.vx || 0) >= 5) ? 'spin' : !m.kd && !m.up && (m.lv || 0) >= 1 && !m.shot && a.ground && d.y < 90 && a.combo % 2 ? 'fold' : 'air';
 function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (m.lunge && human(d) && (d.late || (d.st === 'atk' && (d.guard || [1, 4].includes(d.dir))))) { d.late = 0; G.late = tick; }
   if (d.dead) return false;
@@ -476,7 +481,7 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   const still_ = human(d) && !G.demo && ['idle', 'block'].includes(d.st) && d.dir === 5 && !d.crouch && !m.low && !(d.tap && tick - d.tap.t <= 13) && !d.want; // no stick, no buttons: hands come up by themselves, only now
   const holding = [1, 4].includes(d.dir) || d.ai.block > 0 || d.guard || still_;
   if (guardable && holding && !d.open && !m.nab && (d.guard || (m.low ? d.crouch : m.oh ? !d.crouch : true))) {
-    d.set('block', { stun: m.bs, low: d.crouch }); d.vx = -a.face * (2.6 + (m.lv || 0) * 1.1); G.hitstop = 6; Snd.play('block'); parts.push({ k: 'guard', x: d.x + d.face * 26, y: py, f: d.face, l: 13, m: 13 }); spark(px, py, 2, 0); a.meter = Math.min(METER, a.meter + 2);
+    d.set('block', { stun: m.bs, low: d.crouch }); d.vx = -a.face * (2.6 + (m.lv || 0) * 1.1); G.hitstop = 6; for (const q of F) q.jolt0 = 0; d.jolt0 = 6; Snd.play('block'); parts.push({ k: 'guard', x: d.x + d.face * 26, y: py, f: d.face, l: 13, m: 13 }); spark(px, py, 2, 0); a.meter = Math.min(METER, a.meter + 2);
     if (m.sp === 3) { if (tick - (a.rChip ?? -999) > 90) { a.rChip = tick; d.hp = Math.max(1, d.hp - 25); } } // a blocked rage chips the same for everyone
     else if (m.chip) { d.hp = Math.max(1, d.hp - Math.round(m.d * .12)); }
     return true;
@@ -493,12 +498,12 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   const wind = counter && d.ground && !m.kd && !m.up && !m.cine && !(m.kdLast && last) && !(m.sp > 1); if (counter) pop(wind ? 'COUNTER! WINDED!' : 'COUNTER!', '#ffd23f', a.side);
   const lv = m.lv || 0; Snd.play(['hitL', 'hitM', 'hitH'][lv]); if (lv || MX.random() < .4) Snd.play('o' + d.C.v);
   if (d.side === G.me || lv === 2) buzz(d.side === G.me ? 18 + lv * 14 : 14);
-  G.hitstop = [5, 8, 11][lv] + (counter ? 3 : 0); G.shake = [2, 4, 7][lv]; d.flash = 4; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
+  const big = (!!m.call && !m.up) || m.sp > 1 || (a.combo >= 4 && !!(m.kd || m.stun) && !m.up); G.hitstop = (big ? 14 : m.up && a.combo > 1 ? 9 : Math.max(3, [3, 5, 7][lv] - (a.combo > 2 ? 1 : 0) - (a.combo > 5 ? 1 : 0))) + (counter ? 3 : 0); G.shake = big ? 8 : [2, 3, 5][lv]; if (big) G.kick = Math.max(G.kick || 0, .12); d.flash = 4; for (const q of F) q.jolt0 = 0; d.jolt0 = G.hitstop; spark(px, py, a.id === 'ricky' && m.sp ? 4 : 1, lv, a.face);
   d.face = -a.face || 1;
   if (lv === 2 || counter) { if (!m.ew) ring(px, py, counter ? '#ff5a3c' : a.C.col); shards(px, py, a.face, counter ? '#ff5a3c' : a.C.col, 9); G.kick = counter ? .16 : .08; if (d.ground) dust(d.x, 7); }
   if (m.pm) { if (m.pm[0]) pop(m.pm[0], a.C.col, a.side); Snd.play('clack'); parts.push({ k: 'stamp', x: px + a.face * 6, y: py - 12, vx: 0, vy: 0, g: 0, l: 30, m: 30, r: 0, t: m.pm[1], a: a.face * -.2 }); }
   if (m.item) { // the item does its job, bounces off and makes a mess
-    const I = ITEMS[m.item]; Snd.play(I.s); pop(I.l, a.C.col, a.side); a.itemGone = 1; parts.push({ k: 'item', x: px, y: py - 8, vx: a.face * rnd(1, 3.4), vy: -rnd(5, 7.5), g: .36, l: 52, m: 52, rt: 0, rv: a.face * rnd(.16, .3), it: m.item, f: a.face });
+    const I = ITEMS[m.item]; Snd.play(I.s); if (a.combo < 3) pop(I.l, a.C.col, a.side); a.itemGone = 1; parts.push({ k: 'item', x: px, y: py - 8, vx: -a.face * rnd(2.4, 4.6), vy: -rnd(7.5, 10), g: .36, l: 52, m: 52, rt: 0, rv: a.face * rnd(.16, .3), it: m.item, f: a.face });
     for (let i = 0; i < 14; i++) parts.push({ k: 'cof', x: px, y: py, vx: a.face * rnd(-2, 7), vy: rnd(-6, 1), g: .26, l: rnd(18, 34), m: 34, r: rnd(1.6, 3.6), c: I.c[i % 3] }); if (m.item === "camera") G.white = Math.max(G.white, 4);
   }
   if (a.id === 'terry' && !isShot && electric(a)) shock(d, px, py, a.face, m.volt ? m.best ? 3 : 2 : lv === 2 ? 1 : 0);
@@ -519,12 +524,12 @@ function strike(a, d, m, px, py, last) { // returns true if it made contact
   if (isShot && !m.al && !m.lob && a.id === 'song') { Snd.play('glitch'); for (let i = 0; i < 4; i++) parts.push({ k: 'bolt', x: px, y: py, a: rnd(0, 6.28), l: 14, m: 14, r: rnd(40, 78), c: i % 2 ? '#ffd23f' : '#58c8ff', s: rnd(0, 99) }); }
   if (isShot && a.id === 'terry' && m.sp === 3) filling(px, py, a.face, 10);
   if (isShot && !m.al && !m.lob) { boom(px, py, a, 1); if (a.id === 'terry' && m.sp < 3) { parts.at(-2).k === 'boom' && (parts.at(-2).gold = 1); parts.at(-1).c = '#ffd23f'; Snd.play('clang'); shards(px, py, a.face, '#ffd23f', 8); } }
-  if (d.hp > 0 && (lv === 2 || a.combo >= 3) && MX.random() < .5) MX.random() < .5 ? quip(a, 'hit', 80, false) : quip(d, 'hurt', 80, false);
+  if (d.hp > 0 && (lv === 2 || a.combo >= 3) && a.combo < 2 && MX.random() < .5) MX.random() < .5 ? quip(a, 'hit', 80, false) : quip(d, 'hurt', 80, false); // talk waits until the combo is over
   if (d.hp <= 0) { if (m.sp) G.fin = { by: a, l: 100 }; return ko(a, d, lv), true; }
   if (m.cine) { cine(a, d, m.cine); if (rg) { G.cine.left = a.rgAll - dm; G.cine.per = G.cine.left / RW[m.cine]; } return true; }
   if (lying) { d.otg = (d.otg || 0) + 1; d.set('kd'); d.y = 2; d.vy = 3.6; d.vx = a.face * 2; d.juggle = 9; dust(d.x, 8); pop('GROUND HIT', a.C.col, a.side); return true; }
-  if (juggling || !d.ground || m.kd || (m.kdLast && last)) { d.set('kd'); d.y = Math.max(d.y, 2); d.vy = juggling && !m.kd ? m.sp ? 4.6 : 5.6 : m.vy || 6; d.vx = a.face * (m.vx || 3); if (m.ew) { if (a.ew > 2) { d.juggle = 9; d.away = 1; if (Math.abs(d.x - a.x) < 200 && (d.x < 150 || d.x > STAGE_W - 150)) a.shove = 16; } } }
-  else if (m.up) { d.set('kd'); d.y = 2; d.vy = 11.2; d.vx = a.face * 1; d.juggle = 0; if (m.launch) pop(m.launch.toUpperCase() + '!', a.C.col, a.side); Snd.play('rise'); for (let i = 0; i < 6; i++) parts.push({ k: 'du', x: d.x + rnd(-20, 20), y: FLOOR, vx: rnd(-2, 2), vy: -rnd(1, 4), g: 0, l: 20, m: 20, r: rnd(3, 7) }); }
+  if (juggling || !d.ground || m.kd || (m.kdLast && last)) { d.set('kd'); d.y = Math.max(d.y, 2); d.vy = juggling && !m.kd ? (m.sp ? 4.6 : 5.6) * clamp(1 - (d.y - 60) / 90, .2, 1) : (m.vy || 6) * (juggling && !(m.sp > 1) ? clamp(1 - (d.y - 50) / 110, .45, 1) : 1); d.air = air_(m, a, d); if (m.bounce) d.bnc = 1; d.vx = a.face * (m.vx || 3); if (m.ew) { if (a.ew > 2) { d.juggle = 9; d.away = 1; if (Math.abs(d.x - a.x) < 200 && (d.x < 150 || d.x > STAGE_W - 150)) a.shove = 16; } } }
+  else if (m.up) { d.set('kd', { air: 'air' }); d.y = 2; d.vy = 10.2; d.vx = a.face * 1; d.juggle = 0; if (m.launch) pop(m.launch.toUpperCase() + '!', a.C.col, a.side); Snd.play('rise'); for (let i = 0; i < 6; i++) parts.push({ k: 'du', x: d.x + rnd(-20, 20), y: FLOOR, vx: rnd(-2, 2), vy: -rnd(1, 4), g: 0, l: 20, m: 20, r: rnd(3, 7) }); }
   else { const cr = d.crouch; if ((m.back || m.wire) && hs > 16) { d.elec = hs + 4; Snd.play('buzz'); } d.set('hit', { stun: wind ? 48 : hs, hitAt0: tick, how: wind || (m.puff && hs > 16) ? 'wnd' : cr ? 'chh' : m.low || (py < FLOOR - 40 && py > FLOOR - 92) ? 'hl' : 'hh' }); d.vx = a.face * (wind ? 1.6 : m.push || 3.2 + lv); if (wind) { Snd.play('o' + d.C.v); Snd.play('puff'); G.hitstop += 4; for (let i = 0; i < 7; i++) parts.push({ k: 'vp', x: d.x + d.face * 26, y: FLOOR - 118, vx: d.face * rnd(1, 3.6), vy: rnd(-1.4, .8), g: 0, l: 22, m: 22, r: rnd(4, 8), dr: .93 }); } }
   if (solo) { d.juggle = 9; d.away = 1; d.otg = 2; a.combo = 0; a.comboT = 0; a.hitN = 9; }
   if (d.x < 40 || d.x > STAGE_W - 40) a.vx = -a.face * (2 + lv * 1.2);
@@ -995,11 +1000,12 @@ function step(f) {
     case 'roll': { const n = 27; f.vx = f.face * f.rd * 7.6 * (1 - .55 * f.t / n); if (f.t % 6 === 1) dust(f.x, 2); if (f.rd > 0 && live && f.t > 4 && (human(f) ? f.tap && f.tap.k === 'P' && tick - f.tap.t <= 13 : f.wkD && f.t === 13)) { f.tap = null; f.face = Math.sign(o.x - f.x) || f.face; f.start(WAKE.D, 'dive'); Snd.play('v' + f.C.v); break; } if (f.t > n) f.set('idle'); break; }
     case 'getup': f.vx = 0; if (f.t > 17) { f.set('idle'); f.inv = 6; } break;
   }
+  if (f.st === 'kd' && !f.dead && !f.away && !G.cine && f.y > 96 && f.vy > 0) f.vy *= .55; // juggled: held down where the camera can keep them in view
   if (f.y > 0 && !['thrown', 'cine'].includes(f.st) && !(f.st === 'atk' && (f.mv.spin || (f.mv.devil && f.t < f.mv.s + f.mv.a + 3)))) {
     f.vy -= f.st === 'jump' || (f.st === 'atk' && f.mv.air) ? .63 : .56; f.y += f.vy;
     if (f.y <= 0) {
       f.y = 0;
-      if (f.st === 'kd') { if (f.vy < -6 && !f.bounced) { f.vy = 3; f.y = 1; f.bounced = 1; } else { f.set('down'); f.bounced = 0; } Snd.play('fall'); dust(f.x, 8); G.shake = Math.max(G.shake, 4); }
+      if (f.st === 'kd') { if (f.bnc && !f.bounced) { f.vy = 6.2; f.y = 1; f.bounced = 1; f.bnc = 0; f.air = 'spin'; dust(f.x, 16); ring(f.x, FLOOR - 4, '#ffffff'); G.shake = Math.max(G.shake, 9); Snd.play('slam'); } else if (f.vy < -6 && !f.bounced) { f.vy = 3; f.y = 1; f.bounced = 1; } else { f.set('down'); f.bounced = 0; f.bnc = 0; } Snd.play('fall'); dust(f.x, 8); G.shake = Math.max(G.shake, 4); }
       else if (f.st === 'jump' || (f.st === 'atk' && f.mv.air)) { f.hard = f.mv && f.mv.dive ? 15 : 3; f.set('land'); f.vx = 0; f.jatk = 0; Snd.play('land'); dust(f.x, 5); }
       f.vy = 0;
     }
@@ -1186,7 +1192,7 @@ function posed(f) {
     case 'block': return to(f.low ? PO.cbl : PO.bl, 3); case 'parry': return to(PO.pa, 2);
     case 'run': { const u = MX.sin(t * .42) * .5 + .5; return lerpPose(RUN[0], RUN[1], u); }
     case 'hit': { if (f.elec > 0 && f.t > 2) { const q = lerpPose(PO.jolt, PO.jolt, 0), j = n => MX.sin(tick * 2.7 + n * 2.1) * 3; q.x += j(0); q.hfx += j(1) * 1.4; q.hfy += j(2) * 1.6; q.hnx += j(3) * 1.4; q.hny += j(4) * 1.6; q.hd += j(5) * .02; return lerpPose(f.from, q, clamp((f.t - 2) / 4, 0, 1)); } if (f.how === 'wnd') { const q = lerpPose(PO.wnd, PO.wnd, 0), h = MX.sin(t * .42); q.l += h * .06; q.h -= h * 2.4; q.hd += h * .07; return t < f.stun - 8 ? lerpPose(f.from, q, snap(clamp(t / 4, 0, 1))) : lerpPose(q, S0, ease((t - f.stun + 8) / 8)); } const p = PO[f.how]; return t < f.stun * .5 ? to(p, 3) : lerpPose(p, f.how === 'chh' ? CR : S0, ease((t - f.stun * .5) / (f.stun * .5))); }
-    case 'kd': { const q = to(PO.air, 6); return q; } case 'thrown': return to(PO.air, 8); case 'down': { const q = to(PO.dn, 6); if (!f.dead && t > 20) q.hd += MX.sin(t * .09) * .06; return q; }
+    case 'kd': { if (f.air === 'fold' && !f.dead) { const q = to(PO.wnd, 4); q.r = -.5; return q; } const q = to(PO.air, 6); if (f.air === 'spin' && !f.dead) q.r = -Math.min(t, 40) * .2; return q; } case 'thrown': return to(PO.air, 8); case 'down': { const q = to(PO.dn, 6); if (!f.dead && t > 20) q.hd += MX.sin(t * .09) * .06; return q; }
     case 'roll': { const u = clamp(t / 27, 0, 1), q = t < 4 ? lerpPose(f.from, PO.rl, t / 4) : lerpPose(PO.rl, PO.rl, 0); if (t >= 4) { q.r = f.rd * Math.PI * 2 * clamp((t - 3) / 21, 0, 1); q.dy = -Math.max(0, -80 * MX.cos(q.r + .95) - 10); if (u > .88) { const v = lerpPose(PO.rl, S0, (u - .88) / .12); return v; } } return q; }
     case 'getup': return t < 10 ? lerpPose(PO.dn, PO.up, ease(t / 10)) : lerpPose(PO.up, S0, ease((t - 10) / 8));
     case 'throwing': if (f.id === 'james') return t < 5 ? to(PO.td0, 4) : t < 18 ? lerpPose(PO.td0, PO.td1, snap((t - 5) / 13)) : t < 30 ? lerpPose(PO.td1, PO.td2, snap(clamp((t - 18) / 4, 0, 1))) : lerpPose(PO.td2, S0, ease((t - 30) / 10));
@@ -1240,8 +1246,9 @@ function renderAl() { const A = G.al; if (!A) return; if (!paused) A.pose = pose
 const auraOf = f => f.rage && !f.dead ? (tick >> 2) % 3 === 0 ? '#ff3b2e' : (tick >> 2) % 3 === 1 ? '#ffb02e' : '#8c1420' : f.st === 'charge' || (f.mv && f.mv.sp > 1) ? f.C && tick % 4 < 2 && f.st === 'charge' ? '#ffffff' : f.C.col : INK;
 // close-ups redraw the fighters at full detail for whatever the camera can see, so zooming in never looks blocky
 const [clC] = mk(512, 288), clG = clC.getContext('2d', { willReadFrequently: true });
+const jolt = f => G.hitstop > 0 && f.jolt0 > 0 && !calm ? (tick % 2 ? 1 : -1) * (1 + 2 * Math.min(1, G.hitstop / f.jolt0)) : 0; // the one who got hit shakes, hard at first, then settling
 function closeUp(g, f, v) {
-  const k = 512 / v.w; clG.clearRect(0, 0, 512, 288); clG.save(); clG.translate((f.x - G.cam - v.x) * k, (FLOOR - f.y - v.y) * k); clG.scale(f.face * k * .95, k * .95); f.J = drawFigure(clG, f.L, f.pose, f.cloth); clG.restore();
+  const k = 512 / v.w; clG.clearRect(0, 0, 512, 288); clG.save(); clG.translate((f.x - G.cam + jolt(f) - v.x) * k, (FLOOR - f.y - v.y) * k); clG.scale(f.face * k * .95, k * .95); f.J = drawFigure(clG, f.L, f.pose, f.cloth); clG.restore();
   pixelate(clC, clG, f.L, auraOf(f), f.flash > 2 ? 0xffffffff : 0); g.drawImage(clC, 0, 0, 1280, 720);
 }
 const bufs = [mk(340, 300), mk(340, 300)].map(([c]) => [c, c.getContext('2d', { willReadFrequently: true })]);
@@ -1341,7 +1348,7 @@ function drawScene() {
   for (const f of F) if (f.st === 'atk' && f.mv.ride && f.t < f.mv.s + f.mv.a + 6) { const k = clamp(f.t / 10, .2, 1); g.save(); g.translate(f.x - G.cam + f.face * 4, FLOOR + 2); g.scale(f.face * k * 1.3, k * 1.3); if (f.t >= f.mv.s && f.t < f.mv.s + f.mv.a && !f.touched) for (let i = 0; i < 4; i++) ln(g, 'rgba(255,255,255,.6)', 2, -62, -14 - i * 24, -108 - (tick * 9 + i * 17) % 40, -14 - i * 24); bikeArt(g, f.t * .5, f.t * .42); g.restore(); }
   for (const f of F) for (const T of f.trail) if (T.l > 0) { blit(g, T[0], T.x - G.cam, T.y, T.f, T.l / 14 * .36); if (!paused) T.l--; }
   const ord = [...F].sort((a, b) => (a.st === 'atk' || a.lead ? 1 : 0) - (b.st === 'atk' || b.lead ? 1 : 0));
-  yard(g); for (const f of ord) { if (inCar(f) || f.flown) continue; if (f.inv && f.st === 'getup' && tick % 4 < 2) g.globalAlpha = .8; blit(g, bufs[f.side][0], f.x - G.cam + (G.hitstop > 0 && f.flash ? (tick % 2 ? 2 : -2) : 0), f.y, f.face, 1); }
+  yard(g); for (const f of ord) { if (inCar(f) || f.flown) continue; if (f.inv && f.st === 'getup' && tick % 4 < 2) g.globalAlpha = .8; blit(g, bufs[f.side][0], f.x - G.cam + jolt(f), f.y, f.face, 1); }
   budhiGear(g, 0); if (G.al) blit(g, alC, G.al.x - G.cam, G.al.y, G.al.face, 1); budhiGear(g, 1); for (const f of F) if (f.J && f.st === 'atk' && f.mv && f.mv.ew) swoosh(g, f);
   drawFront(g);
 }
@@ -1996,7 +2003,7 @@ function lens() { // where the camera wants to be, eased every frame
   else if (G.smash) { const { d, dir, t } = G.smash; z = t < 54 ? 1.28 : 1; x = t < 54 ? 320 + dir * 120 : 320; y = t < 54 ? 205 : 180; e = t === 54 ? 1 : .2; }
   else if (G.phase === 'ko' && G.pt < 40 && !G.timeWin) { const d = F.find(f => f.dead); if (d) { z = 1.55; x = sx(d); y = FLOOR - Math.min(190, d.y + 80); e = .2; } }
   else if (!G.demo && G.phase === 'fight') { const a = F[0].combo >= F[1].combo ? F[0] : F[1], d = a.foe;
-    if (a.combo > 1 && a.comboT > 30 && d.st !== 'down' && d.st !== 'getup') { const n = a.combo, top = Math.max(a.y, d.y); z = Math.max(1, Math.min(1.2 + Math.min(n - 2, 6) * .055, 640 / (Math.abs(a.x - d.x) + 200), 360 / (top + 205))); x = (sx(a) + sx(d)) / 2; G.keep = [Math.min(sx(a), sx(d)) - 62, Math.max(sx(a), sx(d)) + 62]; y = FLOOR - 88 - top * .5; e = .2; } else e = .09; }
+    if (a.combo > 1 && a.comboT > 30 && d.st !== 'down' && d.st !== 'getup') { const n = a.combo, top = Math.max(a.y, d.y); z = Math.max(1, Math.min(1.2 + Math.min(n - 2, 6) * .055, 640 / (Math.abs(a.x - d.x) + 200), 360 / (top + 205))); x = (sx(a) + sx(d)) / 2; G.keep = [Math.min(sx(a), sx(d)) - 62, Math.max(sx(a), sx(d)) + 62]; y = FLOOR - 88 - top * .5; if (top > 30) { const head = FLOOR - top - 168, room = y - head + 44; if (room > 0) z = Math.max(1, Math.min(z, H / (2 * room))); y = Math.min(y, head - 44 + H / (2 * z)); } e = top > 30 ? .26 : .2; } else e = .09; }
   if (calm) z = Math.min(z, 1.3);
   if (G.vz === undefined) { G.vz = 1; G.vx = 320; G.vy = 180; } if (!paused) { G.vz += (z - G.vz) * e; G.vx += (x - G.vx) * e; G.vy += (y - G.vy) * e; G.kick = (G.kick || 0) * .82; }
   if (z === 1 && Math.abs(G.vz - 1) < .012) G.vz = 1; if (!paused && G.keep) { const hw = W / G.vz / 2, [lo, hi] = G.keep; if (hi - lo < hw * 2) G.vx = clamp(G.vx, hi - hw, lo + hw); G.keep = null; } const q = G.vz, Z = G.kick > .01 && !calm ? q + G.kick : q, w = W / Z, h = H / Z;
@@ -2014,7 +2021,7 @@ function present() {
   const bar = clamp((z - 1.5) / .7, 0, 1) * 74; if (bar > 0) { g.fillStyle = '#08040c'; g.fillRect(0, 0, 1280, bar); g.fillRect(0, 720 - bar, 1280, bar); }
   const garage = drawGarage(g, ox, oy); film(g);
   if (G.white > 0) { g.globalAlpha = calm ? G.white / 40 : Math.min(.85, G.white / 9); g.fillStyle = '#fff'; g.fillRect(0, 0, 1280, 720); g.globalAlpha = 1; }
-  if (!G.demo && !garage && !(G.freeze > 0)) { for (const f of F) if (f.bub) bubble(g, f, sx, sy, z); const A = G.al; if (A && A.bub) bubble(g, { bub: A.bub, st: '', x: A.x, y: A.y + 6, face: A.face, side: 0, foe: A.by.foe }, sx, sy, z); }
+  if (!G.demo && !garage && !(G.freeze > 0)) { const busy = F.some(q => q.combo > 1 && q.comboT > 0); for (const f of F) if (f.bub && !(busy && !f.bub.shout)) bubble(g, f, sx, sy, z); const A = G.al; if (A && A.bub) bubble(g, { bub: A.bub, st: '', x: A.x, y: A.y + 6, face: A.face, side: 0, foe: A.by.foe }, sx, sy, z); }
   if (G.freeze > 0 && G.freezeBy.bub && FZ - G.freeze > 20) bubble(g, G.freezeBy, sx, sy, z, 1);
   drawRoast(g); if (G.roast && G.roast.fin) return; // the last one gets the whole screen
   if (G.cine && G.cine.sh > 0) { /* the shop gets the whole picture */ } else if (!(G.freeze > 0 || (G.cine && z > 1.9))) drawHud(g); else drawBanner(g);
@@ -2105,15 +2112,15 @@ function update() {
   if (G.demo) { G.phase = 'demo'; F.forEach(f => { f.dir = 5; step(f); }); return; }
   if (G.white > 0) G.white--; if (G.shake > .5) G.shake *= .86; else G.shake = 0;
   if (G.ban && --G.ban.l <= 0) G.ban = null; pops.forEach(p => p.l--); pops = pops.filter(p => p.l > 0);
-  const me = F[G.me]; if (G.net) F.forEach((f, i) => act(f, G.net.now[i])); else readInput(me);
+  const me = F[G.me]; if (G.net) F.forEach((f, i) => act(f, G.net.now[i])); else if (G.drive) F.forEach(f => { const q = G.drive(f); if (q) act(f, q); }); else readInput(me);
   stepParts();
   if (G.end) { stepEnd(); return; }
-  if (G.hitstop > 0) { G.hitstop--; for (const f of G.net ? F : [me]) if (f.tap) f.tap.t++; return; }
+  if (G.hitstop > 0) { G.hitstop--; for (const f of F) if (f.flash > 0) f.flash--; for (const f of G.net ? F : [me]) if (f.tap) f.tap.t++; return; }
   if (G.smash) { stepSmash(); return; }
   if (G.phase === 'ko' && G.pt < (G.timeWin ? 70 : 26) && tick % 3) return; // slow-motion knockout
   flow(); if (G.phase === 'over') { F.forEach(f => f.t++); return; }
   stepAl(); if (G.mach && !G.cine && ++G.mach.t > 0) { if ((G.mach.gone = (G.mach.gone || 0) + 1) > 30) G.mach = null; }
-  if (G.cine) { if (!linkOut(G.cine)) cineStep(); } else if (!G.net) { think(F[1 - G.me]); if (G.sim) think(F[G.me]); }
+  if (G.cine) { if (!linkOut(G.cine)) cineStep(); } else if (!G.net) { for (const f of F) if ((f.side !== G.me || G.sim) && !(G.drive && G.drive.own(f))) think(f); }
   caughtOut(1); (tick & 1 ? F : [F[1], F[0]]).forEach(step); F.forEach(hang); stepCar(); stepShots(); separate(); stepRoast(); smashCheck();
   const t = clamp((F[0].x + F[1].x) / 2 - W / 2, 0, STAGE_W - W); G.cam += (t - G.cam) * .2; G.cam = Math.round(G.cam * 2) / 2;
 }
@@ -2448,5 +2455,5 @@ function padTick() {
   else if (hit(1)) { if (box.id === 'pause') pause(false, 1); else if (box.id === 'menu') { if (step_ !== 'home') back(); } else { const e = [...box.querySelectorAll(box.id === 'over' ? '.home' : '.oback,#ohome')].find(v => v.offsetParent); if (e) e.click(); } }
 }
 requestAnimationFrame(padTick); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') padMode(false); }, true); addEventListener('keydown', e => { if (e.isTrusted) padMode(false); }, true);
-window.__rvt = { CHARS, VINCE, SHIN, nrm: normals, get G() { return G; }, get F() { return F; }, get shots() { return shots; }, update, quip, shoot(q) { paused = q; }, HT, get tick() { return tick; }, tap(i, k) { F[i].tap = { k, t: tick }; }, sim(a, b, lv, seed, max) { let q = seed; const real = MX.random; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; const snd = Snd.play, say = Snd.say; Snd.play = Snd.say = () => {}; try { pick = a; newMatch(a, lv, false, b); G.vs = 0; G.sim = 1; show(null); paused = true; const st = { fr: 0, max: 0, sup: 0, rage: 0, maxD: [0, 0], dmg: [0, 0], by: [{}, {}] }; let hp = F.map(f => f.hp); while (G.phase !== 'over' && st.fr++ < max) { update(); F.forEach((f, i) => { if (f.combo > st.max) st.max = f.combo; if (f.comboDmg > st.maxD[i]) st.maxD[i] = f.comboDmg; if (f.st === 'atk' && f.t === 1 && !(G.freeze > 0)) st.by[i][f.nm] = (st.by[i][f.nm] || 0) + 1; const o = 1 - i; if (F[o].hp < hp[o]) st.dmg[i] += hp[o] - F[o].hp; }); hp = F.map(f => f.hp); } st.w = F.map(f => f.wins); return st; } finally { MX.random = real; Snd.play = snd; Snd.say = say; } }, netMatch, netStep, play(a, b, g, l, vs) { pick = a; rival = b; arena = g; mode = l < 0 ? 'train' : 'cpu'; level = Math.max(0, l); Stage.id = g; Snd.stage(g); begin(); if (!vs) { G.vs = 0; callRound(); } } };
+window.__rvt = { CHARS, VINCE, SHIN, PO, fig(g, id, p) { return drawFigure(g, LOOK[id], typeof p === 'string' ? PO[p] : p, { sw: 0, sv: 0, tie: [6, -26], tv: [0, 0], d: 0 }); }, nrm: normals, get G() { return G; }, get F() { return F; }, get shots() { return shots; }, update, quip, shoot(q) { paused = q; }, HT, get tick() { return tick; }, tap(i, k) { F[i].tap = { k, t: tick }; }, sim(a, b, lv, seed, max, drive, watch) { let q = seed; const real = MX.random; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; const snd = Snd.play, say = Snd.say; Snd.play = Snd.say = () => {}; try { pick = a; newMatch(a, lv, false, b); G.vs = 0; G.sim = 1; G.drive = drive || null; show(null); paused = true; const st = { fr: 0, max: 0, sup: 0, rage: 0, maxD: [0, 0], dmg: [0, 0], by: [{}, {}] }; let hp = F.map(f => f.hp); while (G.phase !== 'over' && st.fr++ < max) { update(); if (watch) watch(F, G, st); F.forEach((f, i) => { if (f.combo > st.max) st.max = f.combo; if (f.comboDmg > st.maxD[i]) st.maxD[i] = f.comboDmg; if (f.st === 'atk' && f.t === 1 && !(G.freeze > 0)) st.by[i][f.nm] = (st.by[i][f.nm] || 0) + 1; const o = 1 - i; if (F[o].hp < hp[o]) st.dmg[i] += hp[o] - F[o].hp; }); hp = F.map(f => f.hp); } st.w = F.map(f => f.wins); return st; } finally { MX.random = real; Snd.play = snd; Snd.say = say; } }, look(a, b, lv, seed, drive, g) { let q = seed; MX.random = () => (q = (q * 16807) % 2147483647) / 2147483647; Snd.play = Snd.say = () => {}; pick = a; if (g) Stage.id = g; newMatch(a, lv, false, b); G.vs = 0; G.sim = 1; G.drive = drive || null; show(null); paused = false; }, draw() { heatTick(); lens(); flip ^= 1; F.forEach(render); renderAl(); drawScene(); present(); }, netMatch, netStep, play(a, b, g, l, vs) { pick = a; rival = b; arena = g; mode = l < 0 ? 'train' : 'cpu'; level = Math.max(0, l); Stage.id = g; Snd.stage(g); begin(); if (!vs) { G.vs = 0; callRound(); } } };
 }
